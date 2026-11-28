@@ -1,0 +1,16 @@
+# Build outputs & Android artifacts
+build/
+*.apk
+*.aab
+*.dex
+*.class
+
+# Signing keystores (NEVER commit private keys)
+*.keystore
+*.jks
+
+# Local IDE / OS files
+.idea/
+.gradle/
+.DS_Store
+Thumbs.db

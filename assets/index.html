@@ -1,0 +1,3245 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>密文伪装 Pro · AES-256-GCM</title>
+<style>
+  :root {
+    --base-font: 14px;
+    --nav-h: 66px;
+    --radius: 16px;
+  }
+
+  /* ==================== 夜间主题（默认） ==================== */
+  html[data-theme="dark"] {
+    --bg: #0b0f19;
+    --bg-grad-1: rgba(99, 130, 255, 0.18);
+    --bg-grad-2: rgba(138, 99, 255, 0.12);
+    --bg-elev: #121827;
+    --topbar-bg: rgba(11, 15, 25, 0.86);
+    --nav-bg: rgba(17, 23, 38, 0.96);
+    --card-bg: linear-gradient(180deg, rgba(25, 34, 54, 0.95) 0%, rgba(20, 27, 44, 0.95) 100%);
+    --card-solid: #161e30;
+    --card-unread: linear-gradient(180deg, rgba(30, 42, 72, 0.94), rgba(20, 28, 46, 0.96));
+    --input-bg: rgba(11, 15, 25, 0.72);
+    --subtle-bg: rgba(255, 255, 255, 0.05);
+    --subtle-hover: rgba(255, 255, 255, 0.12);
+    --border: rgba(148, 173, 226, 0.15);
+    --border-strong: rgba(124, 154, 255, 0.4);
+    --text: #eef3fc;
+    --text-2: #b9c6df;
+    --muted: #8293b5;
+    --accent: #6382ff;
+    --accent-soft: rgba(99, 130, 255, 0.15);
+    --accent-text: #c4d3ff;
+    --accent-grad: linear-gradient(135deg, #5d7eff 0%, #865eff 100%);
+    --ok: #2dd4a0;
+    --ok-soft: rgba(45, 212, 160, 0.14);
+    --ok-text: #7df3cb;
+    --warn: #fbbf24;
+    --warn-soft: rgba(251, 191, 36, 0.16);
+    --warn-text: #fde087;
+    --err: #fb7185;
+    --err-soft: rgba(251, 113, 133, 0.12);
+    --err-text: #fda4af;
+    --modal-bg: linear-gradient(180deg, #182135 0%, #121928 100%);
+    --backdrop: rgba(5, 8, 16, 0.78);
+    --shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
+    --toast-bg: rgba(20, 28, 46, 0.96);
+    --toast-text: #ffffff;
+  }
+
+  /* ==================== 白天主题 ==================== */
+  html[data-theme="light"] {
+    --bg: #f3f6fc;
+    --bg-grad-1: rgba(99, 130, 255, 0.13);
+    --bg-grad-2: rgba(138, 99, 255, 0.08);
+    --bg-elev: #e8eef9;
+    --topbar-bg: rgba(243, 246, 252, 0.88);
+    --nav-bg: rgba(255, 255, 255, 0.96);
+    --card-bg: linear-gradient(180deg, #ffffff 0%, #fbfcff 100%);
+    --card-solid: #ffffff;
+    --card-unread: linear-gradient(180deg, #f5f8ff 0%, #edf2ff 100%);
+    --input-bg: #f4f7fd;
+    --subtle-bg: rgba(30, 48, 90, 0.045);
+    --subtle-hover: rgba(30, 48, 90, 0.09);
+    --border: rgba(30, 52, 98, 0.11);
+    --border-strong: rgba(79, 110, 242, 0.45);
+    --text: #162033;
+    --text-2: #3d4d6b;
+    --muted: #6c7c9c;
+    --accent: #4c6ef5;
+    --accent-soft: rgba(76, 110, 245, 0.11);
+    --accent-text: #3652cc;
+    --accent-grad: linear-gradient(135deg, #4c6ef5 0%, #7950f2 100%);
+    --ok: #0ca678;
+    --ok-soft: rgba(12, 166, 120, 0.11);
+    --ok-text: #098660;
+    --warn: #d97706;
+    --warn-soft: rgba(217, 119, 6, 0.12);
+    --warn-text: #b45309;
+    --err: #e11d48;
+    --err-soft: rgba(225, 29, 72, 0.09);
+    --err-text: #be123c;
+    --modal-bg: linear-gradient(180deg, #ffffff 0%, #f7f9fe 100%);
+    --backdrop: rgba(15, 23, 42, 0.52);
+    --shadow: 0 8px 24px rgba(24, 42, 82, 0.07);
+    --toast-bg: rgba(22, 32, 51, 0.94);
+    --toast-text: #ffffff;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    height: 100%;
+    font-size: var(--base-font);
+  }
+
+  body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei", "Hiragino Sans", "Malgun Gothic", sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+    overflow: hidden;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  /* ==================== 主应用壳 ==================== */
+  #appShell {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+    background:
+      radial-gradient(circle at 12% -6%, var(--bg-grad-1), transparent 44%),
+      radial-gradient(circle at 92% 12%, var(--bg-grad-2), transparent 38%),
+      var(--bg);
+    transition: filter 0.28s ease, background-color 0.25s ease;
+  }
+  #appShell.locked {
+    filter: blur(8px) brightness(0.7);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* 顶部栏 */
+  .topbar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 14px 10px;
+    border-bottom: 1px solid var(--border);
+    background: var(--topbar-bg);
+    backdrop-filter: blur(14px);
+    z-index: 5;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+  .brand-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--accent-grad);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 16px rgba(99, 130, 255, 0.32);
+    flex-shrink: 0;
+  }
+  .brand-text { min-width: 0; }
+  .brand-title {
+    font-size: 1.08rem;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand-sub {
+    font-size: 0.76rem;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .icon-pill-btn {
+    height: 32px;
+    min-width: 32px;
+    padding: 0 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--subtle-bg);
+    color: var(--text-2);
+    font-size: 0.78rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: background 0.16s, border-color 0.16s, transform 0.12s;
+  }
+  .icon-pill-btn:active { transform: scale(0.94); background: var(--subtle-hover); }
+
+  /* 内容滚动区 */
+  .pages {
+    flex: 1 1 auto;
+    position: relative;
+    overflow: hidden;
+  }
+  .page {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 13px 14px calc(var(--nav-h) + 22px);
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .page.active {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  /* 通用卡片 */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .card-title {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .card-sub {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  /* 分段控制器 */
+  .segment {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 4px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    margin-bottom: 12px;
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.98rem;
+    font-weight: 700;
+    padding: 10px 8px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .seg-btn.active {
+    background: var(--accent-grad);
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(99, 130, 255, 0.32);
+  }
+
+  /* 表单控件 */
+  .field { margin-bottom: 12px; }
+  .field:last-child { margin-bottom: 0; }
+  .field-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-2);
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+  }
+  .field-label span.hint {
+    font-weight: 400;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  input[type="text"], input[type="password"], input[type="search"], textarea {
+    width: 100%;
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 1rem;
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color 0.16s, box-shadow 0.16s;
+  }
+  input::placeholder, textarea::placeholder { color: var(--muted); }
+  input:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(99, 130, 255, 0.18);
+  }
+  textarea {
+    min-height: 114px;
+    resize: vertical;
+    line-height: 1.6;
+    word-break: break-all;
+  }
+  .eye-btn {
+    position: absolute;
+    right: 8px;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    padding: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+  }
+
+  /* 载体快捷芯片 */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .chip {
+    background: var(--accent-soft);
+    border: 1px solid var(--border-strong);
+    color: var(--accent-text);
+    font-size: 0.84rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .chip:active { transform: scale(0.95); }
+  .chip.selected {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* 编码模式选择器 */
+  .encode-modes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .encode-opt {
+    text-align: left;
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    cursor: pointer;
+    transition: all 0.16s;
+    color: var(--text);
+  }
+  .encode-opt.active {
+    background: var(--accent-soft);
+    border-color: var(--border-strong);
+  }
+  .encode-opt .eo-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .encode-opt .eo-desc {
+    font-size: 0.76rem;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.45;
+  }
+  .tag-rec {
+    font-size: 0.7rem;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* 小按钮行 */
+  .mini-bar {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .mini-btn {
+    background: var(--subtle-bg);
+    border: 1px solid var(--border);
+    color: var(--text-2);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .mini-btn:active { background: var(--subtle-hover); }
+
+  /* 主按钮 */
+  .primary-btn {
+    width: 100%;
+    border: none;
+    border-radius: 13px;
+    padding: 13px 16px;
+    font-size: 1.04rem;
+    font-weight: 700;
+    color: #fff;
+    background: var(--accent-grad);
+    box-shadow: 0 10px 24px rgba(99, 130, 255, 0.32);
+    cursor: pointer;
+    transition: transform 0.12s, opacity 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .primary-btn:active { transform: scale(0.985); }
+  .primary-btn.decrypt-theme {
+    background: linear-gradient(135deg, #10b981 0%, #0ea5e9 100%);
+    box-shadow: 0 10px 24px rgba(16, 185, 129, 0.28);
+  }
+  .primary-btn:disabled {
+    opacity: 0.45;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  /* 开关行 */
+  .switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 10px;
+    margin-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 0.88rem;
+    color: var(--text-2);
+  }
+  .switch {
+    position: relative;
+    width: 42px;
+    height: 23px;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute;
+    inset: 0;
+    background: rgba(128, 146, 180, 0.35);
+    border-radius: 999px;
+    transition: 0.2s;
+    cursor: pointer;
+  }
+  .slider::before {
+    content: "";
+    position: absolute;
+    width: 17px;
+    height: 17px;
+    left: 3px;
+    top: 3px;
+    background: #fff;
+    border-radius: 50%;
+    transition: 0.2s;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  }
+  .switch input:checked + .slider { background: var(--accent); }
+  .switch input:checked + .slider::before { transform: translateX(19px); }
+
+  /* 输出结果卡 */
+  .output-box {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 11px 12px;
+    min-height: 90px;
+    max-height: 190px;
+    overflow-y: auto;
+    word-break: break-all;
+    white-space: pre-wrap;
+    font-size: 1rem;
+    color: var(--text);
+  }
+  .output-box.empty {
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+  }
+  .meta-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 9px;
+  }
+  .meta-tag {
+    font-size: 0.76rem;
+    color: var(--text-2);
+    background: var(--subtle-bg);
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+  .out-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .sec-btn {
+    border: 1px solid var(--border);
+    background: var(--subtle-bg);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 9px 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sec-btn:active { background: var(--subtle-hover); }
+  .sec-btn.accent-outline {
+    border-color: var(--border-strong);
+    color: var(--accent-text);
+    background: var(--accent-soft);
+  }
+
+  /* ==================== 历史记录页 ==================== */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .stat-card {
+    background: var(--card-solid);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 10px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .stat-num {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-lbl {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .filter-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .pill-group {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    border: 1px solid var(--border);
+    background: var(--subtle-bg);
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .pill.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .danger-text-btn {
+    border: none;
+    background: transparent;
+    color: var(--err);
+    font-size: 0.84rem;
+    font-weight: 600;
+    padding: 4px 6px;
+    cursor: pointer;
+  }
+
+  .hist-item {
+    background: var(--card-solid);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+  }
+  .hist-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .badge-enc {
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    border: 1px solid var(--border-strong);
+  }
+  .badge-dec {
+    background: var(--ok-soft);
+    color: var(--ok-text);
+    border: 1px solid rgba(45, 212, 160, 0.32);
+  }
+  .hist-time {
+    font-size: 0.76rem;
+    color: var(--muted);
+  }
+  .hist-preview {
+    background: var(--input-bg);
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-size: 0.88rem;
+    color: var(--text-2);
+    margin-bottom: 9px;
+  }
+  .hist-preview .line {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hist-preview .line + .line {
+    margin-top: 4px;
+    color: var(--muted);
+  }
+  .hist-actions {
+    display: flex;
+    gap: 6px;
+  }
+  .hist-actions button {
+    flex: 1;
+    border: 1px solid var(--border);
+    background: var(--subtle-bg);
+    color: var(--text-2);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 6px 4px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .hist-actions button.del { color: var(--err); }
+
+  .empty-state {
+    text-align: center;
+    padding: 46px 20px;
+    color: var(--muted);
+  }
+  .empty-state .es-icon { font-size: 2.6rem; margin-bottom: 10px; }
+  .empty-state p { font-size: 0.9rem; margin-top: 4px; }
+
+  /* ==================== 公告与个性化设置页 ==================== */
+  .notice-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .notice-card {
+    position: relative;
+    background: var(--card-solid);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 14px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: border-color 0.16s, transform 0.12s;
+  }
+  .notice-card:active { transform: scale(0.99); }
+  .notice-card.unread {
+    border-color: var(--border-strong);
+    background: var(--card-unread);
+  }
+  .notice-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .notice-tags {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .unread-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--err);
+    box-shadow: 0 0 8px var(--err);
+  }
+  .notice-cat {
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+  }
+  .notice-cat.sec { background: var(--ok-soft); color: var(--ok-text); }
+  .notice-cat.guide { background: var(--warn-soft); color: var(--warn-text); }
+  .notice-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 5px;
+  }
+  .notice-summary {
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  .pref-row {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .pref-row:first-of-type { padding-top: 2px; }
+  .pref-row:last-of-type { border-bottom: none; padding-bottom: 2px; }
+  .pref-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .pref-head span.val {
+    font-size: 0.82rem;
+    color: var(--accent-text);
+    font-weight: 700;
+  }
+  .font-slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .font-slider-row input[type="range"] {
+    flex: 1;
+    accent-color: var(--accent);
+    height: 5px;
+    cursor: pointer;
+  }
+  .choice-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .choice-grid.two { grid-template-columns: 1fr 1fr; }
+  .choice-grid.langs { grid-template-columns: repeat(3, 1fr); }
+  .choice-btn {
+    border: 1px solid var(--border);
+    background: var(--input-bg);
+    color: var(--text-2);
+    border-radius: 9px;
+    padding: 7px 6px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+  }
+  .choice-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .about-kv {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.86rem;
+  }
+  .about-kv:last-child { border-bottom: none; }
+  .about-kv span:first-child { color: var(--muted); }
+  .about-kv span:last-child { color: var(--text-2); font-weight: 600; text-align: right; }
+
+  /* ==================== 底部导航栏 ==================== */
+  .bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--nav-h);
+    background: var(--nav-bg);
+    backdrop-filter: blur(18px);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 6px 10px 8px;
+    z-index: 20;
+  }
+  .nav-item {
+    position: relative;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: color 0.18s, background 0.18s;
+  }
+  .nav-item svg { width: 21px; height: 21px; transition: transform 0.18s; }
+  .nav-item span { font-size: 0.78rem; font-weight: 600; }
+  .nav-item.active {
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .nav-item.active svg { transform: translateY(-1px); }
+  .nav-badge {
+    position: absolute;
+    top: 4px;
+    right: calc(50% - 20px);
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--err);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .nav-badge.hidden { display: none; }
+
+  /* ==================== 弹窗（免责声明 / 快捷外观 / 详情） ==================== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: var(--backdrop);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+  .modal-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .modal-box {
+    width: 100%;
+    max-width: 430px;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--modal-bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 20px;
+    padding: 18px 16px 16px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    transform: translateY(14px) scale(0.97);
+    transition: transform 0.22s ease;
+  }
+  .modal-backdrop.open .modal-box {
+    transform: translateY(0) scale(1);
+  }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .modal-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    border: 1px solid var(--border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--accent);
+  }
+  .modal-header h2 { font-size: 1.15rem; font-weight: 800; }
+  .modal-header p { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+  /* 免责声明顶部多语言与主题小条 */
+  .modal-lang-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .lang-strip {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .lang-chip {
+    border: 1px solid var(--border);
+    background: var(--subtle-bg);
+    color: var(--text-2);
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .lang-chip.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .modal-body {
+    overflow-y: auto;
+    font-size: 0.9rem;
+    color: var(--text-2);
+    line-height: 1.68;
+    padding-right: 3px;
+    margin-bottom: 12px;
+  }
+  .disclaimer-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .disclaimer-list li {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 11px;
+  }
+  .disclaimer-list li strong {
+    color: var(--text);
+    display: block;
+    margin-bottom: 2px;
+    font-size: 0.92rem;
+  }
+
+  .agree-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 9px 11px;
+    background: var(--accent-soft);
+    border: 1px solid var(--border-strong);
+    border-radius: 11px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    font-size: 0.86rem;
+    color: var(--text);
+  }
+  .agree-check input {
+    width: 17px;
+    height: 17px;
+    margin-top: 2px;
+    accent-color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  /* 下次进入不再提醒 独立按钮 */
+  .dont-remind-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 12px;
+    margin-bottom: 12px;
+    border-radius: 11px;
+    border: 1px dashed var(--border-strong);
+    background: var(--subtle-bg);
+    color: var(--text-2);
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .dont-remind-btn.active {
+    border-style: solid;
+    border-color: var(--ok);
+    background: var(--ok-soft);
+    color: var(--ok-text);
+  }
+  .dr-indicator {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1.8px solid currentColor;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+  .dont-remind-btn.active .dr-indicator {
+    background: var(--ok);
+    border-color: var(--ok);
+    color: #fff;
+  }
+
+  .modal-actions {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr;
+    gap: 10px;
+  }
+  .btn-decline {
+    border: 1px solid rgba(225, 29, 72, 0.35);
+    background: var(--err-soft);
+    color: var(--err-text);
+    border-radius: 11px;
+    padding: 11px 10px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-accept {
+    border: none;
+    background: var(--accent-grad);
+    color: #fff;
+    border-radius: 11px;
+    padding: 11px 10px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(99, 130, 255, 0.32);
+  }
+  .btn-accept:disabled {
+    opacity: 0.4;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  #declinedOverlay {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    z-index: 200;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 28px;
+  }
+  #declinedOverlay.show { display: flex; }
+
+  #toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--nav-h) + 18px);
+    transform: translateX(-50%) translateY(16px);
+    background: var(--toast-bg);
+    border: 1px solid var(--border-strong);
+    color: var(--toast-text);
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 150;
+    max-width: 88vw;
+    text-align: center;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #toast.err { border-color: var(--err); color: #fecdd3; }
+  #toast.ok { border-color: var(--ok); color: #a7f3d0; }
+</style>
+</head>
+<body>
+
+<div id="appShell" class="locked">
+  <!-- 顶部栏 -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L4 5v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V5l-8-3z"/>
+          <path d="M9.5 14.5L12 8.5l2.5 6"/>
+          <path d="M10.4 12.8h3.2"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-title" data-i18n="appName">密文伪装 Pro</div>
+        <div class="brand-sub" id="engineSubtitle">AES-256-GCM</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="icon-pill-btn" id="btnTopFont" aria-label="字体与显示">Aa</button>
+      <button type="button" class="icon-pill-btn" id="btnTopLang" aria-label="语言">简</button>
+      <button type="button" class="icon-pill-btn" id="btnTopTheme" aria-label="白天或夜间模式">🌙</button>
+    </div>
+  </header>
+
+  <!-- 三栏页面主体 -->
+  <main class="pages">
+    <!-- ==================== Tab 1: 加解密 ==================== -->
+    <section id="page-cipher" class="page active">
+      <div class="segment" role="tablist">
+        <button type="button" class="seg-btn active" id="segEncrypt">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span data-i18n="segEncrypt">加密文本</span>
+        </button>
+        <button type="button" class="seg-btn" id="segDecrypt">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+          <span data-i18n="segDecrypt">解密还原</span>
+        </button>
+      </div>
+
+      <!-- 载体与口令配置 -->
+      <div class="card">
+        <div class="field">
+          <div class="field-label">
+            <span data-i18n="carrierLabel">外观载体文本（必填）</span>
+            <span class="hint" data-i18n="carrierHint">例：填 a 输出全是一堆 a</span>
+          </div>
+          <input type="text" id="carrierInput" value="a" />
+          <div class="chips" id="carrierChips">
+            <button type="button" class="chip selected" data-v="a">a</button>
+            <button type="button" class="chip" data-v="哈哈">哈哈</button>
+            <button type="button" class="chip" data-v="喵呜">喵呜</button>
+            <button type="button" class="chip" data-v="Hello">Hello</button>
+            <button type="button" class="chip" data-v="🐟">🐟</button>
+            <button type="button" class="chip" data-v="01">01</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">
+            <span data-i18n="passLabel">AES 附加口令（可选）</span>
+            <span class="hint" data-i18n="passHint">经 PBKDF2 派生 256 位密钥</span>
+          </div>
+          <div class="input-wrap">
+            <input type="password" id="passInput" style="padding-right: 40px;" />
+            <button type="button" class="eye-btn" id="btnTogglePass" aria-label="显示或隐藏口令">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="field" id="encodeModeBlock">
+          <div class="field-label">
+            <span data-i18n="encodeLabel">伪装编码方案</span>
+            <span class="hint" data-i18n="encodeHint">解密时自动识别</span>
+          </div>
+          <div class="encode-modes">
+            <button type="button" class="encode-opt active" data-mode="stego">
+              <div class="eo-title">
+                <span data-i18n="modeStego">纯外观隐写</span>
+                <span class="tag-rec" data-i18n="rec">推荐</span>
+              </div>
+              <div class="eo-desc" data-i18n="modeStegoDesc">单字如「a」输出纯 aaaa...，零杂字夹带 AES 密文</div>
+            </button>
+            <button type="button" class="encode-opt" data-mode="visible">
+              <div class="eo-title"><span data-i18n="modeVisible">纯可见进制</span></div>
+              <div class="eo-desc" data-i18n="modeVisibleDesc">不含零宽字符，抗聊天软件过滤，多字载体效果最佳</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="switch-row">
+          <span data-i18n="autoSaveLabel">加解密成功后自动写入历史记录</span>
+          <label class="switch">
+            <input type="checkbox" id="autoSaveHistory" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 输入区 -->
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title" id="inputTitle">待加密明文</span>
+          <div class="mini-bar">
+            <button type="button" class="mini-btn" id="btnPaste" data-i18n="paste">粘贴</button>
+            <button type="button" class="mini-btn" id="btnSample" data-i18n="sample">示例</button>
+            <button type="button" class="mini-btn" id="btnClear" data-i18n="clear">清空</button>
+          </div>
+        </div>
+        <textarea id="inputArea">你好</textarea>
+        <div class="meta-tags">
+          <span class="meta-tag" id="inStatTag">2</span>
+        </div>
+      </div>
+
+      <!-- 执行按钮 -->
+      <button type="button" class="primary-btn" id="btnExecute">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 2L4 5v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V5l-8-3z"/></svg>
+        <span id="btnExecuteText">AES-256-GCM 立即加密</span>
+      </button>
+
+      <!-- 输出区 -->
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title" id="outputTitle">加密输出结果</span>
+          <span class="card-sub" id="outputModeLabel">等待执行</span>
+        </div>
+        <div class="output-box empty" id="outputBox">结果将显示在这里</div>
+        <div class="meta-tags" id="outMetaTags" style="display:none;"></div>
+        <div class="out-actions">
+          <button type="button" class="sec-btn accent-outline" id="btnCopyOut" data-i18n="copyResult">复制结果</button>
+          <button type="button" class="sec-btn" id="btnSendReverse">送去解密测试</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== Tab 2: 历史记录 ==================== -->
+    <section id="page-history" class="page">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-num" id="statTotal">0</div>
+          <div class="stat-lbl" data-i18n="statAll">全部记录</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="statEnc" style="color:var(--accent);">0</div>
+          <div class="stat-lbl" data-i18n="statEnc">AES 加密</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="statDec" style="color:var(--ok);">0</div>
+          <div class="stat-lbl" data-i18n="statDec">AES 解密</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <input type="search" id="historySearch" />
+        <div class="filter-row">
+          <div class="pill-group" id="histFilters">
+            <button type="button" class="pill active" data-filter="all" data-i18n="filterAll">全部</button>
+            <button type="button" class="pill" data-filter="encrypt" data-i18n="filterEnc">仅加密</button>
+            <button type="button" class="pill" data-filter="decrypt" data-i18n="filterDec">仅解密</button>
+          </div>
+          <button type="button" class="danger-text-btn" id="btnClearHistory" data-i18n="clearAll">清空全部</button>
+        </div>
+      </div>
+
+      <div id="historyList"></div>
+    </section>
+
+    <!-- ==================== Tab 3: 公告与个性设置 ==================== -->
+    <section id="page-notice" class="page">
+      <div class="card">
+        <div class="notice-hero">
+          <div>
+            <div class="card-title" style="font-size:1.05rem;" data-i18n="noticeCenterTitle">系统公告与安全指南</div>
+            <div class="card-sub" id="unreadSummary" style="margin-top:3px;"></div>
+          </div>
+          <div class="mini-bar">
+            <button type="button" class="mini-btn" id="btnRefreshNotice" data-i18n="refresh">刷新</button>
+            <button type="button" class="mini-btn" id="btnReadAll" data-i18n="readAll">全部已读</button>
+          </div>
+        </div>
+        <div class="pill-group" id="noticeFilters" style="margin-top:12px;">
+          <button type="button" class="pill active" data-cat="all" data-i18n="catAll">全部</button>
+          <button type="button" class="pill" data-cat="release" data-i18n="catRelease">版本</button>
+          <button type="button" class="pill" data-cat="security" data-i18n="catSecurity">安全</button>
+          <button type="button" class="pill" data-cat="guide" data-i18n="catGuide">指南</button>
+        </div>
+      </div>
+
+      <div id="noticeList"></div>
+
+      <!-- 显示、字体与多语言设置卡 -->
+      <div class="card" id="appearanceCard">
+        <div class="card-head">
+          <span class="card-title" data-i18n="prefTitle">显示、字体与语言设置</span>
+        </div>
+
+        <div class="pref-row">
+          <div class="pref-head">
+            <span data-i18n="themeModeLabel">外观主题</span>
+            <span class="val" id="themeValText">夜间模式</span>
+          </div>
+          <div class="choice-grid two" id="themeChoices">
+            <button type="button" class="choice-btn active" data-theme-val="dark" data-i18n="themeDark">🌙 夜间模式</button>
+            <button type="button" class="choice-btn" data-theme-val="light" data-i18n="themeLight">☀️ 白天模式</button>
+          </div>
+        </div>
+
+        <div class="pref-row">
+          <div class="pref-head">
+            <span data-i18n="fontSizeLabel">字体大小调节</span>
+            <span class="val" id="fontSizeValText">14px</span>
+          </div>
+          <div class="font-slider-row">
+            <span style="font-size:12px; color:var(--muted);">A</span>
+            <input type="range" id="fontSlider" min="12" max="19" step="0.5" value="14" />
+            <span style="font-size:19px; color:var(--muted); font-weight:700;">A</span>
+          </div>
+          <div class="choice-grid" id="fontPresetBtns">
+            <button type="button" class="choice-btn" data-fs="12.5" data-i18n="fsSmall">小</button>
+            <button type="button" class="choice-btn active" data-fs="14" data-i18n="fsNormal">标准</button>
+            <button type="button" class="choice-btn" data-fs="16" data-i18n="fsLarge">大</button>
+            <button type="button" class="choice-btn" data-fs="18" data-i18n="fsXLarge">超大</button>
+          </div>
+        </div>
+
+        <div class="pref-row">
+          <div class="pref-head">
+            <span data-i18n="langLabel">界面与免责声明语言</span>
+            <span class="val" id="langValText">简体中文</span>
+          </div>
+          <div class="choice-grid langs" id="langChoices">
+            <button type="button" class="choice-btn active" data-lang="zh-CN">简体中文</button>
+            <button type="button" class="choice-btn" data-lang="zh-TW">繁體中文</button>
+            <button type="button" class="choice-btn" data-lang="en">English</button>
+            <button type="button" class="choice-btn" data-lang="ja">日本語</button>
+            <button type="button" class="choice-btn" data-lang="ko">한국어</button>
+          </div>
+        </div>
+
+        <div class="switch-row" style="margin-top:6px;">
+          <span data-i18n="remindNextStartupLabel">每次启动时弹出免责声明</span>
+          <label class="switch">
+            <input type="checkbox" id="toggleStartupDisclaimer" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 应用内核与声明卡 -->
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title" data-i18n="aboutTitle">应用内核与合规声明</span>
+        </div>
+        <div class="about-kv"><span data-i18n="aboutVer">应用版本</span><span id="infoVersion">v1.1.0</span></div>
+        <div class="about-kv"><span data-i18n="aboutAlgo">加密算法</span><span>AES-256-GCM (128-bit Tag)</span></div>
+        <div class="about-kv"><span data-i18n="aboutKdf">密钥派生</span><span>PBKDF2-HMAC-SHA256 (60,000)</span></div>
+        <div class="about-kv"><span data-i18n="aboutKernel">运行内核</span><span id="infoEngine">...</span></div>
+        <div class="about-kv"><span data-i18n="aboutPerm">网络权限</span><span style="color:var(--ok-text);" data-i18n="aboutOffline">零联网 · 纯本地离线</span></div>
+        <button type="button" class="sec-btn" id="btnReopenDisclaimer" style="width:100%; margin-top:12px;" data-i18n="reopenDisclaimer">重新查看免责声明</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 底部三栏框架 -->
+  <nav class="bottom-nav" aria-label="Main Navigation">
+    <button type="button" class="nav-item active" data-tab="cipher">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="11" width="18" height="11" rx="2"/>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      </svg>
+      <span data-i18n="navCipher">加解密</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="history">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"/>
+        <polyline points="12 7 12 12 15.5 14"/>
+      </svg>
+      <span data-i18n="navHistory">历史记录</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="notice">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+      </svg>
+      <span data-i18n="navNotice">公告</span>
+      <span class="nav-badge hidden" id="noticeBadge">0</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ==================== 启动免责声明弹窗 ==================== -->
+<div id="disclaimerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="disclaimerTitle">
+  <div class="modal-box">
+    <div class="modal-lang-bar">
+      <div class="lang-strip" id="modalLangStrip">
+        <button type="button" class="lang-chip active" data-lang="zh-CN">简</button>
+        <button type="button" class="lang-chip" data-lang="zh-TW">繁</button>
+        <button type="button" class="lang-chip" data-lang="en">EN</button>
+        <button type="button" class="lang-chip" data-lang="ja">日本語</button>
+        <button type="button" class="lang-chip" data-lang="ko">한국어</button>
+      </div>
+      <button type="button" class="icon-pill-btn" id="btnModalTheme" style="height:28px;min-width:28px;">🌙</button>
+    </div>
+
+    <div class="modal-header">
+      <div class="modal-icon">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L4 5v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V5l-8-3z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </div>
+      <div>
+        <h2 id="disclaimerTitle">使用前免责声明</h2>
+        <p id="disclaimerSub">请仔细阅读并确认后再进入本软件</p>
+      </div>
+    </div>
+
+    <div class="modal-body">
+      <ul class="disclaimer-list" id="disclaimerList"></ul>
+    </div>
+
+    <label class="agree-check" id="disclaimerCheckRow">
+      <input type="checkbox" id="disclaimerCheckbox" />
+      <span id="disclaimerAgreeText">我已仔细阅读、充分理解并同意遵守上述全部免责声明条款。</span>
+    </label>
+
+    <!-- 新增：下次进入不再提醒 独立切换按钮 -->
+    <button type="button" class="dont-remind-btn" id="btnDontRemind">
+      <span id="dontRemindLabel">下次进入不再提醒</span>
+      <span class="dr-indicator" id="dontRemindMark"></span>
+    </button>
+
+    <div class="modal-actions" id="disclaimerActions">
+      <button type="button" class="btn-decline" id="btnDeclineDisclaimer">不同意并退出</button>
+      <button type="button" class="btn-accept" id="btnAcceptDisclaimer" disabled>同意并进入软件</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 快捷外观与语言弹窗 ==================== -->
+<div id="quickStyleModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-icon">Aa</div>
+      <div>
+        <h2 data-i18n="quickStyleTitle">显示、字体与语言</h2>
+        <p data-i18n="quickStyleSub">实时调节并自动保存到本机</p>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="pref-row">
+        <div class="pref-head">
+          <span data-i18n="themeModeLabel">外观主题</span>
+          <span class="val" id="qThemeVal"></span>
+        </div>
+        <div class="choice-grid two" id="qThemeChoices">
+          <button type="button" class="choice-btn" data-theme-val="dark" data-i18n="themeDark">🌙 夜间模式</button>
+          <button type="button" class="choice-btn" data-theme-val="light" data-i18n="themeLight">☀️ 白天模式</button>
+        </div>
+      </div>
+
+      <div class="pref-row">
+        <div class="pref-head">
+          <span data-i18n="fontSizeLabel">字体大小调节</span>
+          <span class="val" id="qFontVal">14px</span>
+        </div>
+        <div class="font-slider-row">
+          <span style="font-size:12px; color:var(--muted);">A</span>
+          <input type="range" id="qFontSlider" min="12" max="19" step="0.5" value="14" />
+          <span style="font-size:19px; color:var(--muted); font-weight:700;">A</span>
+        </div>
+        <div class="choice-grid" id="qFontPresetBtns">
+          <button type="button" class="choice-btn" data-fs="12.5" data-i18n="fsSmall">小</button>
+          <button type="button" class="choice-btn" data-fs="14" data-i18n="fsNormal">标准</button>
+          <button type="button" class="choice-btn" data-fs="16" data-i18n="fsLarge">大</button>
+          <button type="button" class="choice-btn" data-fs="18" data-i18n="fsXLarge">超大</button>
+        </div>
+      </div>
+
+      <div class="pref-row">
+        <div class="pref-head">
+          <span data-i18n="langLabel">界面与免责声明语言</span>
+        </div>
+        <div class="choice-grid langs" id="qLangChoices">
+          <button type="button" class="choice-btn" data-lang="zh-CN">简体中文</button>
+          <button type="button" class="choice-btn" data-lang="zh-TW">繁體中文</button>
+          <button type="button" class="choice-btn" data-lang="en">English</button>
+          <button type="button" class="choice-btn" data-lang="ja">日本語</button>
+          <button type="button" class="choice-btn" data-lang="ko">한국어</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions" style="grid-template-columns:1fr;">
+      <button type="button" class="btn-accept" id="btnCloseQuickStyle" data-i18n="done">完成</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 通用详情/确认弹窗 ==================== -->
+<div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      </div>
+      <div>
+        <h2 id="detailTitle"></h2>
+        <p id="detailSub"></p>
+      </div>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+    <div class="modal-actions" id="detailActions">
+      <button type="button" class="sec-btn" id="btnDetailSecondary"></button>
+      <button type="button" class="btn-accept" id="btnDetailPrimary"></button>
+    </div>
+  </div>
+</div>
+
+<!-- 浏览器预览环境下拒绝声明后的锁定页 -->
+<div id="declinedOverlay">
+  <h2 id="declinedTitle" style="font-size:1.25rem; margin-bottom:8px;"></h2>
+  <p id="declinedDesc" style="font-size:0.9rem; color:var(--muted); margin-bottom:18px; max-width:310px;"></p>
+  <button type="button" class="btn-accept" id="btnReviewAgain" style="padding:10px 22px;"></button>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const hasAndroid = typeof window.AndroidBridge !== 'undefined';
+
+  /* ==================== 五国语言完整字典 ==================== */
+  const I18N = {
+    'zh-CN': {
+      langShort: '简', langFull: '简体中文',
+      appName: '密文伪装 Pro',
+      engineSubNative: 'Android 原生 AES-256-GCM',
+      engineSubWeb: 'WebCrypto AES-256-GCM',
+      navCipher: '加解密', navHistory: '历史记录', navNotice: '公告',
+      segEncrypt: '加密文本', segDecrypt: '解密还原',
+      carrierLabel: '外观载体文本（必填）',
+      carrierHint: '例：填 a 输出全是一堆 a',
+      carrierPlaceholder: '输入任意字母、汉字、词句或 Emoji',
+      passLabel: 'AES 附加口令（可选）',
+      passHint: '经 PBKDF2 派生 256 位密钥',
+      passPlaceholder: '留空则仅凭载体文本即可解密',
+      encodeLabel: '伪装编码方案', encodeHint: '解密时自动识别',
+      modeStego: '纯外观隐写', rec: '推荐',
+      modeStegoDesc: '单字如「a」输出纯 aaaa...，零杂字夹带 AES 密文',
+      modeVisible: '纯可见进制',
+      modeVisibleDesc: '不含零宽字符，抗聊天软件过滤，多字载体效果最佳',
+      autoSaveLabel: '加解密成功后自动写入历史记录',
+      inputTitleEnc: '待加密明文', inputTitleDec: '待解密密文',
+      inputPhEnc: '在这里输入任何想加密的文本...', inputPhDec: '请粘贴收到的伪装密文（如一堆 aaaa...）',
+      paste: '粘贴', sample: '示例', clear: '清空',
+      sampleText: '你好，这是通过 AES-256-GCM 加密的秘密消息 🔐',
+      btnEnc: 'AES-256-GCM 立即加密', btnDec: 'AES-256-GCM 立即解密',
+      btnEncBusy: 'AES-256 加密计算中...', btnDecBusy: 'AES-256 验证解密中...',
+      outputTitleEnc: '加密输出结果', outputTitleDec: '解密还原原文',
+      outputEmpty: '结果将显示在这里', waiting: '等待执行',
+      copyResult: '复制结果', sendToDec: '送去解密测试', sendToEnc: '送去再次加密',
+      statAll: '全部记录', statEnc: 'AES 加密', statDec: 'AES 解密',
+      histSearchPh: '搜索原文、载体文本或密文关键字...',
+      filterAll: '全部', filterEnc: '仅加密', filterDec: '仅解密', clearAll: '清空全部',
+      emptyHistTitle: '暂无历史记录', emptyHistSub: '在「加解密」页面完成任意一次加密或解密后会自动保存在这里',
+      emptySearchTitle: '没有匹配的记录', emptySearchSub: '换个关键词或筛选条件试试',
+      badgeEnc: 'AES 加密', badgeDec: 'AES 解密', carrierPrefix: '载体：', hasPassTag: '含口令',
+      plainPrefix: '明文：', cipherPrefix: '密文：', origPrefix: '原文：',
+      actCopy: '复制结果', actLoadDec: '载入解密', actLoadEnc: '载入加密', actDetail: '详情', actDelete: '删除',
+      noticeCenterTitle: '系统公告与安全指南', refresh: '刷新', readAll: '全部已读',
+      catAll: '全部', catRelease: '版本', catSecurity: '安全', catGuide: '指南',
+      pinned: '置顶',
+      unreadFmt: (n) => `您有 ${n} 条未读公告，点击卡片查看详情`,
+      allReadFmt: (n) => `共 ${n} 条公告，已全部阅读`,
+      prefTitle: '显示、字体与语言设置',
+      quickStyleTitle: '显示、字体与语言', quickStyleSub: '实时调节并自动保存到本机',
+      themeModeLabel: '外观主题', themeDark: '🌙 夜间模式', themeLight: '☀️ 白天模式',
+      themeDarkPlain: '夜间模式', themeLightPlain: '白天模式',
+      fontSizeLabel: '字体大小调节', fsSmall: '小', fsNormal: '标准', fsLarge: '大', fsXLarge: '超大',
+      langLabel: '界面与免责声明语言',
+      remindNextStartupLabel: '每次启动时弹出免责声明',
+      aboutTitle: '应用内核与合规声明', aboutVer: '应用版本', aboutAlgo: '加密算法',
+      aboutKdf: '密钥派生', aboutKernel: '运行内核', aboutPerm: '网络权限',
+      aboutOffline: '零联网 · 纯本地离线', reopenDisclaimer: '重新查看免责声明',
+      done: '完成', close: '关闭', cancel: '取消', confirm: '确认', gotIt: '我知道了',
+      disclaimerTitle: '使用前免责声明', disclaimerSub: '请仔细阅读并确认后再进入本软件',
+      disclaimerItems: [
+        ['1. 合法合规使用', '本软件仅用于密码学学习研究、趣味文本伪装及个人合法信息保护。严禁将本软件用于任何违反所在国家或地区法律法规的用途。'],
+        ['2. 纯本地离线与零数据收集', '本应用不申请网络权限，所有 AES-256-GCM 加解密计算与历史记录均仅在您的设备本地完成与存储，不会上传任何明文、密文或口令。'],
+        ['3. 密钥与数据遗失责任自负', '由于采用强加密算法且无云端备份，若您遗忘载体文本、附加口令或因清除数据导致记录丢失，加密内容将无法恢复，请自行妥善保管。'],
+        ['4. 传输兼容性提示', '「纯外观隐写模式」包含零宽字符，部分社交平台可能会过滤此类字符导致无法解密；在严格平台请切换「纯可见进制模式」。']
+      ],
+      disclaimerAgree: '我已仔细阅读、充分理解并同意遵守上述全部免责声明条款。',
+      dontRemind: '下次进入不再提醒',
+      dontRemindOn: '已开启：下次进入不再提醒',
+      btnDecline: '不同意并退出', btnAccept: '同意并进入软件',
+      declinedTitle: '您已拒绝免责声明',
+      declinedDesc: '未同意免责声明前无法使用本软件（在 Android 客户端中将直接退出应用）。',
+      reviewAgain: '重新查看声明',
+      charsFmt: (n) => `${n} 字符`,
+      stegoCharsFmt: (v, t) => `可见 ${v} 字符 · 含隐写共 ${t} 码点`,
+      bytesFmt: (n) => `${n} 字节`,
+      visOutFmt: (n) => `外观 ${n} 字`,
+      toastEntered: '已进入密文伪装 Pro（AES-256-GCM）',
+      toastEncOk: 'AES-256-GCM 加密成功',
+      toastDecOk: 'AES-256-GCM 认证通过，解密成功',
+      toastCopied: '已完整复制到剪贴板', toastCopyFail: '复制失败', toastNoOut: '还没有可复制的结果',
+      toastPasted: '已粘贴剪贴板内容', toastClipEmpty: '剪贴板为空或未授权读取',
+      toastSampleDec: '请先加密一条文本，再点「送去解密测试」',
+      toastSentDec: '已填入解密区，点击按钮即可验证还原', toastSentEnc: '已填入加密区',
+      toastLoaded: '已载入到加解密工作台', toastLoadedPass: '已载入（该记录含口令，请手动输入口令）',
+      toastDeleted: '已删除该条记录', toastCleared: '历史记录已全部清空', toastNoHist: '当前没有可清空的历史记录',
+      toastAllRead: '已全部标记为已读', toastRefreshed: '离线公告库已是最新（v1.1.0）',
+      toastBackAgain: '再按一次返回键退出软件',
+      confirmClearTitle: '确认清空历史记录',
+      confirmClearSub: (n) => `共 ${n} 条本地记录`,
+      confirmClearBody: '清空后本地保存的所有加解密记录将被永久移除且无法恢复，确定要继续吗？',
+      confirmClearBtn: '确认清空',
+      detailEncTitle: 'AES 加密记录详情', detailDecTitle: 'AES 解密记录详情',
+      detailPassYes: '已启用（不保存明文口令）', detailPassNo: '未设置',
+      detailInEnc: '原始明文', detailInDec: '输入密文', detailOutEnc: '加密结果', detailOutDec: '还原明文',
+      errMap: {
+        ERR_NO_INPUT: '请输入需要处理的文本内容',
+        ERR_NO_CARRIER: '请填写有效的加密外观载体文本',
+        ERR_AUTH: 'AES-GCM 认证失败：载体文本或附加口令不匹配，或密文已被篡改',
+        ERR_STEGO_BROKEN: '检测到隐写字符，但数量不完整（可能复制截断或被平台过滤）',
+        ERR_CHAR_MISMATCH: '密文包含载体文本以外的字符，请确认载体一致',
+        ERR_INCOMPLETE: '密文数据不完整，无法解密',
+        ERR_INVALID_FORMAT: '密文格式无效或载体文本不匹配',
+        ERR_UNKNOWN: '操作失败，请检查输入与载体文本'
+      },
+      announcements: [
+        {
+          id: 'ann-v110', category: 'release', catLabel: '版本更新', pinned: true, date: '2026-11-28',
+          title: 'v1.1.0 焕新升级：字体调节、昼夜模式与五国语言',
+          summary: '新增全局无级字体调节、沉浸式白天/夜间双主题、五国语言完整本地化，以及免责声明「下次不再提醒」。',
+          content: [
+            '欢迎升级到「密文伪装 Pro」v1.1.0。',
+            '• 新增无级字体大小调节（12px–19px 及四档快捷字号），全局实时自适应缩放，阅读更轻松。',
+            '• 新增白天/夜间双主题，联动 Android 原生状态栏与底部导航栏自动反色。',
+            '• 新增简体中文、繁體中文、English、日本語、한국어 五国语言，覆盖免责声明与全部页面。',
+            '• 启动免责声明新增「下次进入不再提醒」按钮，勾选同意后下次启动直接进入，也可随时在设置中恢复。'
+          ]
+        },
+        {
+          id: 'ann-aes-spec', category: 'security', catLabel: '安全技术', pinned: false, date: '2026-11-28',
+          title: 'AES-256-GCM 与随机盐/IV 防重放机制说明',
+          summary: '每次加密都会生成全新 96-bit 随机盐与 96-bit 随机 IV，相同明文加密两次密文完全不同。',
+          content: [
+            '每次加密均由系统 SecureRandom 生成 12 字节随机盐与 12 字节随机 IV：',
+            '1. 载体文本 + 可选口令 + 随机盐 经 PBKDF2-HMAC-SHA256（60,000 次迭代）派生 256 位密钥。',
+            '2. 使用 AES-256-GCM 认证加密输出密文及 128 位完整性标签，任何篡改或错口令都会立即报错拦截。'
+          ]
+        },
+        {
+          id: 'ann-mode-guide', category: 'guide', catLabel: '使用指南', pinned: false, date: '2026-11-28',
+          title: '「纯外观隐写」与「纯可见进制」如何选择',
+          summary: '单字载体推荐纯外观隐写；若发送渠道会清理零宽字符，请切换纯可见进制模式。',
+          content: [
+            '• 纯外观隐写模式：即使载体只有一个「a」，视觉输出也是干干净净的一串「aaaa...」，内部夹带 AES 密文。',
+            '• 纯可见进制模式：不使用任何隐形字符，100% 抗所有聊天软件过滤。2 个以上不同字走紧凑多进制，单字走长度+空格分段。',
+            '• 解密时软件会自动识别模式，无需手动切换。'
+          ]
+        },
+        {
+          id: 'ann-privacy', category: 'security', catLabel: '安全技术', pinned: false, date: '2026-11-28',
+          title: '零权限离线架构与隐私保护承诺',
+          summary: '本应用未声明网络权限，所有加解密与历史记录均严格保留在设备本地。',
+          content: [
+            '本软件未请求联网、存储、通讯录、定位等任何敏感权限。',
+            '所有历史记录与偏好设置仅存储在应用私有空间内，可随时单条删除或一键清空。'
+          ]
+        }
+      ]
+    },
+
+    'zh-TW': {
+      langShort: '繁', langFull: '繁體中文',
+      appName: '密文偽裝 Pro',
+      engineSubNative: 'Android 原生 AES-256-GCM',
+      engineSubWeb: 'WebCrypto AES-256-GCM',
+      navCipher: '加解密', navHistory: '歷史記錄', navNotice: '公告',
+      segEncrypt: '加密文字', segDecrypt: '解密還原',
+      carrierLabel: '外觀載體文字（必填）',
+      carrierHint: '例：填 a 輸出全是一堆 a',
+      carrierPlaceholder: '輸入任意字母、漢字、詞句或 Emoji',
+      passLabel: 'AES 附加口令（選填）',
+      passHint: '經 PBKDF2 派生 256 位元金鑰',
+      passPlaceholder: '留空則僅憑載體文字即可解密',
+      encodeLabel: '偽裝編碼方案', encodeHint: '解密時自動辨識',
+      modeStego: '純外觀隱寫', rec: '推薦',
+      modeStegoDesc: '單字如「a」輸出純 aaaa...，零雜字夾帶 AES 密文',
+      modeVisible: '純可見進位',
+      modeVisibleDesc: '不含零寬字元，抗聊天軟體過濾，多字載體效果最佳',
+      autoSaveLabel: '加解密成功後自動寫入歷史記錄',
+      inputTitleEnc: '待加密明文', inputTitleDec: '待解密密文',
+      inputPhEnc: '在此輸入任何想加密的文字...', inputPhDec: '請貼上收到的偽裝密文（如一堆 aaaa...）',
+      paste: '貼上', sample: '範例', clear: '清空',
+      sampleText: '你好，這是透過 AES-256-GCM 加密的秘密訊息 🔐',
+      btnEnc: 'AES-256-GCM 立即加密', btnDec: 'AES-256-GCM 立即解密',
+      btnEncBusy: 'AES-256 加密運算中...', btnDecBusy: 'AES-256 驗證解密中...',
+      outputTitleEnc: '加密輸出結果', outputTitleDec: '解密還原原文',
+      outputEmpty: '結果將顯示於此', waiting: '等待執行',
+      copyResult: '複製結果', sendToDec: '送去解密測試', sendToEnc: '送去再次加密',
+      statAll: '全部記錄', statEnc: 'AES 加密', statDec: 'AES 解密',
+      histSearchPh: '搜尋原文、載體文字或密文關鍵字...',
+      filterAll: '全部', filterEnc: '僅加密', filterDec: '僅解密', clearAll: '清空全部',
+      emptyHistTitle: '暫無歷史記錄', emptyHistSub: '在「加解密」頁面完成任意一次加解密後會自動儲存在這裡',
+      emptySearchTitle: '沒有相符的記錄', emptySearchSub: '換個關鍵字或篩選條件試試',
+      badgeEnc: 'AES 加密', badgeDec: 'AES 解密', carrierPrefix: '載體：', hasPassTag: '含口令',
+      plainPrefix: '明文：', cipherPrefix: '密文：', origPrefix: '原文：',
+      actCopy: '複製結果', actLoadDec: '載入解密', actLoadEnc: '載入加密', actDetail: '詳情', actDelete: '刪除',
+      noticeCenterTitle: '系統公告與安全指南', refresh: '重新整理', readAll: '全部已讀',
+      catAll: '全部', catRelease: '版本', catSecurity: '安全', catGuide: '指南',
+      pinned: '置頂',
+      unreadFmt: (n) => `您有 ${n} 則未讀公告，點擊卡片查看詳情`,
+      allReadFmt: (n) => `共 ${n} 則公告，已全部閱讀`,
+      prefTitle: '顯示、字體與語言設定',
+      quickStyleTitle: '顯示、字體與語言', quickStyleSub: '即時調整並自動儲存在本機',
+      themeModeLabel: '外觀主題', themeDark: '🌙 夜間模式', themeLight: '☀️ 白天模式',
+      themeDarkPlain: '夜間模式', themeLightPlain: '白天模式',
+      fontSizeLabel: '字體大小調節', fsSmall: '小', fsNormal: '標準', fsLarge: '大', fsXLarge: '特大',
+      langLabel: '介面與免責聲明語言',
+      remindNextStartupLabel: '每次啟動時彈出免責聲明',
+      aboutTitle: '應用核心與合規聲明', aboutVer: '應用版本', aboutAlgo: '加密演算法',
+      aboutKdf: '金鑰派生', aboutKernel: '執行核心', aboutPerm: '網路權限',
+      aboutOffline: '零聯網 · 純本機離線', reopenDisclaimer: '重新查看免責聲明',
+      done: '完成', close: '關閉', cancel: '取消', confirm: '確認', gotIt: '我知道了',
+      disclaimerTitle: '使用前免責聲明', disclaimerSub: '請仔細閱讀並確認後再進入本軟體',
+      disclaimerItems: [
+        ['1. 合法合規使用', '本軟體僅供密碼學學習研究、趣味文字偽裝及個人合法資訊保護之用。嚴禁將本軟體用於任何違反當地法律法規的用途。'],
+        ['2. 純本機離線與零資料蒐集', '本應用未申請網路權限，所有 AES-256-GCM 加解密計算與歷史記錄皆僅於您的裝置本機完成與儲存，絕不上傳任何內容。'],
+        ['3. 金鑰與資料遺失責任自負', '由於採用強加密且無雲端備份，若遺忘載體文字、附加口令或清除資料導致遺失，密文將無法復原，請妥善保管。'],
+        ['4. 傳輸相容性提示', '「純外觀隱寫模式」含零寬字元，部分社交平台可能會過濾此類字元；在嚴格平台請改用「純可見進位模式」。']
+      ],
+      disclaimerAgree: '我已仔細閱讀、充分理解並同意遵守上述全部免責聲明條款。',
+      dontRemind: '下次進入不再提醒',
+      dontRemindOn: '已開啟：下次進入不再提醒',
+      btnDecline: '不同意並離開', btnAccept: '同意並進入軟體',
+      declinedTitle: '您已拒絕免責聲明',
+      declinedDesc: '未同意免責聲明前無法使用本軟體（在 Android 用戶端中將直接關閉應用）。',
+      reviewAgain: '重新查看聲明',
+      charsFmt: (n) => `${n} 字元`,
+      stegoCharsFmt: (v, t) => `可見 ${v} 字元 · 含隱寫共 ${t} 碼點`,
+      bytesFmt: (n) => `${n} 位元組`,
+      visOutFmt: (n) => `外觀 ${n} 字`,
+      toastEntered: '已進入密文偽裝 Pro（AES-256-GCM）',
+      toastEncOk: 'AES-256-GCM 加密成功',
+      toastDecOk: 'AES-256-GCM 驗證通過，解密成功',
+      toastCopied: '已完整複製到剪貼簿', toastCopyFail: '複製失敗', toastNoOut: '還沒有可複製的結果',
+      toastPasted: '已貼上剪貼簿內容', toastClipEmpty: '剪貼簿為空或未授權讀取',
+      toastSampleDec: '請先加密一則文字，再點「送去解密測試」',
+      toastSentDec: '已填入解密區，點擊按鈕即可驗證還原', toastSentEnc: '已填入加密區',
+      toastLoaded: '已載入到加解密工作台', toastLoadedPass: '已載入（該記錄含口令，請手動輸入口令）',
+      toastDeleted: '已刪除該筆記錄', toastCleared: '歷史記錄已全部清空', toastNoHist: '目前沒有可清空的歷史記錄',
+      toastAllRead: '已全部標記為已讀', toastRefreshed: '離線公告庫已是最新（v1.1.0）',
+      toastBackAgain: '再按一次返回鍵離開軟體',
+      confirmClearTitle: '確認清空歷史記錄',
+      confirmClearSub: (n) => `共 ${n} 筆本機記錄`,
+      confirmClearBody: '清空後本機儲存的所有加解密記錄將永久移除且無法復原，確定要繼續嗎？',
+      confirmClearBtn: '確認清空',
+      detailEncTitle: 'AES 加密記錄詳情', detailDecTitle: 'AES 解密記錄詳情',
+      detailPassYes: '已啟用（不儲存明文口令）', detailPassNo: '未設定',
+      detailInEnc: '原始明文', detailInDec: '輸入密文', detailOutEnc: '加密結果', detailOutDec: '還原明文',
+      errMap: {
+        ERR_NO_INPUT: '請輸入需要處理的文字內容',
+        ERR_NO_CARRIER: '請填寫有效的加密外觀載體文字',
+        ERR_AUTH: 'AES-GCM 認證失敗：載體文字或附加口令不符，或密文已被竄改',
+        ERR_STEGO_BROKEN: '偵測到隱寫字元但數量不完整（可能複製截斷或被平台過濾）',
+        ERR_CHAR_MISMATCH: '密文包含載體文字以外的字元，請確認載體一致',
+        ERR_INCOMPLETE: '密文資料不完整，無法解密',
+        ERR_INVALID_FORMAT: '密文格式無效或載體文字不符',
+        ERR_UNKNOWN: '操作失敗，請檢查輸入與載體文字'
+      },
+      announcements: [
+        {
+          id: 'ann-v110', category: 'release', catLabel: '版本更新', pinned: true, date: '2026-11-28',
+          title: 'v1.1.0 煥新升級：字體調節、晝夜模式與五國語言',
+          summary: '新增全域無段字體大小調整、白天/夜間雙主題、五國語言在地化及免責聲明「下次不再提醒」。',
+          content: [
+            '歡迎升級至「密文偽裝 Pro」v1.1.0。',
+            '• 新增全域字體大小調整（12px–19px 與四段快捷字級），即時縮放所有介面與正文。',
+            '• 新增白天/夜間雙主題，同步切換 Android 系統狀態列與導覽列配色。',
+            '• 支援簡中、繁中、英文、日文、韓文五國語言，涵蓋免責聲明與全站內容。',
+            '• 啟動免責聲明新增「下次進入不再提醒」按鈕，勾選同意後下次啟動直接進入。'
+          ]
+        },
+        {
+          id: 'ann-aes-spec', category: 'security', catLabel: '安全技術', pinned: false, date: '2026-11-28',
+          title: 'AES-256-GCM 與隨機鹽/IV 防重放機制說明',
+          summary: '每次加密皆產生全新 96-bit 隨機鹽與隨機 IV，相同明文加密兩次結果截然不同。',
+          content: [
+            '每次加密均由系統 SecureRandom 產生 12 位元組隨機鹽與 12 位元組隨機 IV：',
+            '1. 載體文字 + 附加口令 + 隨機鹽 經 PBKDF2-HMAC-SHA256（60,000 次迭代）派生 256 位元金鑰。',
+            '2. 採用 AES-256-GCM 認證加密與 128 位元標籤，任何竄改或錯誤口令皆會立即攔截。'
+          ]
+        },
+        {
+          id: 'ann-mode-guide', category: 'guide', catLabel: '使用指南', pinned: false, date: '2026-11-28',
+          title: '「純外觀隱寫」與「純可見進位」如何選擇',
+          summary: '單字載體推薦純外觀隱寫；若傳輸渠道會清除零寬字元，請改用純可見進位模式。',
+          content: [
+            '• 純外觀隱寫模式：單字如「a」輸出即為整齊的一串「aaaa...」，內部夾帶 AES 密文。',
+            '• 純可見進位模式：完全不含隱形字元，抗一切平台過濾；解密時會自動辨識兩種模式。'
+          ]
+        },
+        {
+          id: 'ann-privacy', category: 'security', catLabel: '安全技術', pinned: false, date: '2026-11-28',
+          title: '零權限離線架構與隱私保護承諾',
+          summary: '本應用未宣告網路權限，所有加解密與歷史記錄嚴格保留在本機。',
+          content: [
+            '本軟體未要求任何網路、儲存、聯絡人或定位權限。',
+            '歷史記錄與偏好設定僅存於應用私有空間，可隨時刪除或一鍵清空。'
+          ]
+        }
+      ]
+    },
+
+    'en': {
+      langShort: 'EN', langFull: 'English',
+      appName: 'TextCipher Pro',
+      engineSubNative: 'Android Native AES-256-GCM',
+      engineSubWeb: 'WebCrypto AES-256-GCM',
+      navCipher: 'Cipher', navHistory: 'History', navNotice: 'Notices',
+      segEncrypt: 'Encrypt', segDecrypt: 'Decrypt',
+      carrierLabel: 'Disguise Carrier Text (Required)',
+      carrierHint: 'e.g. "a" outputs "aaaa..."',
+      carrierPlaceholder: 'Any letter, word, phrase, or emoji',
+      passLabel: 'Extra AES Passphrase (Optional)',
+      passHint: 'PBKDF2-SHA256 derived 256-bit key',
+      passPlaceholder: 'Leave blank to use carrier text alone',
+      encodeLabel: 'Disguise Encoding Mode', encodeHint: 'Auto-detected on decrypt',
+      modeStego: 'Pure Visual Stego', rec: 'Best',
+      modeStegoDesc: 'Single char like "a" produces pure "aaaa..." with hidden AES payload',
+      modeVisible: 'Visible Base-N',
+      modeVisibleDesc: 'No zero-width chars, safe for strict chat apps',
+      autoSaveLabel: 'Automatically save results to History',
+      inputTitleEnc: 'Plaintext Input', inputTitleDec: 'Ciphertext Input',
+      inputPhEnc: 'Enter any text to encrypt...', inputPhDec: 'Paste disguised ciphertext (e.g. aaaa...)',
+      paste: 'Paste', sample: 'Sample', clear: 'Clear',
+      sampleText: 'Hello! Secret message encrypted with AES-256-GCM 🔐',
+      btnEnc: 'Encrypt with AES-256-GCM', btnDec: 'Decrypt with AES-256-GCM',
+      btnEncBusy: 'Encrypting (AES-256)...', btnDecBusy: 'Verifying & Decrypting...',
+      outputTitleEnc: 'Encrypted Output', outputTitleDec: 'Decrypted Plaintext',
+      outputEmpty: 'Result will appear here', waiting: 'Ready',
+      copyResult: 'Copy Result', sendToDec: 'Test Decrypt', sendToEnc: 'Re-encrypt',
+      statAll: 'Total', statEnc: 'Encrypted', statDec: 'Decrypted',
+      histSearchPh: 'Search plaintext, carrier, or ciphertext...',
+      filterAll: 'All', filterEnc: 'Encrypt', filterDec: 'Decrypt', clearAll: 'Clear All',
+      emptyHistTitle: 'No History Yet', emptyHistSub: 'Completed AES encryptions and decryptions are saved locally here',
+      emptySearchTitle: 'No Matching Records', emptySearchSub: 'Try another keyword or filter',
+      badgeEnc: 'AES Encrypt', badgeDec: 'AES Decrypt', carrierPrefix: 'Carrier: ', hasPassTag: 'Passphrase',
+      plainPrefix: 'Plain: ', cipherPrefix: 'Cipher: ', origPrefix: 'Text: ',
+      actCopy: 'Copy', actLoadDec: 'Decrypt', actLoadEnc: 'Encrypt', actDetail: 'Detail', actDelete: 'Delete',
+      noticeCenterTitle: 'Announcements & Guides', refresh: 'Refresh', readAll: 'Read All',
+      catAll: 'All', catRelease: 'Release', catSecurity: 'Security', catGuide: 'Guide',
+      pinned: 'Pinned',
+      unreadFmt: (n) => `${n} unread notice${n > 1 ? 's' : ''}. Tap a card to read.`,
+      allReadFmt: (n) => `All ${n} announcements read`,
+      prefTitle: 'Display, Font & Language',
+      quickStyleTitle: 'Display, Font & Language', quickStyleSub: 'Changes apply instantly and save locally',
+      themeModeLabel: 'Theme Mode', themeDark: '🌙 Dark Mode', themeLight: '☀️ Light Mode',
+      themeDarkPlain: 'Dark', themeLightPlain: 'Light',
+      fontSizeLabel: 'Font Size', fsSmall: 'Small', fsNormal: 'Normal', fsLarge: 'Large', fsXLarge: 'XL',
+      langLabel: 'App & Disclaimer Language',
+      remindNextStartupLabel: 'Show disclaimer on every startup',
+      aboutTitle: 'Engine & Compliance', aboutVer: 'Version', aboutAlgo: 'Cipher',
+      aboutKdf: 'Key Derivation', aboutKernel: 'Runtime Engine', aboutPerm: 'Network Access',
+      aboutOffline: 'Zero Permissions · 100% Offline', reopenDisclaimer: 'View Disclaimer Again',
+      done: 'Done', close: 'Close', cancel: 'Cancel', confirm: 'Confirm', gotIt: 'Got It',
+      disclaimerTitle: 'Disclaimer Before Use', disclaimerSub: 'Please review and accept before entering',
+      disclaimerItems: [
+        ['1. Lawful Use Only', 'This software is intended solely for cryptography learning, fun text disguising, and lawful personal privacy protection. Any illegal use is strictly prohibited.'],
+        ['2. 100% Offline & Zero Tracking', 'This app requests zero network permissions. All AES-256-GCM encryption, decryption, and history storage run strictly locally on your device.'],
+        ['3. Key & Data Responsibility', 'Because strong local encryption is used with no cloud backup, forgotten carrier texts or passphrases cannot be recovered. Please back up important keys yourself.'],
+        ['4. Platform Compatibility', 'Pure Visual Stego embeds zero-width characters that some social apps may strip. Use Visible Base-N mode for platforms that filter invisible characters.']
+      ],
+      disclaimerAgree: 'I have read, understood, and agree to all terms of this disclaimer.',
+      dontRemind: 'Do not remind me next time',
+      dontRemindOn: 'Enabled: Skip disclaimer on next launch',
+      btnDecline: 'Decline & Exit', btnAccept: 'Agree & Enter',
+      declinedTitle: 'Disclaimer Declined',
+      declinedDesc: 'You must accept the disclaimer to use this software. (On Android, declining exits the app.)',
+      reviewAgain: 'Review Disclaimer',
+      charsFmt: (n) => `${n} chars`,
+      stegoCharsFmt: (v, t) => `${v} visible · ${t} total code points`,
+      bytesFmt: (n) => `${n} B`,
+      visOutFmt: (n) => `${n} visible`,
+      toastEntered: 'Welcome to TextCipher Pro (AES-256-GCM)',
+      toastEncOk: 'Encrypted with AES-256-GCM',
+      toastDecOk: 'AES-256-GCM verified & decrypted',
+      toastCopied: 'Copied to clipboard', toastCopyFail: 'Copy failed', toastNoOut: 'Nothing to copy yet',
+      toastPasted: 'Pasted from clipboard', toastClipEmpty: 'Clipboard is empty or restricted',
+      toastSampleDec: 'Encrypt a message first, then tap Test Decrypt',
+      toastSentDec: 'Loaded into Decrypt tab', toastSentEnc: 'Loaded into Encrypt tab',
+      toastLoaded: 'Loaded into Cipher workspace', toastLoadedPass: 'Loaded (enter original passphrase to decrypt)',
+      toastDeleted: 'Record deleted', toastCleared: 'All history cleared', toastNoHist: 'History is already empty',
+      toastAllRead: 'All notices marked as read', toastRefreshed: 'Offline notices are up to date (v1.1.0)',
+      toastBackAgain: 'Press Back again to exit',
+      confirmClearTitle: 'Clear All History?',
+      confirmClearSub: (n) => `${n} local record(s)`,
+      confirmClearBody: 'All locally saved encryption/decryption records will be permanently deleted. Continue?',
+      confirmClearBtn: 'Clear All',
+      detailEncTitle: 'AES Encryption Detail', detailDecTitle: 'AES Decryption Detail',
+      detailPassYes: 'Enabled (not stored in plaintext)', detailPassNo: 'None',
+      detailInEnc: 'Original Plaintext', detailInDec: 'Input Ciphertext', detailOutEnc: 'Encrypted Output', detailOutDec: 'Restored Plaintext',
+      errMap: {
+        ERR_NO_INPUT: 'Please enter text to process',
+        ERR_NO_CARRIER: 'Please enter valid disguise carrier text',
+        ERR_AUTH: 'AES-GCM authentication failed: wrong carrier/passphrase or corrupted ciphertext',
+        ERR_STEGO_BROKEN: 'Incomplete stego characters detected (possibly truncated or stripped)',
+        ERR_CHAR_MISMATCH: 'Ciphertext contains characters outside the carrier text',
+        ERR_INCOMPLETE: 'Ciphertext payload is incomplete',
+        ERR_INVALID_FORMAT: 'Invalid ciphertext format or mismatched carrier',
+        ERR_UNKNOWN: 'Operation failed. Please check inputs.'
+      },
+      announcements: [
+        {
+          id: 'ann-v110', category: 'release', catLabel: 'Release', pinned: true, date: '2026-11-28',
+          title: 'v1.1.0 Update: Font Scaling, Light/Dark Themes & 5 Languages',
+          summary: 'Added smooth font-size adjustment, Day/Night themes synced with Android bars, 5 languages, and "Do not remind next time".',
+          content: [
+            'Welcome to TextCipher Pro v1.1.0.',
+            '• Adjustable Font Size (12px–19px plus 4 presets) scaling the entire app smoothly.',
+            '• Day & Night Themes with native Android status/navigation bar tinting.',
+            '• Full 5-language support (Simplified/Traditional Chinese, English, Japanese, Korean) including the startup disclaimer.',
+            '• Added a "Do not remind me next time" toggle on the disclaimer dialog.'
+          ]
+        },
+        {
+          id: 'ann-aes-spec', category: 'security', catLabel: 'Security', pinned: false, date: '2026-11-28',
+          title: 'AES-256-GCM + Random Salt & IV Protection',
+          summary: 'Every encryption generates a fresh 96-bit salt and 96-bit IV, so identical messages never yield identical ciphertexts.',
+          content: [
+            'Each encryption draws a fresh 12-byte random salt and 12-byte random IV via SecureRandom:',
+            '1. Carrier + optional passphrase + salt derive a 256-bit key via PBKDF2-HMAC-SHA256 (60,000 iterations).',
+            '2. AES-256-GCM attaches a 128-bit authentication tag to reject any tampering or wrong keys immediately.'
+          ]
+        },
+        {
+          id: 'ann-mode-guide', category: 'guide', catLabel: 'Guide', pinned: false, date: '2026-11-28',
+          title: 'Choosing Between Pure Visual Stego & Visible Base-N',
+          summary: 'Use Pure Visual Stego for single-char disguise like "a"; use Visible Base-N for platforms that strip invisible characters.',
+          content: [
+            '• Pure Visual Stego: Turns any plaintext into pure repeated carrier text (like "aaaa...").',
+            '• Visible Base-N: Uses zero invisible characters, surviving any chat filter. Decryption auto-detects both modes.'
+          ]
+        },
+        {
+          id: 'ann-privacy', category: 'security', catLabel: 'Security', pinned: false, date: '2026-11-28',
+          title: 'Zero-Permission Offline Privacy Architecture',
+          summary: 'No INTERNET permission is declared in the APK. Everything stays strictly on your device.',
+          content: [
+            'This app requests no network, storage, contact, or location permissions.',
+            'History and preferences stay in private app storage and can be wiped anytime.'
+          ]
+        }
+      ]
+    },
+
+    'ja': {
+      langShort: '日', langFull: '日本語',
+      appName: '暗号偽装 Pro',
+      engineSubNative: 'Android ネイティブ AES-256-GCM',
+      engineSubWeb: 'WebCrypto AES-256-GCM',
+      navCipher: '暗号/復号', navHistory: '履歴', navNotice: 'お知らせ',
+      segEncrypt: '暗号化', segDecrypt: '復号化',
+      carrierLabel: '偽装用テキスト（必須）',
+      carrierHint: '例：「a」なら出力は全部「aaaa...」',
+      carrierPlaceholder: '文字・単語・絵文字など自由に指定',
+      passLabel: 'AES 追加パスフレーズ（任意）',
+      passHint: 'PBKDF2 で 256bit 鍵を導出',
+      passPlaceholder: '空欄なら偽装テキストのみで復号可能',
+      encodeLabel: '偽装エンコード方式', encodeHint: '復号時は自動判別',
+      modeStego: '純粋外観ステガノ', rec: '推奨',
+      modeStegoDesc: '1文字「a」でも純粋な「aaaa...」に AES 暗号を埋め込み',
+      modeVisible: '可視文字ベースN',
+      modeVisibleDesc: 'ゼロ幅文字不使用。チャットアプリの制限に強い',
+      autoSaveLabel: '暗号化・復号化の結果を自動で履歴に保存',
+      inputTitleEnc: '暗号化する平文', inputTitleDec: '復号する暗号文',
+      inputPhEnc: '暗号化したいテキストを入力...', inputPhDec: '受け取った偽装暗号文を貼り付け...',
+      paste: '貼付', sample: '例文', clear: '消去',
+      sampleText: 'こんにちは、AES-256-GCM で暗号化した秘密のメッセージです 🔐',
+      btnEnc: 'AES-256-GCM で暗号化', btnDec: 'AES-256-GCM で復号化',
+      btnEncBusy: 'AES-256 暗号化中...', btnDecBusy: 'AES-256 検証・復号中...',
+      outputTitleEnc: '暗号化結果', outputTitleDec: '復号された平文',
+      outputEmpty: 'ここに結果が表示されます', waiting: '待機中',
+      copyResult: '結果をコピー', sendToDec: '復号テストへ', sendToEnc: '再暗号化へ',
+      statAll: '全件', statEnc: '暗号化', statDec: '復号化',
+      histSearchPh: '平文・偽装テキスト・暗号文を検索...',
+      filterAll: 'すべて', filterEnc: '暗号化', filterDec: '復号化', clearAll: '全削除',
+      emptyHistTitle: '履歴はまだありません', emptyHistSub: '暗号化・復号化を実行すると自動的にここへ保存されます',
+      emptySearchTitle: '一致する履歴がありません', emptySearchSub: 'キーワードやフィルタを変えてお試しください',
+      badgeEnc: 'AES 暗号化', badgeDec: 'AES 復号化', carrierPrefix: '偽装：', hasPassTag: '口令あり',
+      plainPrefix: '平文：', cipherPrefix: '暗号：', origPrefix: '復元：',
+      actCopy: 'コピー', actLoadDec: '復号へ', actLoadEnc: '暗号へ', actDetail: '詳細', actDelete: '削除',
+      noticeCenterTitle: 'お知らせ・安全ガイド', refresh: '更新', readAll: 'すべて既読',
+      catAll: 'すべて', catRelease: '更新', catSecurity: '安全', catGuide: 'ガイド',
+      pinned: '固定',
+      unreadFmt: (n) => `未読のお知らせが ${n} 件あります`,
+      allReadFmt: (n) => `全 ${n} 件すべて既読です`,
+      prefTitle: '表示・フォント・言語設定',
+      quickStyleTitle: '表示・フォント・言語', quickStyleSub: '即時反映され端末に自動保存されます',
+      themeModeLabel: 'テーマモード', themeDark: '🌙 ダークモード', themeLight: '☀️ ライトモード',
+      themeDarkPlain: 'ダーク', themeLightPlain: 'ライト',
+      fontSizeLabel: 'フォントサイズ', fsSmall: '小', fsNormal: '標準', fsLarge: '大', fsXLarge: '特大',
+      langLabel: 'アプリ・免責事項の言語',
+      remindNextStartupLabel: '起動時に毎回免責事項を表示する',
+      aboutTitle: 'エンジン情報・免責事項', aboutVer: 'バージョン', aboutAlgo: '暗号方式',
+      aboutKdf: '鍵導出', aboutKernel: '実行エンジン', aboutPerm: '通信権限',
+      aboutOffline: '権限ゼロ・完全オフライン', reopenDisclaimer: '免責事項を再表示',
+      done: '完了', close: '閉じる', cancel: 'キャンセル', confirm: '確認', gotIt: '了解',
+      disclaimerTitle: 'ご利用前の免責事項', disclaimerSub: '内容をご確認・同意の上でお進みください',
+      disclaimerItems: [
+        ['1. 合法的な利用', '本アプリは暗号技術の学習、趣味のテキスト偽装および合法的なプライバシー保護のみを目的としています。違法行為への使用は厳禁です。'],
+        ['2. 完全オフライン・データ非収集', 'ネットワーク権限を一切使用せず、AES-256-GCM 処理や履歴はすべて端末内のみで完結します。外部送信は行いません。'],
+        ['3. 鍵およびデータの自己管理', '強固な暗号化かつクラウドバックアップ非対応のため、偽装テキストやパスフレーズを紛失した場合の復元はできません。'],
+        ['4. プラットフォーム互換性', '「純粋外観ステガノ」はゼロ幅文字を含みます。一部SNSで除去される場合は「可視文字ベースN」をご利用ください。']
+      ],
+      disclaimerAgree: '上記の免責事項をすべて読み、内容を理解した上で同意します。',
+      dontRemind: '次回から表示しない',
+      dontRemindOn: '設定済：次回起動時は免責事項をスキップ',
+      btnDecline: '同意せず終了', btnAccept: '同意して開始',
+      declinedTitle: '免責事項に同意されませんでした',
+      declinedDesc: '同意いただけない場合はご利用になれません（Android アプリでは終了します）。',
+      reviewAgain: '免責事項を再確認',
+      charsFmt: (n) => `${n} 文字`,
+      stegoCharsFmt: (v, t) => `可視 ${v} 文字・総計 ${t} コードポイント`,
+      bytesFmt: (n) => `${n} バイト`,
+      visOutFmt: (n) => `外観 ${n} 文字`,
+      toastEntered: '暗号偽装 Pro（AES-256-GCM）へようこそ',
+      toastEncOk: 'AES-256-GCM 暗号化が完了しました',
+      toastDecOk: 'AES-256-GCM 認証・復号に成功しました',
+      toastCopied: 'クリップボードにコピーしました', toastCopyFail: 'コピーに失敗しました', toastNoOut: 'コピーする結果がありません',
+      toastPasted: 'クリップボードから貼り付けました', toastClipEmpty: 'クリップボードが空です',
+      toastSampleDec: '先に暗号化してから「復号テストへ」を押してください',
+      toastSentDec: '復号タブへ入力しました', toastSentEnc: '暗号タブへ入力しました',
+      toastLoaded: 'ワークスペースに読み込みました', toastLoadedPass: '読込済（元のパスフレーズを入力してください）',
+      toastDeleted: '履歴を削除しました', toastCleared: '履歴をすべて消去しました', toastNoHist: '消去する履歴がありません',
+      toastAllRead: 'すべて既読にしました', toastRefreshed: 'お知らせは最新です（v1.1.0）',
+      toastBackAgain: 'もう一度戻ると終了します',
+      confirmClearTitle: '履歴をすべて削除しますか？',
+      confirmClearSub: (n) => `端末内 ${n} 件`,
+      confirmClearBody: '保存されているすべての履歴が完全に削除され、元に戻せません。',
+      confirmClearBtn: 'すべて削除',
+      detailEncTitle: 'AES 暗号化の詳細', detailDecTitle: 'AES 復号化の詳細',
+      detailPassYes: '設定あり（平文は保存しません）', detailPassNo: 'なし',
+      detailInEnc: '元の平文', detailInDec: '入力暗号文', detailOutEnc: '暗号化結果', detailOutDec: '復号された平文',
+      errMap: {
+        ERR_NO_INPUT: '処理するテキストを入力してください',
+        ERR_NO_CARRIER: '有効な偽装テキストを入力してください',
+        ERR_AUTH: 'AES-GCM 認証失敗：偽装テキストまたは口令が一致しないか、データが破損しています',
+        ERR_STEGO_BROKEN: 'ステガノ文字が不完全です（途切れやフィルタによる除去の可能性）',
+        ERR_CHAR_MISMATCH: '偽装テキスト以外の文字が含まれています',
+        ERR_INCOMPLETE: '暗号データが不完全です',
+        ERR_INVALID_FORMAT: '暗号形式が無効、または偽装テキストが一致しません',
+        ERR_UNKNOWN: '処理に失敗しました。入力をご確認ください'
+      },
+      announcements: [
+        {
+          id: 'ann-v110', category: 'release', catLabel: '更新', pinned: true, date: '2026-11-28',
+          title: 'v1.1.0 アップデート：文字サイズ・昼夜テーマ・5言語対応',
+          summary: 'フォントサイズ調整、ライト/ダーク切替、5か国語対応、免責事項の「次回から表示しない」を追加しました。',
+          content: [
+            '暗号偽装 Pro v1.1.0 へようこそ。',
+            '• アプリ全体のフォントサイズを 12px〜19px で自由に調整可能になりました。',
+            '• ライト/ダークモードを追加し、Android ステータスバーと自動連動します。',
+            '• 5言語（簡体/繁体中国語・英語・日本語・韓国語）に免責事項を含め完全対応。',
+            '• 起動時の免責事項に「次回から表示しない」ボタンを追加しました。'
+          ]
+        },
+        {
+          id: 'ann-aes-spec', category: 'security', catLabel: '安全', pinned: false, date: '2026-11-28',
+          title: 'AES-256-GCM とランダムソルト / IV 保護について',
+          summary: '毎回新しいソルトと IV を生成するため、同じ文章でも毎回異なる暗号文になります。',
+          content: [
+            '暗号化のたびに SecureRandom で 12 バイトのソルトと 12 バイトの IV を新規生成します。',
+            'PBKDF2-HMAC-SHA256（60,000 回）で 256bit 鍵を導出し、128bit GCM 認証タグで改ざんを即検知します。'
+          ]
+        },
+        {
+          id: 'ann-mode-guide', category: 'guide', catLabel: 'ガイド', pinned: false, date: '2026-11-28',
+          title: '2つの偽装モードの使い分け',
+          summary: '1文字偽装なら「純粋外観ステガノ」、文字除去があるアプリでは「可視文字ベースN」がおすすめです。',
+          content: [
+            '• 純粋外観ステガノ：「a」1文字でも純粋な「aaaa...」に偽装できます。',
+            '• 可視文字ベースN：不可視文字を使わず全環境で安全に送信可能。復号時は自動判別されます。'
+          ]
+        },
+        {
+          id: 'ann-privacy', category: 'security', catLabel: '安全', pinned: false, date: '2026-11-28',
+          title: 'ゼロ権限・完全オフライン設計',
+          summary: '通信権限を一切持たず、すべての処理と履歴は端末内に留まります。',
+          content: [
+            '本アプリはインターネット権限を宣言していません。データは外部へ一切送信されません。'
+          ]
+        }
+      ]
+    },
+
+    'ko': {
+      langShort: '한', langFull: '한국어',
+      appName: '암호 위장 Pro',
+      engineSubNative: 'Android 네이티브 AES-256-GCM',
+      engineSubWeb: 'WebCrypto AES-256-GCM',
+      navCipher: '암·복호화', navHistory: '기록', navNotice: '공지',
+      segEncrypt: '암호화', segDecrypt: '복호화',
+      carrierLabel: '위장용 텍스트 (필수)',
+      carrierHint: '예: "a" 입력 시 출력은 전부 "aaaa..."',
+      carrierPlaceholder: '문자, 단어, 문장 또는 이모지 입력',
+      passLabel: 'AES 추가 암호 (선택)',
+      passHint: 'PBKDF2로 256비트 키 파생',
+      passPlaceholder: '비워두면 위장 텍스트만으로 복호화',
+      encodeLabel: '위장 인코딩 방식', encodeHint: '복호화 시 자동 인식',
+      modeStego: '순수 외관 스테가노', rec: '추천',
+      modeStegoDesc: '"a" 한 글자도 순수 "aaaa..."로 출력하며 AES 암호문 삽입',
+      modeVisible: '가시 문자 진법',
+      modeVisibleDesc: '제로폭 문자 미사용, 메신저 필터링 완벽 대응',
+      autoSaveLabel: '암·복호화 완료 시 자동으로 기록 저장',
+      inputTitleEnc: '암호화할 원문', inputTitleDec: '복호화할 암호문',
+      inputPhEnc: '암호화할 텍스트를 입력하세요...', inputPhDec: '전달받은 위장 암호문을 붙여넣으세요...',
+      paste: '붙여넣기', sample: '예시', clear: '지우기',
+      sampleText: '안녕하세요, AES-256-GCM으로 암호화된 비밀 메시지입니다 🔐',
+      btnEnc: 'AES-256-GCM 암호화', btnDec: 'AES-256-GCM 복호화',
+      btnEncBusy: 'AES-256 암호화 중...', btnDecBusy: 'AES-256 검증 및 복호화 중...',
+      outputTitleEnc: '암호화 결과', outputTitleDec: '복호화된 원문',
+      outputEmpty: '결과가 여기에 표시됩니다', waiting: '대기 중',
+      copyResult: '결과 복사', sendToDec: '복호화 테스트', sendToEnc: '다시 암호화',
+      statAll: '전체', statEnc: '암호화', statDec: '복호화',
+      histSearchPh: '원문, 위장 텍스트, 암호문 검색...',
+      filterAll: '전체', filterEnc: '암호화', filterDec: '복호화', clearAll: '전체 삭제',
+      emptyHistTitle: '기록이 없습니다', emptyHistSub: '암호화 또는 복호화를 완료하면 자동으로 여기에 저장됩니다',
+      emptySearchTitle: '일치하는 기록이 없습니다', emptySearchSub: '다른 검색어나 필터를 사용해 보세요',
+      badgeEnc: 'AES 암호화', badgeDec: 'AES 복호화', carrierPrefix: '위장: ', hasPassTag: '암호 포함',
+      plainPrefix: '원문: ', cipherPrefix: '암호: ', origPrefix: '복원: ',
+      actCopy: '복사', actLoadDec: '복호화', actLoadEnc: '암호화', actDetail: '상세', actDelete: '삭제',
+      noticeCenterTitle: '공지사항 및 보안 가이드', refresh: '새로고침', readAll: '모두 읽음',
+      catAll: '전체', catRelease: '업데이트', catSecurity: '보안', catGuide: '가이드',
+      pinned: '고정',
+      unreadFmt: (n) => `읽지 않은 공지 ${n}건이 있습니다`,
+      allReadFmt: (n) => `총 ${n}건 모두 읽음`,
+      prefTitle: '화면, 글꼴 및 언어 설정',
+      quickStyleTitle: '화면, 글꼴 및 언어', quickStyleSub: '즉시 적용되며 기기에 자동 저장됩니다',
+      themeModeLabel: '테마 모드', themeDark: '🌙 다크 모드', themeLight: '☀️ 라이트 모드',
+      themeDarkPlain: '다크', themeLightPlain: '라이트',
+      fontSizeLabel: '글꼴 크기 조절', fsSmall: '작게', fsNormal: '보통', fsLarge: '크게', fsXLarge: '매우 크게',
+      langLabel: '앱 및 면책 조항 언어',
+      remindNextStartupLabel: '시작 시마다 면책 조항 표시',
+      aboutTitle: '엔진 정보 및 면책 조항', aboutVer: '앱 버전', aboutAlgo: '암호 알고리즘',
+      aboutKdf: '키 파생', aboutKernel: '실행 엔진', aboutPerm: '네트워크 권한',
+      aboutOffline: '권한 없음 · 100% 오프라인', reopenDisclaimer: '면책 조항 다시 보기',
+      done: '완료', close: '닫기', cancel: '취소', confirm: '확인', gotIt: '확인',
+      disclaimerTitle: '사용 전 면책 조항', disclaimerSub: '내용을 확인하고 동의한 후 이용해 주세요',
+      disclaimerItems: [
+        ['1. 합법적 사용', '본 앱은 암호학 학습, 텍스트 위장 및 합법적인 개인 정보 보호 목적에 한해 사용할 수 있으며 불법적 용도를 엄격히 금지합니다.'],
+        ['2. 완전 오프라인 및 무수집', '네트워크 권한을 요청하지 않으며 모든 AES-256-GCM 연산과 기록은 기기 내부에만 저장됩니다.'],
+        ['3. 키 및 데이터 관리 책임', '클라우드 백업이 없으므로 위장 텍스트나 추가 암호를 분실하면 암호문을 복구할 수 없습니다.'],
+        ['4. 플랫폼 호환성 안내', '순수 외관 스테가노 모드는 제로폭 문자를 사용합니다. 일부 메신저에서 제거될 경우 가시 문자 진법 모드를 사용하세요.']
+      ],
+      disclaimerAgree: '위 면책 조항을 모두 읽고 이해했으며 이에 동의합니다.',
+      dontRemind: '다음부터 다시 보지 않기',
+      dontRemindOn: '설정됨: 다음 실행 시 면책 조항 건너뜀',
+      btnDecline: '거부 및 종료', btnAccept: '동의하고 시작',
+      declinedTitle: '면책 조항에 동의하지 않았습니다',
+      declinedDesc: '동의하지 않으면 본 앱을 사용할 수 없습니다. (Android에서는 즉시 종료됩니다.)',
+      reviewAgain: '면책 조항 다시 보기',
+      charsFmt: (n) => `${n}자`,
+      stegoCharsFmt: (v, t) => `표시 ${v}자 · 전체 ${t} 코드포인트`,
+      bytesFmt: (n) => `${n} 바이트`,
+      visOutFmt: (n) => `외관 ${n}자`,
+      toastEntered: '암호 위장 Pro (AES-256-GCM)에 오신 것을 환영합니다',
+      toastEncOk: 'AES-256-GCM 암호화 완료',
+      toastDecOk: 'AES-256-GCM 인증 및 복호화 성공',
+      toastCopied: '클립보드에 복사되었습니다', toastCopyFail: '복사 실패', toastNoOut: '복사할 결과가 없습니다',
+      toastPasted: '클립보드 내용을 붙여넣었습니다', toastClipEmpty: '클립보드가 비어 있습니다',
+      toastSampleDec: '먼저 암호화한 뒤 복호화 테스트를 눌러주세요',
+      toastSentDec: '복호화 탭으로 이동했습니다', toastSentEnc: '암호화 탭으로 이동했습니다',
+      toastLoaded: '작업 화면으로 불러왔습니다', toastLoadedPass: '불러옴 (원래 추가 암호를 입력해 주세요)',
+      toastDeleted: '기록을 삭제했습니다', toastCleared: '모든 기록을 비웠습니다', toastNoHist: '삭제할 기록이 없습니다',
+      toastAllRead: '모두 읽음으로 표시했습니다', toastRefreshed: '오프라인 공지가 최신 상태입니다 (v1.1.0)',
+      toastBackAgain: '뒤로 버튼을 한 번 더 누르면 종료됩니다',
+      confirmClearTitle: '모든 기록을 삭제할까요?',
+      confirmClearSub: (n) => `로컬 기록 ${n}건`,
+      confirmClearBody: '저장된 모든 암·복호화 기록이 영구 삭제되며 복구할 수 없습니다.',
+      confirmClearBtn: '전체 삭제',
+      detailEncTitle: 'AES 암호화 상세', detailDecTitle: 'AES 복호화 상세',
+      detailPassYes: '설정됨 (원문 암호 미저장)', detailPassNo: '없음',
+      detailInEnc: '원본 평문', detailInDec: '입력 암호문', detailOutEnc: '암호화 결과', detailOutDec: '복원된 평문',
+      errMap: {
+        ERR_NO_INPUT: '처리할 텍스트를 입력해 주세요',
+        ERR_NO_CARRIER: '유효한 위장 텍스트를 입력해 주세요',
+        ERR_AUTH: 'AES-GCM 인증 실패: 위장 텍스트/암호가 다르거나 데이터가 손상되었습니다',
+        ERR_STEGO_BROKEN: '스테가노 문자가 불완전합니다 (잘림 또는 필터링 가능성)',
+        ERR_CHAR_MISMATCH: '위장 텍스트 외의 문자가 포함되어 있습니다',
+        ERR_INCOMPLETE: '암호 데이터가 불완전합니다',
+        ERR_INVALID_FORMAT: '암호 형식이 잘못되었거나 위장 텍스트가 일치하지 않습니다',
+        ERR_UNKNOWN: '작업에 실패했습니다. 입력을 확인해 주세요'
+      },
+      announcements: [
+        {
+          id: 'ann-v110', category: 'release', catLabel: '업데이트', pinned: true, date: '2026-11-28',
+          title: 'v1.1.0 업데이트: 글꼴 크기, 라이트/다크 테마, 5개 언어',
+          summary: '전역 글꼴 크기 조절, 주간/야간 테마, 5개 언어 지원 및 면책 조항 다시 보지 않기 기능을 추가했습니다.',
+          content: [
+            '암호 위장 Pro v1.1.0에 오신 것을 환영합니다.',
+            '• 12px~19px 자유 글꼴 크기 조절 및 4단계 프리셋 지원.',
+            '• 라이트/다크 모드 및 Android 상태 표시줄 자동 연동.',
+            '• 면책 조항 포함 5개 언어(중문 간체/번체, 영어, 일본어, 한국어) 완벽 지원.',
+            '• 면책 조항에「다음부터 다시 보지 않기」버튼을 추가했습니다.'
+          ]
+        },
+        {
+          id: 'ann-aes-spec', category: 'security', catLabel: '보안', pinned: false, date: '2026-11-28',
+          title: 'AES-256-GCM 및 랜덤 솔트/IV 보안 안내',
+          summary: '암호화할 때마다 새 솔트와 IV를 생성해 동일 문장도 매번 다른 암호문이 됩니다.',
+          content: [
+            '매 암호화마다 12바이트 랜덤 솔트와 12바이트 랜덤 IV를 생성하고 PBKDF2-HMAC-SHA256(60,000회)으로 256비트 키를 파생합니다.',
+            '128비트 GCM 인증 태그로 위변조나 잘못된 암호를 즉시 차단합니다.'
+          ]
+        },
+        {
+          id: 'ann-mode-guide', category: 'guide', catLabel: '가이드', pinned: false, date: '2026-11-28',
+          title: '두 가지 위장 모드 선택 가이드',
+          summary: '한 글자 위장은 순수 외관 스테가노, 필터링이 엄격한 앱에서는 가시 문자 진법 모드를 추천합니다.',
+          content: [
+            '• 순수 외관 스테가노: "a" 한 글자만으로도 순수한 "aaaa..." 외관을 만듭니다.',
+            '• 가시 문자 진법: 보이지 않는 문자를 쓰지 않으며 복호화 시 자동 인식됩니다.'
+          ]
+        },
+        {
+          id: 'ann-privacy', category: 'security', catLabel: '보안', pinned: false, date: '2026-11-28',
+          title: '무권한 오프라인 개인정보 보호',
+          summary: '네트워크 권한이 전혀 없으며 모든 데이터는 기기 내부에만 보관됩니다.',
+          content: [
+            '본 앱은 인터넷 권한을 선언하지 않았습니다. 모든 기록은 언제든지 직접 삭제할 수 있습니다.'
+          ]
+        }
+      ]
+    }
+  };
+
+  /* ==================== 本地持久化 ==================== */
+  const storage = {
+    loadHistory() {
+      try {
+        const raw = hasAndroid ? window.AndroidBridge.loadHistory() : (localStorage.getItem('tcp_history') || '[]');
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr : [];
+      } catch { return []; }
+    },
+    saveHistory(arr) {
+      const raw = JSON.stringify(arr.slice(0, 100));
+      if (hasAndroid) window.AndroidBridge.saveHistory(raw);
+      else localStorage.setItem('tcp_history', raw);
+    },
+    loadReadAnn() {
+      try {
+        const raw = hasAndroid ? window.AndroidBridge.loadReadAnnouncements() : (localStorage.getItem('tcp_read_ann') || '[]');
+        const arr = JSON.parse(raw);
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch { return new Set(); }
+    },
+    saveReadAnn(set) {
+      const raw = JSON.stringify(Array.from(set));
+      if (hasAndroid) window.AndroidBridge.saveReadAnnouncements(raw);
+      else localStorage.setItem('tcp_read_ann', raw);
+    },
+    loadSettings() {
+      try {
+        const raw = hasAndroid ? window.AndroidBridge.loadSettings() : (localStorage.getItem('tcp_settings') || '{}');
+        return JSON.parse(raw) || {};
+      } catch { return {}; }
+    },
+    saveSettings(obj) {
+      const raw = JSON.stringify(obj);
+      if (hasAndroid) window.AndroidBridge.saveSettings(raw);
+      else localStorage.setItem('tcp_settings', raw);
+    }
+  };
+
+  function detectDefaultLang() {
+    const nav = (navigator.language || 'zh-CN').toLowerCase();
+    if (nav.startsWith('zh-tw') || nav.startsWith('zh-hk') || nav.startsWith('zh-hant')) return 'zh-TW';
+    if (nav.startsWith('zh')) return 'zh-CN';
+    if (nav.startsWith('ja')) return 'ja';
+    if (nav.startsWith('ko')) return 'ko';
+    if (nav.startsWith('en')) return 'en';
+    return 'zh-CN';
+  }
+
+  const savedSettings = storage.loadSettings();
+  const state = {
+    lang: I18N[savedSettings.lang] ? savedSettings.lang : detectDefaultLang(),
+    theme: savedSettings.theme === 'light' ? 'light' : 'dark',
+    fontSize: typeof savedSettings.fontSize === 'number' ? Math.max(12, Math.min(19, savedSettings.fontSize)) : 14,
+    skipDisclaimer: !!savedSettings.skipDisclaimer,
+    autoSave: savedSettings.autoSave !== false,
+    dontRemindDraft: false,
+    disclaimerAccepted: false,
+    activeTab: 'cipher',
+    actionMode: 'encrypt',
+    encodeMode: 'stego',
+    lastOutput: '',
+    lastResultMeta: null,
+    history: storage.loadHistory(),
+    histFilter: 'all',
+    histQuery: '',
+    readAnnouncements: storage.loadReadAnn(),
+    noticeCat: 'all'
+  };
+
+  function persistSettings() {
+    storage.saveSettings({
+      lang: state.lang,
+      theme: state.theme,
+      fontSize: state.fontSize,
+      skipDisclaimer: state.skipDisclaimer,
+      autoSave: state.autoSave
+    });
+  }
+
+  function L() { return I18N[state.lang] || I18N['zh-CN']; }
+
+  /* ==================== Web Crypto 回退引擎（与 Java 原生 AES-256-GCM 比特互通） ==================== */
+  const ZW = ['\u200B', '\u200C', '\u200D', '\u2060'];
+  const ZW_MAP = new Map(ZW.map((c, i) => [c, i]));
+  const te = new TextEncoder();
+  const td = new TextDecoder('utf-8', { fatal: true });
+
+  function countVisible(str) {
+    let n = 0;
+    for (const ch of Array.from(str)) if (!ZW_MAP.has(ch)) n++;
+    return n;
+  }
+
+  function uniqueSymbols(carrier) {
+    const seen = new Set(), list = [];
+    for (const ch of Array.from(carrier)) {
+      if (/\s/.test(ch) || ZW_MAP.has(ch)) continue;
+      if (!seen.has(ch)) { seen.add(ch); list.push(ch); }
+    }
+    return list;
+  }
+
+  function encodeStegoJS(packet, carrier) {
+    const units = Array.from(carrier).filter(ch => !ZW_MAP.has(ch));
+    if (!units.length) { const e = new Error('ERR_NO_CARRIER'); e.code = 'ERR_NO_CARRIER'; throw e; }
+    const visCount = Math.max(packet.length + 1, units.length);
+    const out = [];
+    for (let i = 0; i < visCount; i++) {
+      out.push(units[i % units.length]);
+      if (i < packet.length) {
+        const b = packet[i];
+        out.push(ZW[(b >> 6) & 3], ZW[(b >> 4) & 3], ZW[(b >> 2) & 3], ZW[b & 3]);
+      }
+    }
+    return out.join('');
+  }
+
+  function extractStegoJS(text) {
+    const digits = [];
+    for (const ch of text) { const v = ZW_MAP.get(ch); if (v !== undefined) digits.push(v); }
+    if (!digits.length) return null;
+    if (digits.length % 4 !== 0) { const e = new Error('ERR_STEGO_BROKEN'); e.code = 'ERR_STEGO_BROKEN'; throw e; }
+    const out = new Uint8Array(digits.length / 4);
+    for (let i = 0; i < out.length; i++) {
+      out[i] = (digits[i * 4] << 6) | (digits[i * 4 + 1] << 4) | (digits[i * 4 + 2] << 2) | digits[i * 4 + 3];
+    }
+    return out;
+  }
+
+  function encodeVisibleJS(packet, carrier) {
+    const syms = uniqueSymbols(carrier);
+    if (!syms.length) { const e = new Error('ERR_NO_CARRIER'); e.code = 'ERR_NO_CARRIER'; throw e; }
+    if (syms.length === 1) {
+      const ch = syms[0], parts = [];
+      for (const b of packet) {
+        parts.push(ch.repeat(((b >> 6) & 3) + 1), ch.repeat(((b >> 4) & 3) + 1), ch.repeat(((b >> 2) & 3) + 1), ch.repeat((b & 3) + 1));
+      }
+      return parts.join(' ');
+    }
+    let num = 1n;
+    for (const b of packet) num = (num << 8n) | BigInt(b);
+    const base = BigInt(syms.length), out = [];
+    while (num > 0n) { out.push(syms[Number(num % base)]); num /= base; }
+    return out.reverse().join('');
+  }
+
+  function decodeVisibleJS(text, carrier) {
+    const syms = uniqueSymbols(carrier);
+    if (!syms.length) { const e = new Error('ERR_NO_CARRIER'); e.code = 'ERR_NO_CARRIER'; throw e; }
+    const trimmed = text.trim();
+    if (!trimmed) { const e = new Error('ERR_NO_INPUT'); e.code = 'ERR_NO_INPUT'; throw e; }
+    if (syms.length === 1) {
+      const ch = syms[0], groups = trimmed.split(/\s+/);
+      if (groups.length % 4 !== 0) { const e = new Error('ERR_INVALID_FORMAT'); e.code = 'ERR_INVALID_FORMAT'; throw e; }
+      const digits = groups.map(g => {
+        const u = Array.from(g);
+        if (u.length < 1 || u.length > 4 || u.some(x => x !== ch)) { const e = new Error('ERR_CHAR_MISMATCH'); e.code = 'ERR_CHAR_MISMATCH'; throw e; }
+        return u.length - 1;
+      });
+      const out = new Uint8Array(digits.length / 4);
+      for (let i = 0; i < out.length; i++) {
+        out[i] = (digits[i * 4] << 6) | (digits[i * 4 + 1] << 4) | (digits[i * 4 + 2] << 2) | digits[i * 4 + 3];
+      }
+      return out;
+    }
+    const map = new Map(syms.map((s, i) => [s, BigInt(i)]));
+    const base = BigInt(syms.length);
+    let num = 0n;
+    for (const ch of Array.from(trimmed)) {
+      if (/\s/.test(ch)) continue;
+      const d = map.get(ch);
+      if (d === undefined) { const e = new Error('ERR_CHAR_MISMATCH'); e.code = 'ERR_CHAR_MISMATCH'; throw e; }
+      num = num * base + d;
+    }
+    const rev = [];
+    while (num > 0n) { rev.push(Number(num & 0xffn)); num >>= 8n; }
+    rev.reverse();
+    if (rev.length < 2 || rev[0] !== 1) { const e = new Error('ERR_INVALID_FORMAT'); e.code = 'ERR_INVALID_FORMAT'; throw e; }
+    return new Uint8Array(rev.slice(1));
+  }
+
+  async function deriveWebAesKey(carrier, password, salt) {
+    const mat = te.encode(`AES256GCM-TEXTCIPHER-V1\0${carrier}\0${password || ''}`);
+    const baseKey = await crypto.subtle.importKey('raw', mat, 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt, iterations: 60000, hash: 'SHA-256' },
+      baseKey,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['encrypt', 'decrypt']
+    );
+  }
+
+  function toHex(u8) { return Array.from(u8).map(b => b.toString(16).padStart(2, '0')).join(''); }
+
+  async function engineEncrypt(plainText, carrier, password, mode) {
+    if (hasAndroid) {
+      const res = JSON.parse(window.AndroidBridge.encrypt(plainText, carrier, password, mode));
+      if (!res.ok) { const e = new Error(res.error); e.code = res.errorCode || 'ERR_UNKNOWN'; throw e; }
+      return res;
+    }
+    if (!plainText) { const e = new Error('ERR_NO_INPUT'); e.code = 'ERR_NO_INPUT'; throw e; }
+    if (!carrier) { const e = new Error('ERR_NO_CARRIER'); e.code = 'ERR_NO_CARRIER'; throw e; }
+    const salt = crypto.getRandomValues(new Uint8Array(12));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveWebAesKey(carrier, password, salt);
+    const enc = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, tagLength: 128 }, key, te.encode(plainText)));
+    const packet = new Uint8Array(25 + enc.length);
+    packet[0] = 0x01; packet.set(salt, 1); packet.set(iv, 13); packet.set(enc, 25);
+    const normMode = mode === 'visible' ? 'visible' : 'stego';
+    const result = normMode === 'visible' ? encodeVisibleJS(packet, carrier) : encodeStegoJS(packet, carrier);
+    return { ok: true, result, mode: normMode, visibleCount: countVisible(result), totalCodePoints: Array.from(result).length, byteLength: packet.length, ivHex: toHex(iv) };
+  }
+
+  async function engineDecrypt(cipherText, carrier, password) {
+    if (hasAndroid) {
+      const res = JSON.parse(window.AndroidBridge.decrypt(cipherText, carrier, password));
+      if (!res.ok) { const e = new Error(res.error); e.code = res.errorCode || 'ERR_UNKNOWN'; throw e; }
+      return res;
+    }
+    if (!cipherText) { const e = new Error('ERR_NO_INPUT'); e.code = 'ERR_NO_INPUT'; throw e; }
+    if (!carrier) { const e = new Error('ERR_NO_CARRIER'); e.code = 'ERR_NO_CARRIER'; throw e; }
+    const stego = extractStegoJS(cipherText);
+    const usedMode = stego ? 'stego' : 'visible';
+    const packet = stego || decodeVisibleJS(cipherText, carrier);
+    if (packet.length < 41) { const e = new Error('ERR_INCOMPLETE'); e.code = 'ERR_INCOMPLETE'; throw e; }
+    if (packet[0] !== 0x01) { const e = new Error('ERR_INVALID_FORMAT'); e.code = 'ERR_INVALID_FORMAT'; throw e; }
+    const key = await deriveWebAesKey(carrier, password, packet.slice(1, 13));
+    let plainBuf;
+    try { plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: packet.slice(13, 25), tagLength: 128 }, key, packet.slice(25)); }
+    catch { const e = new Error('ERR_AUTH'); e.code = 'ERR_AUTH'; throw e; }
+    return { ok: true, result: td.decode(plainBuf), mode: usedMode, byteLength: packet.length, ivHex: toHex(packet.slice(13, 25)) };
+  }
+
+  /* ==================== 剪贴板 / 震动 / Toast ==================== */
+  async function copyText(text) {
+    if (!text) return false;
+    if (hasAndroid) return !!window.AndroidBridge.copyToClipboard(text);
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand('copy'); ta.remove(); return ok;
+    }
+  }
+  async function pasteText() {
+    if (hasAndroid) return window.AndroidBridge.readClipboard() || '';
+    try { return await navigator.clipboard.readText(); } catch { return ''; }
+  }
+  function haptic() { if (hasAndroid) window.AndroidBridge.haptic(); }
+
+  let toastTimer = null;
+  const toastEl = document.getElementById('toast');
+  function showToast(msg, type = '') {
+    toastEl.textContent = msg;
+    toastEl.className = 'show' + (type ? ' ' + type : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toastEl.className = ''; }, 2300);
+  }
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+  function formatTime(ts) {
+    const d = new Date(ts), pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  /* ==================== DOM 引用 ==================== */
+  const appShell = document.getElementById('appShell');
+  const disclaimerModal = document.getElementById('disclaimerModal');
+  const disclaimerCheckbox = document.getElementById('disclaimerCheckbox');
+  const btnAcceptDisclaimer = document.getElementById('btnAcceptDisclaimer');
+  const btnDeclineDisclaimer = document.getElementById('btnDeclineDisclaimer');
+  const disclaimerCheckRow = document.getElementById('disclaimerCheckRow');
+  const disclaimerActions = document.getElementById('disclaimerActions');
+  const btnDontRemind = document.getElementById('btnDontRemind');
+  const dontRemindLabel = document.getElementById('dontRemindLabel');
+  const dontRemindMark = document.getElementById('dontRemindMark');
+  const declinedOverlay = document.getElementById('declinedOverlay');
+
+  const quickStyleModal = document.getElementById('quickStyleModal');
+  const detailModal = document.getElementById('detailModal');
+  const detailTitle = document.getElementById('detailTitle');
+  const detailSub = document.getElementById('detailSub');
+  const detailBody = document.getElementById('detailBody');
+  const btnDetailSecondary = document.getElementById('btnDetailSecondary');
+  const btnDetailPrimary = document.getElementById('btnDetailPrimary');
+
+  const carrierInput = document.getElementById('carrierInput');
+  const passInput = document.getElementById('passInput');
+  const autoSaveHistory = document.getElementById('autoSaveHistory');
+  const toggleStartupDisclaimer = document.getElementById('toggleStartupDisclaimer');
+  const inputArea = document.getElementById('inputArea');
+  const inStatTag = document.getElementById('inStatTag');
+  const btnExecute = document.getElementById('btnExecute');
+  const btnExecuteText = document.getElementById('btnExecuteText');
+  const outputBox = document.getElementById('outputBox');
+  const outMetaTags = document.getElementById('outMetaTags');
+  const outputModeLabel = document.getElementById('outputModeLabel');
+  const btnSendReverse = document.getElementById('btnSendReverse');
+
+  autoSaveHistory.checked = state.autoSave;
+  toggleStartupDisclaimer.checked = !state.skipDisclaimer;
+
+  /* ==================== 主题、字体与多语言同步 ==================== */
+  function applyTheme(theme, save = true) {
+    state.theme = theme === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', state.theme);
+    const isLight = state.theme === 'light';
+    const icon = isLight ? '☀️' : '🌙';
+    document.getElementById('btnTopTheme').textContent = icon;
+    document.getElementById('btnModalTheme').textContent = icon;
+    document.querySelectorAll('[data-theme-val]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.themeVal === state.theme);
+    });
+    const tLabel = isLight ? L().themeLightPlain : L().themeDarkPlain;
+    document.getElementById('themeValText').textContent = tLabel;
+    document.getElementById('qThemeVal').textContent = tLabel;
+    if (hasAndroid && window.AndroidBridge.setSystemTheme) {
+      window.AndroidBridge.setSystemTheme(isLight);
+    }
+    if (save) persistSettings();
+  }
+
+  function applyFontSize(px, save = true) {
+    const val = Math.max(12, Math.min(19, Number(px) || 14));
+    state.fontSize = val;
+    document.documentElement.style.setProperty('--base-font', `${val}px`);
+    const txt = `${val}px`;
+    document.getElementById('fontSizeValText').textContent = txt;
+    document.getElementById('qFontVal').textContent = txt;
+    document.getElementById('fontSlider').value = val;
+    document.getElementById('qFontSlider').value = val;
+    document.querySelectorAll('[data-fs]').forEach(btn => {
+      btn.classList.toggle('active', Math.abs(Number(btn.dataset.fs) - val) < 0.3);
+    });
+    if (save) persistSettings();
+  }
+
+  function renderDontRemindUI() {
+    btnDontRemind.classList.toggle('active', state.dontRemindDraft);
+    dontRemindLabel.textContent = state.dontRemindDraft ? L().dontRemindOn : L().dontRemind;
+    dontRemindMark.textContent = state.dontRemindDraft ? '✓' : '';
+  }
+
+  function applyLanguage(lang, save = true) {
+    state.lang = I18N[lang] ? lang : 'zh-CN';
+    const t = L();
+    document.documentElement.lang = state.lang;
+    document.title = `${t.appName} · AES-256-GCM`;
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.dataset.i18n;
+      if (typeof t[key] === 'string') el.textContent = t[key];
+    });
+
+    document.getElementById('btnTopLang').textContent = t.langShort;
+    document.getElementById('langValText').textContent = t.langFull;
+    document.getElementById('themeValText').textContent = state.theme === 'light' ? t.themeLightPlain : t.themeDarkPlain;
+    document.getElementById('qThemeVal').textContent = state.theme === 'light' ? t.themeLightPlain : t.themeDarkPlain;
+
+    document.querySelectorAll('[data-lang]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.lang === state.lang);
+    });
+
+    carrierInput.placeholder = t.carrierPlaceholder;
+    passInput.placeholder = t.passPlaceholder;
+    document.getElementById('historySearch').placeholder = t.histSearchPh;
+
+    // 引擎副标题与内核信息
+    if (hasAndroid) {
+      try {
+        const info = JSON.parse(window.AndroidBridge.getAppInfo());
+        document.getElementById('infoVersion').textContent = `v${info.version}`;
+        document.getElementById('infoEngine').textContent = `Android ${info.androidRelease} · AES-256-GCM`;
+        document.getElementById('engineSubtitle').textContent = t.engineSubNative;
+      } catch {}
+    } else {
+      document.getElementById('infoEngine').textContent = t.engineSubWeb;
+      document.getElementById('engineSubtitle').textContent = t.engineSubWeb;
+    }
+
+    // 免责声明多语言渲染
+    document.getElementById('disclaimerTitle').textContent = t.disclaimerTitle;
+    document.getElementById('disclaimerSub').textContent = t.disclaimerSub;
+    document.getElementById('disclaimerList').innerHTML = t.disclaimerItems
+      .map(([title, body]) => `<li><strong>${escapeHtml(title)}</strong>${escapeHtml(body)}</li>`)
+      .join('');
+    document.getElementById('disclaimerAgreeText').textContent = t.disclaimerAgree;
+    btnDeclineDisclaimer.textContent = t.btnDecline;
+    btnAcceptDisclaimer.textContent = viewingDisclaimerFromAbout ? t.gotIt : t.btnAccept;
+    renderDontRemindUI();
+
+    document.getElementById('declinedTitle').textContent = t.declinedTitle;
+    document.getElementById('declinedDesc').textContent = t.declinedDesc;
+    document.getElementById('btnReviewAgain').textContent = t.reviewAgain;
+
+    setActionMode(state.actionMode);
+    updateInputStats();
+    setOutput(state.lastOutput, state.lastResultMeta);
+    renderHistory();
+    renderNotices();
+
+    if (save) persistSettings();
+  }
+
+  /* ==================== 免责声明逻辑（含下次不再提醒） ==================== */
+  let viewingDisclaimerFromAbout = false;
+
+  function openDisclaimer(fromAbout = false) {
+    viewingDisclaimerFromAbout = fromAbout;
+    const t = L();
+    if (fromAbout) {
+      disclaimerCheckRow.style.display = 'none';
+      btnDontRemind.style.display = 'none';
+      disclaimerActions.style.gridTemplateColumns = '1fr';
+      btnDeclineDisclaimer.style.display = 'none';
+      btnAcceptDisclaimer.disabled = false;
+      btnAcceptDisclaimer.textContent = t.gotIt;
+    } else {
+      disclaimerCheckRow.style.display = 'flex';
+      btnDontRemind.style.display = 'flex';
+      disclaimerActions.style.gridTemplateColumns = '1fr 1.35fr';
+      btnDeclineDisclaimer.style.display = '';
+      disclaimerCheckbox.checked = false;
+      state.dontRemindDraft = false;
+      renderDontRemindUI();
+      btnAcceptDisclaimer.disabled = true;
+      btnAcceptDisclaimer.textContent = t.btnAccept;
+      appShell.classList.add('locked');
+    }
+    disclaimerModal.classList.add('open');
+  }
+
+  disclaimerCheckbox.addEventListener('change', () => {
+    btnAcceptDisclaimer.disabled = !disclaimerCheckbox.checked;
+  });
+
+  btnDontRemind.addEventListener('click', () => {
+    haptic();
+    state.dontRemindDraft = !state.dontRemindDraft;
+    renderDontRemindUI();
+  });
+
+  btnAcceptDisclaimer.addEventListener('click', () => {
+    haptic();
+    if (!viewingDisclaimerFromAbout) {
+      if (!disclaimerCheckbox.checked) return;
+      state.disclaimerAccepted = true;
+      if (state.dontRemindDraft) {
+        state.skipDisclaimer = true;
+        toggleStartupDisclaimer.checked = false;
+        persistSettings();
+      }
+      showToast(L().toastEntered, 'ok');
+    }
+    disclaimerModal.classList.remove('open');
+    appShell.classList.remove('locked');
+    declinedOverlay.classList.remove('show');
+  });
+
+  btnDeclineDisclaimer.addEventListener('click', () => {
+    haptic();
+    if (hasAndroid) window.AndroidBridge.exitApp();
+    else {
+      disclaimerModal.classList.remove('open');
+      declinedOverlay.classList.add('show');
+    }
+  });
+
+  document.getElementById('btnReviewAgain').addEventListener('click', () => {
+    declinedOverlay.classList.remove('show');
+    openDisclaimer(false);
+  });
+  document.getElementById('btnReopenDisclaimer').addEventListener('click', () => openDisclaimer(true));
+
+  toggleStartupDisclaimer.addEventListener('change', () => {
+    state.skipDisclaimer = !toggleStartupDisclaimer.checked;
+    persistSettings();
+  });
+
+  /* ==================== 顶部快捷按钮 & 偏好设置绑定 ==================== */
+  function toggleThemeQuick() {
+    haptic();
+    applyTheme(state.theme === 'dark' ? 'light' : 'dark', true);
+  }
+  document.getElementById('btnTopTheme').addEventListener('click', toggleThemeQuick);
+  document.getElementById('btnModalTheme').addEventListener('click', toggleThemeQuick);
+
+  document.getElementById('btnTopFont').addEventListener('click', () => { haptic(); quickStyleModal.classList.add('open'); });
+  document.getElementById('btnTopLang').addEventListener('click', () => { haptic(); quickStyleModal.classList.add('open'); });
+  document.getElementById('btnCloseQuickStyle').addEventListener('click', () => { haptic(); quickStyleModal.classList.remove('open'); });
+  quickStyleModal.addEventListener('click', e => { if (e.target === quickStyleModal) quickStyleModal.classList.remove('open'); });
+
+  document.querySelectorAll('[data-theme-val]').forEach(btn => {
+    btn.addEventListener('click', () => { haptic(); applyTheme(btn.dataset.themeVal, true); });
+  });
+  ['fontSlider', 'qFontSlider'].forEach(id => {
+    document.getElementById(id).addEventListener('input', e => applyFontSize(e.target.value, true));
+  });
+  document.querySelectorAll('[data-fs]').forEach(btn => {
+    btn.addEventListener('click', () => { haptic(); applyFontSize(btn.dataset.fs, true); });
+  });
+  document.querySelectorAll('[data-lang]').forEach(btn => {
+    btn.addEventListener('click', () => { haptic(); applyLanguage(btn.dataset.lang, true); });
+  });
+
+  /* ==================== 底部三栏切换 ==================== */
+  function switchTab(tab) {
+    state.activeTab = tab;
+    haptic();
+    document.querySelectorAll('.nav-item').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
+    document.querySelectorAll('.page').forEach(pg => pg.classList.toggle('active', pg.id === `page-${tab}`));
+    if (tab === 'history') renderHistory();
+    if (tab === 'notice') renderNotices();
+  }
+  document.querySelectorAll('.nav-item').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+  /* ==================== Tab 1: 加解密交互 ==================== */
+  function setActionMode(mode) {
+    state.actionMode = mode;
+    const isEnc = mode === 'encrypt';
+    const t = L();
+    document.getElementById('segEncrypt').classList.toggle('active', isEnc);
+    document.getElementById('segDecrypt').classList.toggle('active', !isEnc);
+    document.getElementById('encodeModeBlock').style.display = isEnc ? '' : 'none';
+    document.getElementById('inputTitle').textContent = isEnc ? t.inputTitleEnc : t.inputTitleDec;
+    inputArea.placeholder = isEnc ? t.inputPhEnc : t.inputPhDec;
+    btnExecute.classList.toggle('decrypt-theme', !isEnc);
+    btnExecuteText.textContent = isEnc ? t.btnEnc : t.btnDec;
+    document.getElementById('outputTitle').textContent = isEnc ? t.outputTitleEnc : t.outputTitleDec;
+    btnSendReverse.textContent = isEnc ? t.sendToDec : t.sendToEnc;
+  }
+
+  document.getElementById('segEncrypt').addEventListener('click', () => { haptic(); setActionMode('encrypt'); });
+  document.getElementById('segDecrypt').addEventListener('click', () => { haptic(); setActionMode('decrypt'); });
+
+  function syncCarrierChips() {
+    const val = carrierInput.value;
+    document.querySelectorAll('#carrierChips .chip').forEach(c => c.classList.toggle('selected', c.dataset.v === val));
+  }
+  document.querySelectorAll('#carrierChips .chip').forEach(c => {
+    c.addEventListener('click', () => { haptic(); carrierInput.value = c.dataset.v; syncCarrierChips(); });
+  });
+  carrierInput.addEventListener('input', syncCarrierChips);
+
+  document.getElementById('btnTogglePass').addEventListener('click', () => {
+    passInput.type = passInput.type === 'password' ? 'text' : 'password';
+  });
+
+  document.querySelectorAll('.encode-opt').forEach(opt => {
+    opt.addEventListener('click', () => {
+      haptic();
+      document.querySelectorAll('.encode-opt').forEach(o => o.classList.remove('active'));
+      opt.classList.add('active');
+      state.encodeMode = opt.dataset.mode;
+    });
+  });
+
+  autoSaveHistory.addEventListener('change', () => {
+    state.autoSave = autoSaveHistory.checked;
+    persistSettings();
+  });
+
+  function updateInputStats() {
+    const v = inputArea.value;
+    const vis = countVisible(v);
+    const total = Array.from(v).length;
+    inStatTag.textContent = vis === total ? L().charsFmt(total) : L().stegoCharsFmt(vis, total);
+  }
+  inputArea.addEventListener('input', updateInputStats);
+
+  document.getElementById('btnPaste').addEventListener('click', async () => {
+    haptic();
+    const txt = await pasteText();
+    if (!txt) { showToast(L().toastClipEmpty, 'err'); return; }
+    inputArea.value = txt;
+    updateInputStats();
+    showToast(L().toastPasted, 'ok');
+  });
+
+  document.getElementById('btnSample').addEventListener('click', () => {
+    haptic();
+    if (state.actionMode === 'encrypt') {
+      inputArea.value = L().sampleText;
+      updateInputStats();
+    } else {
+      showToast(L().toastSampleDec, '');
+    }
+  });
+
+  document.getElementById('btnClear').addEventListener('click', () => {
+    haptic();
+    inputArea.value = '';
+    updateInputStats();
+  });
+
+  function setOutput(text, meta) {
+    state.lastOutput = text || '';
+    state.lastResultMeta = meta || null;
+    const t = L();
+    if (!text) {
+      outputBox.textContent = t.outputEmpty;
+      outputBox.classList.add('empty');
+      outMetaTags.style.display = 'none';
+      outputModeLabel.textContent = t.waiting;
+      return;
+    }
+    outputBox.classList.remove('empty');
+    outputBox.textContent = text;
+    if (meta) {
+      outputModeLabel.textContent = meta.mode === 'stego' ? t.modeStego : t.modeVisible;
+      const tags = ['AES-256-GCM', t.bytesFmt(meta.byteLength)];
+      if (meta.ivHex) tags.push(`IV: ${meta.ivHex.slice(0, 10)}…`);
+      if (meta.visibleCount !== undefined && state.actionMode === 'encrypt') tags.push(t.visOutFmt(meta.visibleCount));
+      outMetaTags.innerHTML = tags.map(x => `<span class="meta-tag">${escapeHtml(x)}</span>`).join('');
+      outMetaTags.style.display = 'flex';
+    }
+  }
+
+  btnExecute.addEventListener('click', async () => {
+    haptic();
+    const t = L();
+    btnExecute.disabled = true;
+    btnExecuteText.textContent = state.actionMode === 'encrypt' ? t.btnEncBusy : t.btnDecBusy;
+    await new Promise(r => setTimeout(r, 20));
+
+    try {
+      const text = inputArea.value, carrier = carrierInput.value, pass = passInput.value;
+      let res;
+      if (state.actionMode === 'encrypt') {
+        res = await engineEncrypt(text, carrier, pass, state.encodeMode);
+        setOutput(res.result, res);
+        showToast(t.toastEncOk, 'ok');
+      } else {
+        res = await engineDecrypt(text, carrier, pass);
+        setOutput(res.result, res);
+        showToast(t.toastDecOk, 'ok');
+      }
+
+      if (autoSaveHistory.checked) {
+        state.history.unshift({
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          type: state.actionMode,
+          timestamp: Date.now(),
+          carrier,
+          hasPassword: !!pass,
+          encodeMode: res.mode,
+          input: text,
+          output: res.result,
+          byteLength: res.byteLength,
+          ivHex: res.ivHex || ''
+        });
+        if (state.history.length > 100) state.history.length = 100;
+        storage.saveHistory(state.history);
+      }
+    } catch (err) {
+      setOutput('', null);
+      const msg = (err && err.code && t.errMap[err.code]) ? t.errMap[err.code] : (err.message || t.errMap.ERR_UNKNOWN);
+      showToast(msg, 'err');
+    } finally {
+      btnExecute.disabled = false;
+      btnExecuteText.textContent = state.actionMode === 'encrypt' ? L().btnEnc : L().btnDec;
+    }
+  });
+
+  document.getElementById('btnCopyOut').addEventListener('click', async () => {
+    haptic();
+    if (!state.lastOutput) { showToast(L().toastNoOut, 'err'); return; }
+    const ok = await copyText(state.lastOutput);
+    showToast(ok ? L().toastCopied : L().toastCopyFail, ok ? 'ok' : 'err');
+  });
+
+  btnSendReverse.addEventListener('click', () => {
+    haptic();
+    if (!state.lastOutput) { showToast(L().toastNoOut, 'err'); return; }
+    const nextText = state.lastOutput;
+    setActionMode(state.actionMode === 'encrypt' ? 'decrypt' : 'encrypt');
+    inputArea.value = nextText;
+    updateInputStats();
+    setOutput('', null);
+    showToast(state.actionMode === 'decrypt' ? L().toastSentDec : L().toastSentEnc, 'ok');
+  });
+
+  /* ==================== Tab 2: 历史记录 ==================== */
+  function renderHistory() {
+    const t = L();
+    const total = state.history.length;
+    const encN = state.history.filter(h => h.type === 'encrypt').length;
+    document.getElementById('statTotal').textContent = total;
+    document.getElementById('statEnc').textContent = encN;
+    document.getElementById('statDec').textContent = total - encN;
+
+    const q = state.histQuery.trim().toLowerCase();
+    const list = state.history.filter(item => {
+      if (state.histFilter !== 'all' && item.type !== state.histFilter) return false;
+      if (!q) return true;
+      return (item.carrier || '').toLowerCase().includes(q)
+        || (item.input || '').toLowerCase().includes(q)
+        || (item.output || '').toLowerCase().includes(q);
+    });
+
+    const box = document.getElementById('historyList');
+    if (!list.length) {
+      box.innerHTML = `
+        <div class="empty-state">
+          <div class="es-icon">🗂️</div>
+          <div style="font-weight:700; color:var(--text-2);">${escapeHtml(total ? t.emptySearchTitle : t.emptyHistTitle)}</div>
+          <p>${escapeHtml(total ? t.emptySearchSub : t.emptyHistSub)}</p>
+        </div>`;
+      return;
+    }
+
+    box.innerHTML = list.map(item => {
+      const isEnc = item.type === 'encrypt';
+      const visOut = isEnc ? Array.from(item.output).filter(c => !ZW_MAP.has(c)).join('') : item.output;
+      const visIn = !isEnc ? Array.from(item.input).filter(c => !ZW_MAP.has(c)).join('') : item.input;
+      return `
+        <article class="hist-item" data-id="${escapeHtml(item.id)}">
+          <div class="hist-top">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span class="badge ${isEnc ? 'badge-enc' : 'badge-dec'}">${escapeHtml(isEnc ? t.badgeEnc : t.badgeDec)}</span>
+              <span class="meta-tag">${escapeHtml(t.carrierPrefix + item.carrier)}</span>
+              ${item.hasPassword ? `<span class="meta-tag">${escapeHtml(t.hasPassTag)}</span>` : ''}
+            </div>
+            <span class="hist-time">${formatTime(item.timestamp)}</span>
+          </div>
+          <div class="hist-preview">
+            <div class="line">${escapeHtml((isEnc ? t.plainPrefix : t.cipherPrefix) + visIn)}</div>
+            <div class="line">${escapeHtml((isEnc ? t.cipherPrefix : t.origPrefix) + visOut)}</div>
+          </div>
+          <div class="hist-actions">
+            <button type="button" data-act="copy">${escapeHtml(t.actCopy)}</button>
+            <button type="button" data-act="load">${escapeHtml(isEnc ? t.actLoadDec : t.actLoadEnc)}</button>
+            <button type="button" data-act="detail">${escapeHtml(t.actDetail)}</button>
+            <button type="button" data-act="delete" class="del">${escapeHtml(t.actDelete)}</button>
+          </div>
+        </article>`;
+    }).join('');
+  }
+
+  document.getElementById('historySearch').addEventListener('input', e => { state.histQuery = e.target.value; renderHistory(); });
+  document.querySelectorAll('#histFilters .pill').forEach(p => {
+    p.addEventListener('click', () => {
+      haptic();
+      document.querySelectorAll('#histFilters .pill').forEach(x => x.classList.remove('active'));
+      p.classList.add('active');
+      state.histFilter = p.dataset.filter;
+      renderHistory();
+    });
+  });
+
+  document.getElementById('historyList').addEventListener('click', async e => {
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    const item = state.history.find(h => h.id === btn.closest('.hist-item').dataset.id);
+    if (!item) return;
+    const t = L(), act = btn.dataset.act;
+    haptic();
+
+    if (act === 'copy') {
+      const ok = await copyText(item.output);
+      showToast(ok ? t.toastCopied : t.toastCopyFail, ok ? 'ok' : 'err');
+    } else if (act === 'load') {
+      carrierInput.value = item.carrier;
+      syncCarrierChips();
+      setActionMode(item.type === 'encrypt' ? 'decrypt' : 'encrypt');
+      inputArea.value = item.output;
+      updateInputStats();
+      setOutput('', null);
+      switchTab('cipher');
+      showToast(item.hasPassword ? t.toastLoadedPass : t.toastLoaded, 'ok');
+    } else if (act === 'detail') {
+      const isEnc = item.type === 'encrypt';
+      openDetailModal({
+        title: isEnc ? t.detailEncTitle : t.detailDecTitle,
+        sub: `${formatTime(item.timestamp)} · ${item.encodeMode === 'stego' ? t.modeStego : t.modeVisible}`,
+        html: `
+          <div class="about-kv"><span>${escapeHtml(t.carrierLabel)}</span><span>${escapeHtml(item.carrier)}</span></div>
+          <div class="about-kv"><span>${escapeHtml(t.passLabel)}</span><span>${escapeHtml(item.hasPassword ? t.detailPassYes : t.detailPassNo)}</span></div>
+          <div class="about-kv"><span>AES</span><span>${escapeHtml(t.bytesFmt(item.byteLength || 0))}</span></div>
+          ${item.ivHex ? `<div class="about-kv"><span>IV</span><span style="font-family:monospace;font-size:0.78rem;">${escapeHtml(item.ivHex)}</span></div>` : ''}
+          <div style="margin-top:10px; font-weight:700; color:var(--text);">${escapeHtml(isEnc ? t.detailInEnc : t.detailInDec)}</div>
+          <div class="output-box" style="min-height:46px; max-height:105px; margin:6px 0 10px;">${escapeHtml(item.input)}</div>
+          <div style="font-weight:700; color:var(--text);">${escapeHtml(isEnc ? t.detailOutEnc : t.detailOutDec)}</div>
+          <div class="output-box" style="min-height:46px; max-height:115px; margin-top:6px;">${escapeHtml(item.output)}</div>
+        `,
+        primaryText: t.copyResult,
+        secondaryText: t.close,
+        onPrimary: async () => {
+          const ok = await copyText(item.output);
+          showToast(ok ? t.toastCopied : t.toastCopyFail, ok ? 'ok' : 'err');
+          closeDetailModal();
+        }
+      });
+    } else if (act === 'delete') {
+      state.history = state.history.filter(h => h.id !== item.id);
+      storage.saveHistory(state.history);
+      renderHistory();
+      showToast(t.toastDeleted, '');
+    }
+  });
+
+  document.getElementById('btnClearHistory').addEventListener('click', () => {
+    haptic();
+    const t = L();
+    if (!state.history.length) { showToast(t.toastNoHist, ''); return; }
+    openDetailModal({
+      title: t.confirmClearTitle,
+      sub: t.confirmClearSub(state.history.length),
+      html: `<p>${escapeHtml(t.confirmClearBody)}</p>`,
+      primaryText: t.confirmClearBtn,
+      secondaryText: t.cancel,
+      onPrimary: () => {
+        state.history = [];
+        storage.saveHistory([]);
+        renderHistory();
+        closeDetailModal();
+        showToast(t.toastCleared, 'ok');
+      }
+    });
+  });
+
+  /* ==================== Tab 3: 公告中心 ==================== */
+  function updateNoticeBadge() {
+    const anns = L().announcements;
+    const unread = anns.filter(a => !state.readAnnouncements.has(a.id)).length;
+    const badge = document.getElementById('noticeBadge');
+    const summary = document.getElementById('unreadSummary');
+    if (unread > 0) {
+      badge.textContent = unread;
+      badge.classList.remove('hidden');
+      summary.textContent = L().unreadFmt(unread);
+    } else {
+      badge.classList.add('hidden');
+      summary.textContent = L().allReadFmt(anns.length);
+    }
+  }
+
+  function renderNotices() {
+    updateNoticeBadge();
+    const t = L();
+    const list = t.announcements.filter(a => state.noticeCat === 'all' || a.category === state.noticeCat);
+    document.getElementById('noticeList').innerHTML = list.map(a => {
+      const isUnread = !state.readAnnouncements.has(a.id);
+      const catCls = a.category === 'security' ? 'sec' : (a.category === 'guide' ? 'guide' : '');
+      return `
+        <article class="notice-card ${isUnread ? 'unread' : ''}" data-nid="${a.id}">
+          <div class="notice-top">
+            <div class="notice-tags">
+              ${isUnread ? '<span class="unread-dot"></span>' : ''}
+              <span class="notice-cat ${catCls}">${escapeHtml(a.catLabel)}</span>
+              ${a.pinned ? `<span class="meta-tag" style="color:var(--warn-text);">${escapeHtml(t.pinned)}</span>` : ''}
+            </div>
+            <span class="hist-time">${escapeHtml(a.date)}</span>
+          </div>
+          <div class="notice-title">${escapeHtml(a.title)}</div>
+          <div class="notice-summary">${escapeHtml(a.summary)}</div>
+        </article>`;
+    }).join('');
+  }
+
+  document.querySelectorAll('#noticeFilters .pill').forEach(p => {
+    p.addEventListener('click', () => {
+      haptic();
+      document.querySelectorAll('#noticeFilters .pill').forEach(x => x.classList.remove('active'));
+      p.classList.add('active');
+      state.noticeCat = p.dataset.cat;
+      renderNotices();
+    });
+  });
+
+  document.getElementById('noticeList').addEventListener('click', e => {
+    const card = e.target.closest('.notice-card');
+    if (!card) return;
+    const ann = L().announcements.find(a => a.id === card.dataset.nid);
+    if (!ann) return;
+    haptic();
+    if (!state.readAnnouncements.has(ann.id)) {
+      state.readAnnouncements.add(ann.id);
+      storage.saveReadAnn(state.readAnnouncements);
+      renderNotices();
+    }
+    openDetailModal({
+      title: ann.title,
+      sub: `${ann.catLabel} · ${ann.date}`,
+      html: ann.content.map(p => `<p style="margin-bottom:9px;">${escapeHtml(p)}</p>`).join(''),
+      primaryText: L().gotIt,
+      hideSecondary: true,
+      onPrimary: closeDetailModal
+    });
+  });
+
+  document.getElementById('btnReadAll').addEventListener('click', () => {
+    haptic();
+    L().announcements.forEach(a => state.readAnnouncements.add(a.id));
+    storage.saveReadAnn(state.readAnnouncements);
+    renderNotices();
+    showToast(L().toastAllRead, 'ok');
+  });
+
+  document.getElementById('btnRefreshNotice').addEventListener('click', () => {
+    haptic();
+    renderNotices();
+    showToast(L().toastRefreshed, 'ok');
+  });
+
+  /* ==================== 通用详情弹窗 ==================== */
+  let currentPrimaryHandler = null;
+  function openDetailModal({ title, sub = '', html = '', primaryText = '', secondaryText = '', hideSecondary = false, onPrimary = null }) {
+    detailTitle.textContent = title;
+    detailSub.textContent = sub;
+    detailBody.innerHTML = html;
+    btnDetailPrimary.textContent = primaryText || L().confirm;
+    btnDetailSecondary.textContent = secondaryText || L().close;
+    btnDetailSecondary.style.display = hideSecondary ? 'none' : '';
+    document.getElementById('detailActions').style.gridTemplateColumns = hideSecondary ? '1fr' : '1fr 1.35fr';
+    currentPrimaryHandler = onPrimary || closeDetailModal;
+    detailModal.classList.add('open');
+  }
+  function closeDetailModal() { detailModal.classList.remove('open'); currentPrimaryHandler = null; }
+  btnDetailSecondary.addEventListener('click', closeDetailModal);
+  btnDetailPrimary.addEventListener('click', () => { if (currentPrimaryHandler) currentPrimaryHandler(); });
+  detailModal.addEventListener('click', e => { if (e.target === detailModal) closeDetailModal(); });
+
+  /* ==================== Android 返回键 ==================== */
+  let lastBackTs = 0;
+  window.__handleAndroidBack = () => {
+    if (!state.disclaimerAccepted) {
+      if (hasAndroid) window.AndroidBridge.exitApp();
+      return 'blocked';
+    }
+    if (quickStyleModal.classList.contains('open')) { quickStyleModal.classList.remove('open'); return 'handled'; }
+    if (disclaimerModal.classList.contains('open')) { disclaimerModal.classList.remove('open'); return 'handled'; }
+    if (detailModal.classList.contains('open')) { closeDetailModal(); return 'handled'; }
+    if (state.activeTab !== 'cipher') { switchTab('cipher'); return 'handled'; }
+    const now = Date.now();
+    if (now - lastBackTs < 1800) return 'exit';
+    lastBackTs = now;
+    showToast(L().toastBackAgain, '');
+    return 'handled';
+  };
+
+  /* ==================== 初始化 ==================== */
+  applyFontSize(state.fontSize, false);
+  applyTheme(state.theme, false);
+  applyLanguage(state.lang, false);
+
+  if (state.skipDisclaimer) {
+    state.disclaimerAccepted = true;
+    appShell.classList.remove('locked');
+    disclaimerModal.classList.remove('open');
+  } else {
+    openDisclaimer(false);
+  }
+})();
+</script>
+</body>
+</html>
