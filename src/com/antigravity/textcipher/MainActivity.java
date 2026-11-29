@@ -5,8 +5,10 @@ import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.HapticFeedbackConstants;
@@ -18,6 +20,10 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import org.json.JSONObject;
 
 public class MainActivity extends Activity {
@@ -25,9 +31,11 @@ public class MainActivity extends Activity {
     private static final String KEY_HISTORY = "history_json";
     private static final String KEY_READ_ANNOUNCEMENTS = "read_announcements_json";
     private static final String KEY_SETTINGS = "settings_json";
+    private static final int REQ_EXPORT_DOCUMENT = 4001;
 
     private WebView webView;
     private SharedPreferences prefs;
+    private String pendingExportContent = null;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -64,6 +72,36 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_EXPORT_DOCUMENT) {
+            String content = pendingExportContent;
+            pendingExportContent = null;
+            if (resultCode == RESULT_OK && data != null && data.getData() != null && content != null) {
+                Uri uri = data.getData();
+                try (OutputStream os = getContentResolver().openOutputStream(uri)) {
+                    if (os == null) throw new Exception("Cannot open output stream");
+                    os.write(content.getBytes(StandardCharsets.UTF_8));
+                    os.flush();
+                    notifyExportCallback("ok");
+                } catch (Exception e) {
+                    notifyExportCallback("error");
+                }
+            } else {
+                notifyExportCallback("cancelled");
+            }
+        }
+    }
+
+    private void notifyExportCallback(final String status) {
+        runOnUiThread(() -> {
+            if (webView != null) {
+                webView.evaluateJavascript("window.__onNativeExportResult && window.__onNativeExportResult('" + status + "')", null);
+            }
+        });
+    }
+
+    @Override
     public void onBackPressed() {
         if (webView != null) {
             webView.evaluateJavascript("window.__handleAndroidBack && window.__handleAndroidBack()", value -> {
@@ -78,22 +116,25 @@ public class MainActivity extends Activity {
 
     private final class AndroidBridge {
         @JavascriptInterface
-        public String encrypt(String plainText, String carrier, String password, String mode) {
+        public String processCrypto(String action, String algo, String text, String carrier, String password, String mode, boolean wrapCarrier) {
             JSONObject obj = new JSONObject();
             try {
-                AesCryptoEngine.CryptoResult res = AesCryptoEngine.encrypt(plainText, carrier, password, mode);
+                AesCryptoEngine.CryptoResult res = "decrypt".equals(action)
+                        ? AesCryptoEngine.decryptWithAlgo(algo, text, carrier, password, wrapCarrier)
+                        : AesCryptoEngine.encryptWithAlgo(algo, text, carrier, password, mode, wrapCarrier);
                 obj.put("ok", true);
                 obj.put("result", res.text);
+                obj.put("algo", res.algo);
                 obj.put("mode", res.mode);
                 obj.put("visibleCount", res.visibleCount);
                 obj.put("totalCodePoints", res.totalCodePoints);
                 obj.put("byteLength", res.byteLength);
                 obj.put("ivHex", res.ivHex);
-                obj.put("engine", "Android Native AES-256-GCM");
+                obj.put("engine", "Android Native Multi-Cipher");
             } catch (Exception e) {
                 try {
                     obj.put("ok", false);
-                    obj.put("error", e.getMessage() != null ? e.getMessage() : "加密失败");
+                    obj.put("error", e.getMessage() != null ? e.getMessage() : "操作失败");
                     obj.put("errorCode", classifyError(e.getMessage()));
                 } catch (Exception ignored) {}
             }
@@ -101,33 +142,28 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String encrypt(String plainText, String carrier, String password, String mode) {
+            return processCrypto("encrypt", "aes", plainText, carrier, password, mode, true);
+        }
+
+        @JavascriptInterface
         public String decrypt(String cipherText, String carrier, String password) {
-            JSONObject obj = new JSONObject();
-            try {
-                AesCryptoEngine.CryptoResult res = AesCryptoEngine.decrypt(cipherText, carrier, password);
-                obj.put("ok", true);
-                obj.put("result", res.text);
-                obj.put("mode", res.mode);
-                obj.put("byteLength", res.byteLength);
-                obj.put("ivHex", res.ivHex);
-                obj.put("engine", "Android Native AES-256-GCM");
-            } catch (Exception e) {
-                try {
-                    obj.put("ok", false);
-                    obj.put("error", e.getMessage() != null ? e.getMessage() : "解密失败");
-                    obj.put("errorCode", classifyError(e.getMessage()));
-                } catch (Exception ignored) {}
-            }
-            return obj.toString();
+            return processCrypto("decrypt", "auto", cipherText, carrier, password, "stego", true);
         }
 
         private String classifyError(String msg) {
             if (msg == null) return "ERR_UNKNOWN";
+            if (msg.contains("Base64")) return "ERR_BAD_BASE64";
+            if (msg.contains("URL")) return "ERR_BAD_URL";
+            if (msg.contains("二进制")) return "ERR_BAD_BIN";
+            if (msg.contains("八进制")) return "ERR_BAD_OCT";
+            if (msg.contains("十进制")) return "ERR_BAD_DEC";
+            if (msg.contains("Hex") || msg.contains("十六进制")) return "ERR_BAD_HEX";
             if (msg.contains("认证失败")) return "ERR_AUTH";
             if (msg.contains("隐写字符")) return "ERR_STEGO_BROKEN";
-            if (msg.contains("载体文本以外")) return "ERR_CHAR_MISMATCH";
+            if (msg.contains("载体文本以外") || msg.contains("不符的字符")) return "ERR_CHAR_MISMATCH";
             if (msg.contains("不完整")) return "ERR_INCOMPLETE";
-            if (msg.contains("协议版本") || msg.contains("结构无效")) return "ERR_INVALID_FORMAT";
+            if (msg.contains("协议版本") || msg.contains("结构无效") || msg.contains("不匹配")) return "ERR_INVALID_FORMAT";
             if (msg.contains("载体")) return "ERR_NO_CARRIER";
             if (msg.contains("输入") || msg.contains("粘贴") || msg.contains("待解密")) return "ERR_NO_INPUT";
             return "ERR_UNKNOWN";
@@ -230,11 +266,93 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public boolean shareText(final String chooserTitle, final String text) {
+            if (text == null || text.isEmpty()) return false;
+            runOnUiThread(() -> {
+                try {
+                    Intent sendIntent = new Intent(Intent.ACTION_SEND);
+                    sendIntent.setType("text/plain");
+                    sendIntent.putExtra(Intent.EXTRA_TEXT, text);
+                    Intent chooser = Intent.createChooser(sendIntent, chooserTitle != null ? chooserTitle : "Share");
+                    startActivity(chooser);
+                } catch (Exception ignored) {}
+            });
+            return true;
+        }
+
+        @JavascriptInterface
+        public boolean shareFile(final String chooserTitle, final String fileName, final String mimeType, final String content) {
+            if (content == null || content.isEmpty()) return false;
+            try {
+                String safeName = (fileName != null && fileName.matches("^[A-Za-z0-9._-]+$"))
+                        ? fileName
+                        : "TextCipher_History.txt";
+                File exportDir = new File(getCacheDir(), "exports");
+                if (!exportDir.exists()) exportDir.mkdirs();
+                // 清理旧的缓存分享文件，保持轻量
+                File[] oldFiles = exportDir.listFiles();
+                if (oldFiles != null) {
+                    for (File f : oldFiles) {
+                        if (!f.getName().equals(safeName)) f.delete();
+                    }
+                }
+                File outFile = new File(exportDir, safeName);
+                try (FileOutputStream fos = new FileOutputStream(outFile)) {
+                    fos.write(content.getBytes(StandardCharsets.UTF_8));
+                    fos.flush();
+                }
+
+                final Uri contentUri = new Uri.Builder()
+                        .scheme("content")
+                        .authority(ShareFileProvider.AUTHORITY)
+                        .appendPath(safeName)
+                        .build();
+                final String mime = (mimeType != null && !mimeType.isEmpty()) ? mimeType : "text/plain";
+
+                runOnUiThread(() -> {
+                    try {
+                        Intent sendIntent = new Intent(Intent.ACTION_SEND);
+                        sendIntent.setType(mime);
+                        sendIntent.putExtra(Intent.EXTRA_STREAM, contentUri);
+                        sendIntent.setClipData(ClipData.newRawUri(safeName, contentUri));
+                        sendIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        Intent chooser = Intent.createChooser(sendIntent, chooserTitle != null ? chooserTitle : "Share");
+                        startActivity(chooser);
+                    } catch (Exception ignored) {}
+                });
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public boolean exportFile(final String fileName, final String mimeType, final String content) {
+            if (content == null) return false;
+            pendingExportContent = content;
+            final String safeName = (fileName != null && !fileName.isEmpty()) ? fileName : "TextCipher_History.txt";
+            final String mime = (mimeType != null && !mimeType.isEmpty()) ? mimeType : "text/plain";
+            runOnUiThread(() -> {
+                try {
+                    Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    intent.setType(mime);
+                    intent.putExtra(Intent.EXTRA_TITLE, safeName);
+                    startActivityForResult(intent, REQ_EXPORT_DOCUMENT);
+                } catch (Exception e) {
+                    pendingExportContent = null;
+                    notifyExportCallback("error");
+                }
+            });
+            return true;
+        }
+
+        @JavascriptInterface
         public String getAppInfo() {
             JSONObject obj = new JSONObject();
             try {
-                obj.put("version", "1.1.0");
-                obj.put("engine", "Android Native AES-256-GCM + PBKDF2-SHA256");
+                obj.put("version", "1.5.0");
+                obj.put("engine", "Android Native Multi-Cipher & Export/Share");
                 obj.put("androidSdk", Build.VERSION.SDK_INT);
                 obj.put("androidRelease", Build.VERSION.RELEASE);
             } catch (Exception ignored) {}

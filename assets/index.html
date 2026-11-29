@@ -544,6 +544,60 @@
     gap: 8px;
     margin-top: 10px;
   }
+  .out-actions-sub {
+    margin-top: 8px;
+  }
+  .sec-btn.ok-outline {
+    border-color: rgba(45, 212, 160, 0.42);
+    color: var(--ok-text);
+    background: var(--ok-soft);
+  }
+  .export-btn-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .export-action-btn {
+    width: 100%;
+    border: 1px solid var(--border);
+    background: var(--subtle-bg);
+    color: var(--text);
+    border-radius: 11px;
+    padding: 11px 12px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+  }
+  .export-action-btn.primary {
+    border: none;
+    background: var(--accent-grad);
+    color: #fff;
+    box-shadow: 0 8px 18px rgba(99, 130, 255, 0.28);
+  }
+  .export-action-btn.share-accent {
+    border-color: rgba(45, 212, 160, 0.4);
+    background: var(--ok-soft);
+    color: var(--ok-text);
+  }
+  .hist-tool-btns {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .export-trigger-btn {
+    border: 1px solid var(--border-strong);
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
   .sec-btn {
     border: 1px solid var(--border);
     background: var(--subtle-bg);
@@ -559,6 +613,75 @@
     border-color: var(--border-strong);
     color: var(--accent-text);
     background: var(--accent-soft);
+  }
+
+  /* 算法与编码选择卡 */
+  .algo-group-label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.3px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .algo-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .algo-grid.enc-grid {
+    grid-template-columns: repeat(2, 1fr);
+    margin-bottom: 0;
+  }
+  .algo-btn {
+    border: 1px solid var(--border);
+    background: var(--input-bg);
+    color: var(--text-2);
+    border-radius: 10px;
+    padding: 8px 4px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.16s ease;
+    line-height: 1.25;
+  }
+  .algo-btn:active { transform: scale(0.96); }
+  .algo-btn.active {
+    background: var(--accent-grad);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 6px 14px rgba(99, 130, 255, 0.3);
+  }
+  .algo-btn.radix-type.active {
+    background: linear-gradient(135deg, #10b981 0%, #0d9488 100%);
+    box-shadow: 0 6px 14px rgba(16, 185, 129, 0.28);
+  }
+  .algo-btn.enc-type.active {
+    background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+    box-shadow: 0 6px 14px rgba(14, 165, 233, 0.28);
+  }
+  .algo-spec-pill {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    border: 1px solid var(--border-strong);
+  }
+  .algo-auto-note {
+    margin-top: 9px;
+    padding: 7px 10px;
+    border-radius: 9px;
+    background: var(--ok-soft);
+    border: 1px solid rgba(45, 212, 160, 0.28);
+    color: var(--ok-text);
+    font-size: 0.78rem;
+    line-height: 1.45;
   }
 
   /* ==================== 历史记录页 ==================== */
@@ -1181,9 +1304,60 @@
         </button>
       </div>
 
-      <!-- 载体与口令配置 -->
+      <!-- 加密与编码算法选择 -->
       <div class="card">
-        <div class="field">
+        <div class="card-head" style="margin-bottom:8px;">
+          <span class="card-title" data-i18n="algoCardTitle">加密 / 编码方式</span>
+          <span class="algo-spec-pill" id="algoSpecPill">AES-256-GCM</span>
+        </div>
+
+        <div class="algo-group-label">
+          <span data-i18n="grpSymmetric">对称加密（认证防篡改 + 文本伪装）</span>
+        </div>
+        <div class="algo-grid" id="algoGridSym">
+          <button type="button" class="algo-btn active" data-algo="aes">AES-256</button>
+          <button type="button" class="algo-btn" data-algo="chacha20">ChaCha20</button>
+          <button type="button" class="algo-btn" data-algo="twofish">Twofish</button>
+          <button type="button" class="algo-btn" data-algo="sm4" data-i18n="algoSm4">国密 SM4</button>
+        </div>
+
+        <div class="algo-group-label">
+          <span data-i18n="grpRadix">进制编码（二进制 / 八进制 / 十进制 / 十六进制）</span>
+        </div>
+        <div class="algo-grid" id="algoGridRadix">
+          <button type="button" class="algo-btn radix-type" data-algo="bin" data-i18n="algoBin">二进制</button>
+          <button type="button" class="algo-btn radix-type" data-algo="oct" data-i18n="algoOct">八进制</button>
+          <button type="button" class="algo-btn radix-type" data-algo="dec" data-i18n="algoDec">十进制</button>
+          <button type="button" class="algo-btn radix-type" data-algo="hex" data-i18n="algoHex">十六进制</button>
+        </div>
+
+        <div class="algo-group-label">
+          <span data-i18n="grpEncoding">常用编码（标准编解码 / 可选伪装）</span>
+        </div>
+        <div class="algo-grid enc-grid" id="algoGridEnc">
+          <button type="button" class="algo-btn enc-type" data-algo="base64">Base64</button>
+          <button type="button" class="algo-btn enc-type" data-algo="url" data-i18n="algoUrl">URL 编码</button>
+        </div>
+
+        <div class="algo-auto-note" id="autoDetectDecryptNote" style="display:none;" data-i18n="autoDetectDecryptHint">
+          解密对称密文时会自动识别 AES-256 / ChaCha20 / Twofish / 国密 SM4，忘记加密算法也能直接还原。
+        </div>
+      </div>
+
+      <!-- 载体与口令配置 -->
+      <div class="card" id="configCard">
+        <div class="switch-row" id="wrapCarrierRow" style="display:none; padding-top:0; margin-top:0; padding-bottom:10px; margin-bottom:10px; border-top:none; border-bottom:1px solid var(--border);">
+          <div>
+            <div style="font-weight:600; color:var(--text);" data-i18n="wrapCarrierLabel">叠加任意文本伪装</div>
+            <div style="font-size:0.76rem; color:var(--muted);" data-i18n="wrapCarrierHint">开启后将编码结果进一步伪装为载体文本（如一堆 a）</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="wrapCarrierToggle" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="field" id="carrierFieldBlock">
           <div class="field-label">
             <span data-i18n="carrierLabel">外观载体文本（必填）</span>
             <span class="hint" data-i18n="carrierHint">例：填 a 输出全是一堆 a</span>
@@ -1199,9 +1373,9 @@
           </div>
         </div>
 
-        <div class="field">
+        <div class="field" id="passFieldBlock">
           <div class="field-label">
-            <span data-i18n="passLabel">AES 附加口令（可选）</span>
+            <span data-i18n="passLabel">附加口令（可选）</span>
             <span class="hint" data-i18n="passHint">经 PBKDF2 派生 256 位密钥</span>
           </div>
           <div class="input-wrap">
@@ -1223,7 +1397,7 @@
                 <span data-i18n="modeStego">纯外观隐写</span>
                 <span class="tag-rec" data-i18n="rec">推荐</span>
               </div>
-              <div class="eo-desc" data-i18n="modeStegoDesc">单字如「a」输出纯 aaaa...，零杂字夹带 AES 密文</div>
+              <div class="eo-desc" data-i18n="modeStegoDesc">单字如「a」输出纯 aaaa...，零杂字夹带密文</div>
             </button>
             <button type="button" class="encode-opt" data-mode="visible">
               <div class="eo-title"><span data-i18n="modeVisible">纯可见进制</span></div>
@@ -1232,7 +1406,7 @@
           </div>
         </div>
 
-        <div class="switch-row">
+        <div class="switch-row" id="autoSaveRow">
           <span data-i18n="autoSaveLabel">加解密成功后自动写入历史记录</span>
           <label class="switch">
             <input type="checkbox" id="autoSaveHistory" checked />
@@ -1273,7 +1447,10 @@
         <div class="meta-tags" id="outMetaTags" style="display:none;"></div>
         <div class="out-actions">
           <button type="button" class="sec-btn accent-outline" id="btnCopyOut" data-i18n="copyResult">复制结果</button>
-          <button type="button" class="sec-btn" id="btnSendReverse">送去解密测试</button>
+          <button type="button" class="sec-btn ok-outline" id="btnShareOut" data-i18n="shareFriend">转发给朋友</button>
+        </div>
+        <div class="out-actions-sub">
+          <button type="button" class="sec-btn" id="btnSendReverse" style="width:100%;">送去解密测试</button>
         </div>
       </div>
     </section>
@@ -1303,37 +1480,19 @@
             <button type="button" class="pill" data-filter="encrypt" data-i18n="filterEnc">仅加密</button>
             <button type="button" class="pill" data-filter="decrypt" data-i18n="filterDec">仅解密</button>
           </div>
-          <button type="button" class="danger-text-btn" id="btnClearHistory" data-i18n="clearAll">清空全部</button>
+          <div class="hist-tool-btns">
+            <button type="button" class="export-trigger-btn" id="btnOpenExport" data-i18n="exportShareBtn">导出 / 转发</button>
+            <button type="button" class="danger-text-btn" id="btnClearHistory" data-i18n="clearAll">清空全部</button>
+          </div>
         </div>
       </div>
 
       <div id="historyList"></div>
     </section>
 
-    <!-- ==================== Tab 3: 公告与个性设置 ==================== -->
-    <section id="page-notice" class="page">
-      <div class="card">
-        <div class="notice-hero">
-          <div>
-            <div class="card-title" style="font-size:1.05rem;" data-i18n="noticeCenterTitle">系统公告与安全指南</div>
-            <div class="card-sub" id="unreadSummary" style="margin-top:3px;"></div>
-          </div>
-          <div class="mini-bar">
-            <button type="button" class="mini-btn" id="btnRefreshNotice" data-i18n="refresh">刷新</button>
-            <button type="button" class="mini-btn" id="btnReadAll" data-i18n="readAll">全部已读</button>
-          </div>
-        </div>
-        <div class="pill-group" id="noticeFilters" style="margin-top:12px;">
-          <button type="button" class="pill active" data-cat="all" data-i18n="catAll">全部</button>
-          <button type="button" class="pill" data-cat="release" data-i18n="catRelease">版本</button>
-          <button type="button" class="pill" data-cat="security" data-i18n="catSecurity">安全</button>
-          <button type="button" class="pill" data-cat="guide" data-i18n="catGuide">指南</button>
-        </div>
-      </div>
-
-      <div id="noticeList"></div>
-
-      <!-- 显示、字体与多语言设置卡 -->
+    <!-- ==================== Tab 3: 设置 ==================== -->
+    <section id="page-settings" class="page">
+      <!-- 卡片 1: 显示、字体与语言 -->
       <div class="card" id="appearanceCard">
         <div class="card-head">
           <span class="card-title" data-i18n="prefTitle">显示、字体与语言设置</span>
@@ -1381,23 +1540,53 @@
             <button type="button" class="choice-btn" data-lang="ko">한국어</button>
           </div>
         </div>
+      </div>
 
-        <div class="switch-row" style="margin-top:6px;">
+      <!-- 卡片 2: 行为、记录与数据管理 -->
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title" data-i18n="settingsBehaviorTitle">偏好与数据管理</span>
+        </div>
+
+        <div class="switch-row" style="border-top:none; padding-top:0; margin-top:0;">
+          <span data-i18n="autoSaveLabel">加解密成功后自动写入历史记录</span>
+          <label class="switch">
+            <input type="checkbox" id="settingsAutoSave" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="switch-row">
           <span data-i18n="remindNextStartupLabel">每次启动时弹出免责声明</span>
           <label class="switch">
             <input type="checkbox" id="toggleStartupDisclaimer" checked />
             <span class="slider"></span>
           </label>
         </div>
+
+        <div class="out-actions" style="margin-top:12px;">
+          <button type="button" class="sec-btn accent-outline" id="btnSettingsExport" data-i18n="exportShareBtn">导出 / 转发</button>
+          <button type="button" class="sec-btn" id="btnResetPrefs" data-i18n="resetDisplayPrefs">恢复默认显示</button>
+        </div>
       </div>
 
-      <!-- 应用内核与声明卡 -->
+      <!-- 卡片 3: 安全机制与使用指南（原公告干货内容整合） -->
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title" data-i18n="settingsDocsTitle">加密机制与使用说明</span>
+          <span class="card-sub" data-i18n="settingsDocsSub">点击条目查看详情</span>
+        </div>
+        <div id="settingsDocsList"></div>
+      </div>
+
+      <!-- 卡片 4: 应用内核与合规声明 -->
       <div class="card">
         <div class="card-head">
           <span class="card-title" data-i18n="aboutTitle">应用内核与合规声明</span>
         </div>
-        <div class="about-kv"><span data-i18n="aboutVer">应用版本</span><span id="infoVersion">v1.1.0</span></div>
-        <div class="about-kv"><span data-i18n="aboutAlgo">加密算法</span><span>AES-256-GCM (128-bit Tag)</span></div>
+        <div class="about-kv"><span data-i18n="aboutVer">应用版本</span><span id="infoVersion">v1.5.0</span></div>
+        <div class="about-kv"><span data-i18n="aboutAlgo">支持算法</span><span>AES-256 · ChaCha20 · Twofish · SM4</span></div>
+        <div class="about-kv"><span data-i18n="aboutEncoders">进制与编码</span><span>Bin · Oct · Dec · Hex · Base64 · URL</span></div>
         <div class="about-kv"><span data-i18n="aboutKdf">密钥派生</span><span>PBKDF2-HMAC-SHA256 (60,000)</span></div>
         <div class="about-kv"><span data-i18n="aboutKernel">运行内核</span><span id="infoEngine">...</span></div>
         <div class="about-kv"><span data-i18n="aboutPerm">网络权限</span><span style="color:var(--ok-text);" data-i18n="aboutOffline">零联网 · 纯本地离线</span></div>
@@ -1422,13 +1611,12 @@
       </svg>
       <span data-i18n="navHistory">历史记录</span>
     </button>
-    <button type="button" class="nav-item" data-tab="notice">
+    <button type="button" class="nav-item" data-tab="settings">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
       </svg>
-      <span data-i18n="navNotice">公告</span>
-      <span class="nav-badge hidden" id="noticeBadge">0</span>
+      <span data-i18n="navSettings">设置</span>
     </button>
   </nav>
 </div>
@@ -1534,6 +1722,60 @@
     </div>
     <div class="modal-actions" style="grid-template-columns:1fr;">
       <button type="button" class="btn-accept" id="btnCloseQuickStyle" data-i18n="done">完成</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 导出与转发历史记录弹窗 ==================== -->
+<div id="exportModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      </div>
+      <div>
+        <h2 data-i18n="exportModalTitle">导出与转发历史记录</h2>
+        <p id="exportModalSub"></p>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="pref-row">
+        <div class="pref-head">
+          <span data-i18n="exportScopeLabel">导出范围</span>
+          <span class="val" id="exportCountVal">0</span>
+        </div>
+        <div class="choice-grid two" id="exportScopeChoices">
+          <button type="button" class="choice-btn active" data-scope="all" data-i18n="exportScopeAll">全部历史记录</button>
+          <button type="button" class="choice-btn" data-scope="filtered" data-i18n="exportScopeFiltered">当前筛选结果</button>
+        </div>
+      </div>
+
+      <div class="pref-row">
+        <div class="pref-head">
+          <span data-i18n="exportFmtLabel">导出格式</span>
+        </div>
+        <div class="choice-grid two" id="exportFmtChoices">
+          <button type="button" class="choice-btn active" data-fmt="txt" data-i18n="exportFmtTxt">TXT 可读文本</button>
+          <button type="button" class="choice-btn" data-fmt="json" data-i18n="exportFmtJson">JSON 备份文件</button>
+        </div>
+      </div>
+
+      <div class="switch-row" style="margin-top:4px; margin-bottom:12px;">
+        <span data-i18n="exportIncludeInput">包含原始输入内容（明文/输入密文）</span>
+        <label class="switch">
+          <input type="checkbox" id="exportIncludeInputToggle" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="export-btn-stack">
+        <button type="button" class="export-action-btn primary" id="btnDoSaveFile" data-i18n="btnSaveLocal">💾 保存到本地文件</button>
+        <button type="button" class="export-action-btn share-accent" id="btnDoShareFile" data-i18n="btnShareAsFile">📎 以文件转发给朋友</button>
+        <button type="button" class="export-action-btn" id="btnDoShareText" data-i18n="btnShareAsText">📤 以纯文本转发给朋友</button>
+      </div>
+    </div>
+    <div class="modal-actions" style="grid-template-columns:1fr;">
+      <button type="button" class="sec-btn" id="btnCloseExportModal" data-i18n="close">关闭</button>
     </div>
   </div>
 </div>
@@ -2283,6 +2525,747 @@
     }
   };
 
+  /* ==================== 多算法扩展词典（五国语言完整覆盖 + v1.2.0 公告） ==================== */
+  const ALGO_SPECS = {
+    aes:      { short: 'AES-256',  spec: 'AES-256-GCM',          isEnc: false },
+    chacha20: { short: 'ChaCha20', spec: 'ChaCha20-Poly1305',    isEnc: false },
+    twofish:  { short: 'Twofish',  spec: 'Twofish-256 + HMAC',   isEnc: false },
+    sm4:      { short: 'SM4',      spec: 'GB/T SM4-CTR + HMAC',  isEnc: false },
+    bin:      { short: 'Binary',   spec: 'UTF-8 Binary (8-bit)', isEnc: true  },
+    oct:      { short: 'Octal',    spec: 'UTF-8 Octal (000-377)',isEnc: true  },
+    dec:      { short: 'Decimal',  spec: 'UTF-8 Decimal (0-255)',isEnc: true  },
+    hex:      { short: 'Hex',      spec: 'UTF-8 Hexadecimal',    isEnc: true  },
+    base64:   { short: 'Base64',   spec: 'RFC 4648 Base64',      isEnc: true  },
+    url:      { short: 'URL',      spec: 'RFC 3986 Percent',     isEnc: true  }
+  };
+  const VALID_ALGOS = Object.keys(ALGO_SPECS);
+  const isEncodingAlgo = (a) => !!(ALGO_SPECS[a] && ALGO_SPECS[a].isEnc);
+
+  const I18N_V12 = {
+    'zh-CN': {
+      algoCardTitle: '加密 / 编码方式',
+      grpSymmetric: '对称加密（认证防篡改 + 文本伪装）',
+      grpEncoding: '文本编码（标准编解码 / 可选伪装）',
+      algoSm4: '国密 SM4', algoUrl: 'URL 编码',
+      aboutEncoders: '文本编码',
+      autoDetectDecryptHint: '解密对称密文时会自动识别 AES-256 / ChaCha20 / Twofish / 国密 SM4，忘记加密算法也能直接还原。',
+      wrapCarrierLabel: '叠加任意文本伪装',
+      wrapCarrierHint: '开启后将编码结果进一步伪装为载体文本（如一堆 a）',
+      directMode: '标准直出',
+      btnEncAlgo: (name) => `${name} 立即加密`,
+      btnDecAlgo: (name) => `智能识别 / ${name} 解密`,
+      btnCodeEnc: (name) => `${name} 立即编码`,
+      btnCodeDec: (name) => `${name} 立即解码`,
+      btnBusyEnc: (name) => `${name} 计算中...`,
+      btnBusyDec: (name) => `${name} 验证解码中...`,
+      toastOpEncOk: (name) => `${name} 加密成功`,
+      toastOpDecOk: (name) => `${name} 认证通过，解密成功`,
+      toastCodeEncOk: (name) => `${name} 编码完成`,
+      toastCodeDecOk: (name) => `${name} 解码还原成功`,
+      toastRefreshed: '离线公告库已是最新（v1.2.0）',
+      detailAlgoLabel: '使用算法',
+      errExtra: {
+        ERR_BAD_BASE64: 'Base64 格式无效或包含非法字符',
+        ERR_BAD_URL: 'URL 百分比编码格式无效或不完整',
+        ERR_BAD_HEX: 'Hex 十六进制格式无效（需为偶数位 0-9 / a-f）',
+        ERR_WEB_ONLY_AES: '浏览器预览模式仅支持 AES-256 与 Base64/URL/Hex，ChaCha20/Twofish/SM4 请在 Android APK 中使用'
+      },
+      annV120: {
+        id: 'ann-v120', category: 'release', catLabel: '版本更新', pinned: true, date: '2026-11-28',
+        title: 'v1.2.0 专业升级：ChaCha20 / Twofish / 国密 SM4 与三大编码',
+        summary: '现已支持自由切换 4 种认证对称加密算法与 Base64 / URL / Hex 编码，解密时自动识别对称算法。',
+        content: [
+          '欢迎升级到「密文伪装 Pro」v1.2.0！',
+          '• 新增 ChaCha20-Poly1305（严格通过 RFC 8439 官方测试向量）、Twofish-256-CTR + HMAC（通过 Schneier 官方向量）、国密 SM4-CTR + HMAC（通过国标 GB/T 32907-2016 官方向量）。',
+          '• 原有 AES-256-GCM 密文 100% 向后兼容；解密任意对称密文时软件自动识别算法类型，无需记忆。',
+          '• 新增 Base64、URL 编码、Hex（十六进制）编解码，支持标准直出，也可一键开启「叠加任意文本伪装」藏进指定文字里。'
+        ]
+      }
+    },
+    'zh-TW': {
+      algoCardTitle: '加密 / 編碼方式',
+      grpSymmetric: '對稱加密（認證防竄改 + 文字偽裝）',
+      grpEncoding: '文字編碼（標準編解碼 / 選配偽裝）',
+      algoSm4: '國密 SM4', algoUrl: 'URL 編碼',
+      aboutEncoders: '文字編碼',
+      autoDetectDecryptHint: '解密對稱密文時會自動辨識 AES-256 / ChaCha20 / Twofish / 國密 SM4，忘記演算法也能直接還原。',
+      wrapCarrierLabel: '疊加任意文字偽裝',
+      wrapCarrierHint: '開啟後將編碼結果進一步偽裝成載體文字（如一堆 a）',
+      directMode: '標準直出',
+      btnEncAlgo: (name) => `${name} 立即加密`,
+      btnDecAlgo: (name) => `自動辨識 / ${name} 解密`,
+      btnCodeEnc: (name) => `${name} 立即編碼`,
+      btnCodeDec: (name) => `${name} 立即解碼`,
+      btnBusyEnc: (name) => `${name} 運算中...`,
+      btnBusyDec: (name) => `${name} 驗證解碼中...`,
+      toastOpEncOk: (name) => `${name} 加密成功`,
+      toastOpDecOk: (name) => `${name} 認證通過，解密成功`,
+      toastCodeEncOk: (name) => `${name} 編碼完成`,
+      toastCodeDecOk: (name) => `${name} 解碼還原成功`,
+      toastRefreshed: '離線公告庫已是最新（v1.2.0）',
+      detailAlgoLabel: '使用演算法',
+      errExtra: {
+        ERR_BAD_BASE64: 'Base64 格式無效或包含非法字元',
+        ERR_BAD_URL: 'URL 百分比編碼格式無效或不完整',
+        ERR_BAD_HEX: 'Hex 十六進位格式無效（須為偶數位 0-9 / a-f）',
+        ERR_WEB_ONLY_AES: '瀏覽器預覽僅支援 AES-256 與 Base64/URL/Hex，ChaCha20/Twofish/SM4 請於 Android APK 中使用'
+      },
+      annV120: {
+        id: 'ann-v120', category: 'release', catLabel: '版本更新', pinned: true, date: '2026-11-28',
+        title: 'v1.2.0 專業升級：ChaCha20 / Twofish / 國密 SM4 與三大編碼',
+        summary: '支援自由切換 4 種認證對稱加密與 Base64 / URL / Hex 編碼，解密自動辨識對稱演算法。',
+        content: [
+          '歡迎升級至「密文偽裝 Pro」v1.2.0。',
+          '• 新增 ChaCha20-Poly1305（RFC 8439）、Twofish-256 + HMAC、國密 SM4 + HMAC（GB/T 32907），全數通過標準測試向量。',
+          '• 新增 Base64、URL 編碼、Hex 編解碼，支援標準直出或疊加載體文字偽裝。'
+        ]
+      }
+    },
+    'en': {
+      algoCardTitle: 'Cipher / Encoding Method',
+      grpSymmetric: 'Symmetric Ciphers (AEAD / MAC + Disguise)',
+      grpEncoding: 'Text Encodings (Direct or Disguised)',
+      algoSm4: 'SM4', algoUrl: 'URL',
+      aboutEncoders: 'Encodings',
+      autoDetectDecryptHint: 'Symmetric decryption auto-detects AES-256, ChaCha20, Twofish, and SM4 automatically.',
+      wrapCarrierLabel: 'Wrap with Carrier Disguise',
+      wrapCarrierHint: 'Hide encoded output inside your carrier text (e.g. "aaaa...")',
+      directMode: 'Direct',
+      btnEncAlgo: (name) => `Encrypt (${name})`,
+      btnDecAlgo: (name) => `Auto / ${name} Decrypt`,
+      btnCodeEnc: (name) => `Encode (${name})`,
+      btnCodeDec: (name) => `Decode (${name})`,
+      btnBusyEnc: (name) => `Processing ${name}...`,
+      btnBusyDec: (name) => `Verifying ${name}...`,
+      toastOpEncOk: (name) => `Encrypted with ${name}`,
+      toastOpDecOk: (name) => `${name} verified & decrypted`,
+      toastCodeEncOk: (name) => `${name} encoded`,
+      toastCodeDecOk: (name) => `${name} decoded`,
+      toastRefreshed: 'Offline notices are up to date (v1.2.0)',
+      detailAlgoLabel: 'Algorithm',
+      errExtra: {
+        ERR_BAD_BASE64: 'Invalid Base64 string or illegal characters',
+        ERR_BAD_URL: 'Invalid or truncated URL percent-encoding',
+        ERR_BAD_HEX: 'Invalid Hex string (must have even 0-9 / a-f chars)',
+        ERR_WEB_ONLY_AES: 'Browser preview supports AES-256 & Base64/URL/Hex; use Android APK for ChaCha20/Twofish/SM4'
+      },
+      annV120: {
+        id: 'ann-v120', category: 'release', catLabel: 'Release', pinned: true, date: '2026-11-28',
+        title: 'v1.2.0 Upgrade: ChaCha20, Twofish, SM4 & Base64/URL/Hex',
+        summary: 'Switch freely between 4 authenticated symmetric ciphers and 3 standard text encodings with optional disguise.',
+        content: [
+          'Welcome to TextCipher Pro v1.2.0.',
+          '• Added native ChaCha20-Poly1305 (RFC 8439), Twofish-256-CTR + HMAC, and SM4-CTR + HMAC (GB/T 32907), all verified against official KAT vectors.',
+          '• Symmetric decryption auto-detects the cipher type from the header.',
+          '• Added Base64, URL encoding, and Hex encoding with direct output or optional carrier text disguise.'
+        ]
+      }
+    },
+    'ja': {
+      algoCardTitle: '暗号 / エンコード方式',
+      grpSymmetric: '共通鍵暗号（認証付き + テキスト偽装）',
+      grpEncoding: 'テキスト変換（標準 / 偽装重ね掛け）',
+      algoSm4: 'SM4', algoUrl: 'URL',
+      aboutEncoders: 'エンコード',
+      autoDetectDecryptHint: '復号時は AES-256 / ChaCha20 / Twofish / SM4 を自動判別して復元します。',
+      wrapCarrierLabel: '偽装テキストを重ねる',
+      wrapCarrierHint: 'ON にすると変換結果も「aaaa...」等へ偽装します',
+      directMode: '標準出力',
+      btnEncAlgo: (name) => `${name} で暗号化`,
+      btnDecAlgo: (name) => `自動判別 / ${name} 復号`,
+      btnCodeEnc: (name) => `${name} でエンコード`,
+      btnCodeDec: (name) => `${name} でデコード`,
+      btnBusyEnc: (name) => `${name} 処理中...`,
+      btnBusyDec: (name) => `${name} 検証・復号中...`,
+      toastOpEncOk: (name) => `${name} 暗号化が完了しました`,
+      toastOpDecOk: (name) => `${name} 認証・復号に成功しました`,
+      toastCodeEncOk: (name) => `${name} エンコード完了`,
+      toastCodeDecOk: (name) => `${name} デコード完了`,
+      toastRefreshed: 'お知らせは最新です（v1.2.0）',
+      detailAlgoLabel: '使用方式',
+      errExtra: {
+        ERR_BAD_BASE64: 'Base64 形式が無効です',
+        ERR_BAD_URL: 'URL エンコード形式が無効です',
+        ERR_BAD_HEX: 'Hex 16進数形式が無効です（偶数桁の 0-9 / a-f が必要）',
+        ERR_WEB_ONLY_AES: 'ブラウザプレビューでは AES-256 と Base64/URL/Hex のみ対応。ChaCha20/Twofish/SM4 は Android APK でご利用ください'
+      },
+      annV120: {
+        id: 'ann-v120', category: 'release', catLabel: '更新', pinned: true, date: '2026-11-28',
+        title: 'v1.2.0 大型更新：ChaCha20 / Twofish / SM4・各種エンコード追加',
+        summary: '4種の認証付き共通鍵暗号と Base64 / URL / Hex 変換を自由に選択できるようになりました。',
+        content: [
+          '暗号偽装 Pro v1.2.0 へようこそ。',
+          '• ChaCha20-Poly1305、Twofish-256 + HMAC、SM4 + HMAC をネイティブ実装（公式テストベクター検証済）。',
+          '• Base64 / URL / Hex のエンコード・デコードを追加し、任意でテキスト偽装も重ねられます。'
+        ]
+      }
+    },
+    'ko': {
+      algoCardTitle: '암호화 / 인코딩 방식',
+      grpSymmetric: '대칭 암호화 (인증 태그 + 텍스트 위장)',
+      grpEncoding: '텍스트 인코딩 (표준 / 위장 중첩)',
+      algoSm4: 'SM4', algoUrl: 'URL',
+      aboutEncoders: '인코딩',
+      autoDetectDecryptHint: '대칭 암호문 복호화 시 AES-256 / ChaCha20 / Twofish / SM4를 자동으로 인식합니다.',
+      wrapCarrierLabel: '위장 텍스트로 감싸기',
+      wrapCarrierHint: '켜면 인코딩 결과도 위장 텍스트(예: aaaa...)로 숨깁니다',
+      directMode: '표준 출력',
+      btnEncAlgo: (name) => `${name} 암호화`,
+      btnDecAlgo: (name) => `자동 인식 / ${name} 복호화`,
+      btnCodeEnc: (name) => `${name} 인코딩`,
+      btnCodeDec: (name) => `${name} 디코딩`,
+      btnBusyEnc: (name) => `${name} 처리 중...`,
+      btnBusyDec: (name) => `${name} 검증·복호화 중...`,
+      toastOpEncOk: (name) => `${name} 암호화 완료`,
+      toastOpDecOk: (name) => `${name} 인증 및 복호화 성공`,
+      toastCodeEncOk: (name) => `${name} 인코딩 완료`,
+      toastCodeDecOk: (name) => `${name} 디코딩 완료`,
+      toastRefreshed: '오프라인 공지가 최신 상태입니다 (v1.2.0)',
+      detailAlgoLabel: '사용 방식',
+      errExtra: {
+        ERR_BAD_BASE64: '유효하지 않은 Base64 형식입니다',
+        ERR_BAD_URL: '유효하지 않은 URL 인코딩 형식입니다',
+        ERR_BAD_HEX: '유효하지 않은 Hex 형식입니다 (짝수 길이 0-9 / a-f 필요)',
+        ERR_WEB_ONLY_AES: '브라우저 미리보기는 AES-256 및 Base64/URL/Hex만 지원합니다. ChaCha20/Twofish/SM4는 Android APK에서 사용하세요'
+      },
+      annV120: {
+        id: 'ann-v120', category: 'release', catLabel: '업데이트', pinned: true, date: '2026-11-28',
+        title: 'v1.2.0 업그레이드: ChaCha20 / Twofish / SM4 및 3종 인코딩',
+        summary: '4가지 인증 대칭 암호와 Base64 / URL / Hex 인코딩을 자유롭게 선택할 수 있습니다.',
+        content: [
+          '암호 위장 Pro v1.2.0에 오신 것을 환영합니다.',
+          '• 네이티브 ChaCha20-Poly1305, Twofish-256 + HMAC, SM4 + HMAC 추가 (공식 테스트 벡터 검증 완료).',
+          '• Base64 / URL / Hex 인코딩 및 디코딩을 추가했으며, 위장 텍스트 중첩도 지원합니다.'
+        ]
+      }
+    }
+  };
+
+  for (const langKey of Object.keys(I18N_V12)) {
+    const ext = I18N_V12[langKey];
+    const base = I18N[langKey];
+    Object.assign(base, ext);
+    Object.assign(base.errMap, ext.errExtra);
+    if (base.announcements[0] && base.announcements[0].id === 'ann-v110') {
+      base.announcements[0].pinned = false;
+    }
+    base.announcements.unshift(ext.annV120);
+  }
+
+  /* ==================== v1.3.0 进制编解码多语言扩展 ==================== */
+  const I18N_V13 = {
+    'zh-CN': {
+      grpRadix: '进制编码（二进制 / 八进制 / 十进制 / 十六进制）',
+      grpEncoding: '常用编码（标准编解码 / 可选伪装）',
+      algoBin: '二进制', algoOct: '八进制', algoDec: '十进制', algoHex: '十六进制',
+      toastRefreshed: '离线公告库已是最新（v1.3.0）',
+      errExtra: {
+        ERR_BAD_BIN: '二进制格式无效（请使用 0/1，按空格分隔或为 8 位整数倍）',
+        ERR_BAD_OCT: '八进制格式无效（每段需为 000–377 之间的八进制数）',
+        ERR_BAD_DEC: '十进制格式无效（需为空格或逗号分隔的 0–255 字节整数）'
+      },
+      annV130: {
+        id: 'ann-v130', category: 'release', catLabel: '版本更新', pinned: true, date: '2026-11-29',
+        title: 'v1.3.0 新增：二进制 / 八进制 / 十进制 / 十六进制全套编解码',
+        summary: '补齐 UTF-8 二进制、八进制、十进制与增强十六进制编解码，支持灵活分隔符容错及叠加载体文本伪装。',
+        content: [
+          '欢迎升级到「密文伪装 Pro」v1.3.0。',
+          '• 新增二进制（8-bit Binary）、八进制（000–377 Octal）、十进制（0–255 Decimal）与增强十六进制（Hex）全套 UTF-8 编解码，中英文与 Emoji 均可无损往返。',
+          '• 解码支持空格、逗号、换行、0b/0o/0x 前缀以及连续二进制/八进制/十六进制串自动切分。',
+          '• 同样支持开启「叠加任意文本伪装」，把进制编码结果进一步藏进指定文字中。'
+        ]
+      }
+    },
+    'zh-TW': {
+      grpRadix: '進位編碼（二進位 / 八進位 / 十進位 / 十六進位）',
+      grpEncoding: '常用編碼（標準編解碼 / 選配偽裝）',
+      algoBin: '二進位', algoOct: '八進位', algoDec: '十進位', algoHex: '十六進位',
+      toastRefreshed: '離線公告庫已是最新（v1.3.0）',
+      errExtra: {
+        ERR_BAD_BIN: '二進位格式無效（請使用 0/1，以空格分隔或為 8 位倍數）',
+        ERR_BAD_OCT: '八進位格式無效（每段須為 000–377 之間的八進位數）',
+        ERR_BAD_DEC: '十進位格式無效（須為空格或逗號分隔的 0–255 位元組整數）'
+      },
+      annV130: {
+        id: 'ann-v130', category: 'release', catLabel: '版本更新', pinned: true, date: '2026-11-29',
+        title: 'v1.3.0 新增：二進位 / 八進位 / 十進位 / 十六進位全套編解碼',
+        summary: '補齊 UTF-8 二進位、八進位、十進位與增強十六進位編解碼，支援靈活分隔符容錯與偽裝疊加。',
+        content: [
+          '歡迎升級至「密文偽裝 Pro」v1.3.0。',
+          '• 新增二進位、八進位、十進位與增強十六進位 UTF-8 編解碼，支援中英文與 Emoji 無損轉換。',
+          '• 支援空格、逗號、0b/0o/0x 前綴及連續字串自動切分解碼，亦可疊加載體文字偽裝。'
+        ]
+      }
+    },
+    'en': {
+      grpRadix: 'Radix Encodings (Bin / Oct / Dec / Hex)',
+      grpEncoding: 'Common Encodings (Direct or Disguised)',
+      algoBin: 'Binary', algoOct: 'Octal', algoDec: 'Decimal', algoHex: 'Hex',
+      toastRefreshed: 'Offline notices are up to date (v1.3.0)',
+      errExtra: {
+        ERR_BAD_BIN: 'Invalid Binary input (use 0/1 bytes or a multiple of 8 bits)',
+        ERR_BAD_OCT: 'Invalid Octal input (each byte must be 000–377)',
+        ERR_BAD_DEC: 'Invalid Decimal input (use 0–255 integers separated by spaces or commas)'
+      },
+      annV130: {
+        id: 'ann-v130', category: 'release', catLabel: 'Release', pinned: true, date: '2026-11-29',
+        title: 'v1.3.0 Update: Binary, Octal, Decimal & Hex Codecs',
+        summary: 'Added complete UTF-8 Binary, Octal, Decimal, and enhanced Hex encoding/decoding with optional disguise.',
+        content: [
+          'Welcome to TextCipher Pro v1.3.0.',
+          '• Added full UTF-8 Binary (8-bit), Octal (000–377), Decimal (0–255), and enhanced Hex codecs.',
+          '• Flexible decoding supports spaces, commas, 0b/0o/0x prefixes, and contiguous bit/oct/hex strings.',
+          '• Optionally wrap any radix output inside your chosen disguise carrier text.'
+        ]
+      }
+    },
+    'ja': {
+      grpRadix: '進数エンコード（2進 / 8進 / 10進 / 16進）',
+      grpEncoding: '標準エンコード（直出 / 偽装重ね掛け）',
+      algoBin: '2進数', algoOct: '8進数', algoDec: '10進数', algoHex: '16進数',
+      toastRefreshed: 'お知らせは最新です（v1.3.0）',
+      errExtra: {
+        ERR_BAD_BIN: '2進数形式が無効です（0/1 または 8ビット倍数で入力してください）',
+        ERR_BAD_OCT: '8進数形式が無効です（各バイト 000〜377 である必要があります）',
+        ERR_BAD_DEC: '10進数形式が無効です（0〜255 の整数を空白またはカンマ区切りで入力）'
+      },
+      annV130: {
+        id: 'ann-v130', category: 'release', catLabel: '更新', pinned: true, date: '2026-11-29',
+        title: 'v1.3.0 新機能：2進数 / 8進数 / 10進数 / 16進数 変換対応',
+        summary: 'UTF-8 ベースの 2進・8進・10進・16進 エンコード/デコードを追加しました。',
+        content: [
+          '暗号偽装 Pro v1.3.0 へようこそ。',
+          '• 2進数・8進数・10進数・16進数の UTF-8 エンコード/デコードを追加し、絵文字や日本語も可逆変換できます。',
+          '• テキスト偽装を重ね掛けることも可能です。'
+        ]
+      }
+    },
+    'ko': {
+      grpRadix: '진법 인코딩 (2진수 / 8진수 / 10진수 / 16진수)',
+      grpEncoding: '표준 인코딩 (직접 출력 / 위장 중첩)',
+      algoBin: '2진수', algoOct: '8진수', algoDec: '10진수', algoHex: '16진수',
+      toastRefreshed: '오프라인 공지가 최신 상태입니다 (v1.3.0)',
+      errExtra: {
+        ERR_BAD_BIN: '유효하지 않은 2진수 형식입니다 (0/1 또는 8비트 배수 필요)',
+        ERR_BAD_OCT: '유효하지 않은 8진수 형식입니다 (각 바이트 000–377 범위 필요)',
+        ERR_BAD_DEC: '유효하지 않은 10진수 형식입니다 (공백/쉼표 구분 0–255 정수 필요)'
+      },
+      annV130: {
+        id: 'ann-v130', category: 'release', catLabel: '업데이트', pinned: true, date: '2026-11-29',
+        title: 'v1.3.0 신규: 2진수 / 8진수 / 10진수 / 16진수 인코딩·디코딩',
+        summary: 'UTF-8 기반 2진·8진·10진·16진수 변환 및 위장 텍스트 중첩 기능을 추가했습니다.',
+        content: [
+          '암호 위장 Pro v1.3.0에 오신 것을 환영합니다.',
+          '• 2진수, 8진수, 10진수, 16진수 UTF-8 인코딩/디코딩을 완벽 지원합니다.',
+          '• 공백·쉼표·접두사(0b/0o/0x)를 유연하게 처리하며 위장 텍스트 중첩도 가능합니다.'
+        ]
+      }
+    }
+  };
+
+  for (const langKey of Object.keys(I18N_V13)) {
+    const ext = I18N_V13[langKey];
+    const base = I18N[langKey];
+    Object.assign(base, ext);
+    Object.assign(base.errMap, ext.errExtra);
+    if (base.announcements[0] && base.announcements[0].id === 'ann-v120') {
+      base.announcements[0].pinned = false;
+    }
+    base.announcements.unshift(ext.annV130);
+  }
+
+  /* ==================== v1.4.0 导出历史与转发好友多语言扩展 ==================== */
+  const I18N_V14 = {
+    'zh-CN': {
+      shareFriend: '转发给朋友', actShare: '转发',
+      exportShareBtn: '导出 / 转发',
+      exportModalTitle: '导出与转发历史记录',
+      exportModalSub: '支持零权限保存到本地文件，或直接转发给好友',
+      exportScopeLabel: '导出范围', exportScopeAll: '全部历史记录', exportScopeFiltered: '当前筛选结果',
+      exportFmtLabel: '文件格式', exportFmtTxt: 'TXT 可读文本', exportFmtJson: 'JSON 备份文件',
+      exportIncludeInput: '包含原始输入内容（明文/输入密文）',
+      btnSaveLocal: '💾 保存到本地文件',
+      btnShareAsFile: '📎 以文件转发给朋友',
+      btnShareAsText: '📤 以纯文本转发给朋友',
+      exportCountFmt: (n) => `共 ${n} 条`,
+      shareChooserResult: '转发结果给朋友',
+      shareChooserHistory: '转发历史记录给朋友',
+      toastShareOpened: '已唤起系统分享，请选择好友发送',
+      toastShareFallbackCopy: '当前浏览器不支持系统分享，已为您复制到剪贴板',
+      toastExportSaved: '历史记录已成功导出保存到本地',
+      toastExportDownloaded: '已开始下载导出文件',
+      toastExportCancel: '已取消保存文件',
+      toastExportFail: '导出文件失败，请重试',
+      toastExportEmpty: '当前范围内没有可导出的历史记录',
+      toastRefreshed: '离线公告库已是最新（v1.4.0）',
+      annV140: {
+        id: 'ann-v140', category: 'release', catLabel: '版本更新', pinned: true, date: '2026-11-29',
+        title: 'v1.4.0 新增：历史记录本地导出与一键转发给朋友',
+        summary: '支持将历史记录导出为 TXT/JSON 本地文件，并支持将单条密文或批量记录通过系统分享直接发给好友。',
+        content: [
+          '欢迎升级到「密文伪装 Pro」v1.4.0。',
+          '• 零权限原生文件导出：通过 Android 系统文件选择器（SAF）将全部或筛选后的历史记录导出保存为 TXT 可读报表或 JSON 备份文件。',
+          '• 一键转发给朋友：加解密输出区、每条历史卡片和详情页均支持直接唤起系统分享面板，一键发给微信、QQ、短信或备忘录。',
+          '• 批量记录既可以纯文本转发，也可以直接以 .txt / .json 附件文件发送给朋友，支持选择是否隐藏原始输入内容。'
+        ]
+      }
+    },
+    'zh-TW': {
+      shareFriend: '轉發給朋友', actShare: '轉發',
+      exportShareBtn: '匯出 / 轉發',
+      exportModalTitle: '匯出與轉發歷史記錄',
+      exportModalSub: '支援零權限儲存至本機檔案，或直接轉發給好友',
+      exportScopeLabel: '匯出範圍', exportScopeAll: '全部歷史記錄', exportScopeFiltered: '目前篩選結果',
+      exportFmtLabel: '檔案格式', exportFmtTxt: 'TXT 可讀文字', exportFmtJson: 'JSON 備份檔案',
+      exportIncludeInput: '包含原始輸入內容（明文/輸入密文）',
+      btnSaveLocal: '💾 儲存到本機檔案',
+      btnShareAsFile: '📎 以檔案轉發給朋友',
+      btnShareAsText: '📤 以純文字轉發給朋友',
+      exportCountFmt: (n) => `共 ${n} 筆`,
+      shareChooserResult: '轉發結果給朋友',
+      shareChooserHistory: '轉發歷史記錄給朋友',
+      toastShareOpened: '已開啟系統分享，請選擇好友傳送',
+      toastShareFallbackCopy: '目前瀏覽器不支援系統分享，已為您複製到剪貼簿',
+      toastExportSaved: '歷史記錄已成功匯出儲存到本機',
+      toastExportDownloaded: '已開始下載匯出檔案',
+      toastExportCancel: '已取消儲存檔案',
+      toastExportFail: '匯出檔案失敗，請重試',
+      toastExportEmpty: '目前範圍內沒有可匯出的歷史記錄',
+      toastRefreshed: '離線公告庫已是最新（v1.4.0）',
+      annV140: {
+        id: 'ann-v140', category: 'release', catLabel: '版本更新', pinned: true, date: '2026-11-29',
+        title: 'v1.4.0 新增：歷史記錄本機匯出與一鍵轉發給朋友',
+        summary: '支援匯出 TXT/JSON 本機檔案，並可將單筆密文或整批記錄透過系統分享直接傳給好友。',
+        content: [
+          '歡迎升級至「密文偽裝 Pro」v1.4.0。',
+          '• 零權限原生匯出：透過系統檔案選擇器（SAF）匯出為 TXT 或 JSON 檔案。',
+          '• 一鍵轉發給朋友：支援單筆結果純文字分享，亦支援將歷史記錄以檔案附件形式轉發給好友。'
+        ]
+      }
+    },
+    'en': {
+      shareFriend: 'Share to Friend', actShare: 'Share',
+      exportShareBtn: 'Export / Share',
+      exportModalTitle: 'Export & Share History',
+      exportModalSub: 'Save locally with zero permissions or share directly with friends',
+      exportScopeLabel: 'Export Scope', exportScopeAll: 'All Records', exportScopeFiltered: 'Filtered Results',
+      exportFmtLabel: 'File Format', exportFmtTxt: 'TXT Readable', exportFmtJson: 'JSON Backup',
+      exportIncludeInput: 'Include original input (plaintext / input cipher)',
+      btnSaveLocal: '💾 Save to Local File',
+      btnShareAsFile: '📎 Share as File Attachment',
+      btnShareAsText: '📤 Share as Plain Text',
+      exportCountFmt: (n) => `${n} item(s)`,
+      shareChooserResult: 'Share Result to Friend',
+      shareChooserHistory: 'Share History to Friend',
+      toastShareOpened: 'Opened system share sheet',
+      toastShareFallbackCopy: 'System share unavailable here — copied to clipboard',
+      toastExportSaved: 'History exported and saved locally',
+      toastExportDownloaded: 'Export file download started',
+      toastExportCancel: 'File export cancelled',
+      toastExportFail: 'Failed to export file',
+      toastExportEmpty: 'No records available to export in this scope',
+      toastRefreshed: 'Offline notices are up to date (v1.4.0)',
+      annV140: {
+        id: 'ann-v140', category: 'release', catLabel: 'Release', pinned: true, date: '2026-11-29',
+        title: 'v1.4.0 Update: History Export & Share to Friends',
+        summary: 'Export history locally as TXT/JSON files and share single results or batch history directly to friends.',
+        content: [
+          'Welcome to TextCipher Pro v1.4.0.',
+          '• Zero-permission native file export via Android Storage Access Framework (TXT or JSON).',
+          '• One-tap Share to Friends from the cipher output, history cards, or detail modal.',
+          '• Share batch history either as a file attachment (.txt / .json) or as formatted plain text.'
+        ]
+      }
+    },
+    'ja': {
+      shareFriend: '友達に共有', actShare: '共有',
+      exportShareBtn: '書出 / 共有',
+      exportModalTitle: '履歴のエクスポート・共有',
+      exportModalSub: '権限不要で端末保存、または友達へ直接共有できます',
+      exportScopeLabel: '対象範囲', exportScopeAll: 'すべての履歴', exportScopeFiltered: '絞り込み結果のみ',
+      exportFmtLabel: 'ファイル形式', exportFmtTxt: 'TXT テキスト', exportFmtJson: 'JSON バックアップ',
+      exportIncludeInput: '元の入力内容（平文/入力暗号文）を含める',
+      btnSaveLocal: '💾 端末にファイル保存',
+      btnShareAsFile: '📎 ファイルとして友達に共有',
+      btnShareAsText: '📤 テキストとして友達に共有',
+      exportCountFmt: (n) => `${n} 件`,
+      shareChooserResult: '結果を友達に共有',
+      shareChooserHistory: '履歴を友達に共有',
+      toastShareOpened: '共有メニューを開きました',
+      toastShareFallbackCopy: 'この環境では共有非対応のためクリップボードへコピーしました',
+      toastExportSaved: '履歴をファイルに保存しました',
+      toastExportDownloaded: 'エクスポートのダウンロードを開始しました',
+      toastExportCancel: '保存をキャンセルしました',
+      toastExportFail: 'ファイル保存に失敗しました',
+      toastExportEmpty: 'エクスポート対象の履歴がありません',
+      toastRefreshed: 'お知らせは最新です（v1.4.0）',
+      annV140: {
+        id: 'ann-v140', category: 'release', catLabel: '更新', pinned: true, date: '2026-11-29',
+        title: 'v1.4.0 新機能：履歴エクスポート・友達への直接共有',
+        summary: 'TXT/JSON 形式での端末保存と、暗号結果や履歴のワンタップ共有に対応しました。',
+        content: [
+          '暗号偽装 Pro v1.4.0 へようこそ。',
+          '• Android 標準のファイル保存（SAF）で履歴を TXT / JSON 形式で安全に保存できます。',
+          '• 結果や履歴ファイルをワンタップで友達へ共有できます。'
+        ]
+      }
+    },
+    'ko': {
+      shareFriend: '친구에게 공유', actShare: '공유',
+      exportShareBtn: '내보내기 / 공유',
+      exportModalTitle: '기록 내보내기 및 공유',
+      exportModalSub: '권한 없이 기기에 파일로 저장하거나 친구에게 바로 공유하세요',
+      exportScopeLabel: '내보낼 범위', exportScopeAll: '전체 기록', exportScopeFiltered: '현재 필터 결과',
+      exportFmtLabel: '파일 형식', exportFmtTxt: 'TXT 텍스트', exportFmtJson: 'JSON 백업 파일',
+      exportIncludeInput: '원본 입력 내용 포함 (평문/입력 암호문)',
+      btnSaveLocal: '💾 기기에 파일로 저장',
+      btnShareAsFile: '📎 파일 첨부로 친구에게 공유',
+      btnShareAsText: '📤 텍스트로 친구에게 공유',
+      exportCountFmt: (n) => `총 ${n}건`,
+      shareChooserResult: '결과를 친구에게 공유',
+      shareChooserHistory: '기록을 친구에게 공유',
+      toastShareOpened: '시스템 공유 창을 열었습니다',
+      toastShareFallbackCopy: '이 브라우저에서는 공유를 지원하지 않아 클립보드에 복사했습니다',
+      toastExportSaved: '기록이 파일로 저장되었습니다',
+      toastExportDownloaded: '파일 다운로드를 시작했습니다',
+      toastExportCancel: '파일 저장이 취소되었습니다',
+      toastExportFail: '파일 저장에 실패했습니다',
+      toastExportEmpty: '내보낼 기록이 없습니다',
+      toastRefreshed: '오프라인 공지가 최신 상태입니다 (v1.4.0)',
+      annV140: {
+        id: 'ann-v140', category: 'release', catLabel: '업데이트', pinned: true, date: '2026-11-29',
+        title: 'v1.4.0 신규: 기록 내보내기 및 친구에게 바로 공유',
+        summary: 'TXT/JSON 로컬 파일 내보내기 및 암호 결과·기록 파일 원탭 공유 기능을 추가했습니다.',
+        content: [
+          '암호 위장 Pro v1.4.0에 오신 것을 환영합니다.',
+          '• Android SAF를 통해 저장 권한 없이도 기록을 TXT / JSON 파일로 내보낼 수 있습니다.',
+          '• 결과 텍스트 또는 내보낸 파일을 친구에게 즉시 공유할 수 있습니다.'
+        ]
+      }
+    }
+  };
+
+  for (const langKey of Object.keys(I18N_V14)) {
+    const ext = I18N_V14[langKey];
+    const base = I18N[langKey];
+    Object.assign(base, ext);
+    if (base.announcements[0] && base.announcements[0].id === 'ann-v130') {
+      base.announcements[0].pinned = false;
+    }
+    base.announcements.unshift(ext.annV140);
+  }
+
+  /* ==================== v1.5.0 设置中心多语言扩展（移除公告，整合设置与说明） ==================== */
+  const I18N_V15 = {
+    'zh-CN': {
+      navSettings: '设置',
+      settingsBehaviorTitle: '偏好与数据管理',
+      resetDisplayPrefs: '恢复默认显示',
+      toastPrefsReset: '已恢复默认夜间主题与标准字号',
+      settingsDocsTitle: '加密机制与使用说明',
+      settingsDocsSub: '点击查看详细说明',
+      docItems: [
+        {
+          title: '多算法认证加密机制（AES / ChaCha20 / Twofish / 国密 SM4）',
+          sub: 'PBKDF2 60,000 次派生 + 随机盐/IV + 防篡改认证',
+          paragraphs: [
+            '本应用支持 4 种国际与国家标准对称加密算法：AES-256-GCM、ChaCha20-Poly1305（RFC 8439）、Twofish-256-CTR + HMAC-SHA256、国密 SM4-CTR + HMAC-SHA256（GB/T 32907-2016）。',
+            '每次加密都会生成全新 12 字节随机盐与 12 字节随机 IV，并通过 PBKDF2-HMAC-SHA256 派生独立密钥，相同明文每次加密结果均不同。',
+            '解密对称密文时软件会自动识别算法类型，若密文被篡改或口令/载体不匹配，认证标签会直接拦截并报错。'
+          ]
+        },
+        {
+          title: '纯外观隐写 vs 纯可见进制模式选择',
+          sub: '单字纯外观如 aaaa... 与抗聊天过滤方案对比',
+          paragraphs: [
+            '• 纯外观隐写模式（推荐）：将密文字节编码为零宽字符穿插在可见载体中，哪怕载体只有一个字母「a」，输出外观也完全是一串「aaaa...」。',
+            '• 纯可见进制模式：不使用任何不可见字符，100% 抗所有聊天软件过滤。载体有 2 个以上不同字走紧凑多进制，单字走长度加空格分段。',
+            '• 解密时软件会自动识别两种伪装模式，无需手动切换。'
+          ]
+        },
+        {
+          title: '进制编码与常用编码（Bin / Oct / Dec / Hex / Base64 / URL）',
+          sub: 'UTF-8 无损转换，支持标准直出或叠加载体伪装',
+          paragraphs: [
+            '支持二进制（8-bit）、八进制（000–377）、十进制（0–255）、十六进制、Base64 及 URL 编码，中英文与 Emoji 均可无损往返。',
+            '默认直接输出标准编码文本；开启「叠加任意文本伪装」后，可将编码结果进一步藏进指定载体文字中。'
+          ]
+        },
+        {
+          title: '离线隐私、文件导出与好友转发说明',
+          sub: '零敏感权限，支持 SAF 本地导出与系统分享',
+          paragraphs: [
+            '本软件未申请网络、存储、定位、通讯录等任何敏感权限，所有运算与历史记录仅存留在本机私有空间。',
+            '导出历史记录通过 Android 原生文件选择器（SAF）保存为 TXT/JSON；转发给朋友通过系统分享面板发送纯文本或只读文件附件。'
+          ]
+        }
+      ]
+    },
+    'zh-TW': {
+      navSettings: '設定',
+      settingsBehaviorTitle: '偏好與資料管理',
+      resetDisplayPrefs: '恢復預設顯示',
+      toastPrefsReset: '已恢復預設夜間主題與標準字級',
+      settingsDocsTitle: '加密機制與使用說明',
+      settingsDocsSub: '點擊查看詳細說明',
+      docItems: [
+        {
+          title: '多演算法認證加密（AES / ChaCha20 / Twofish / 國密 SM4）',
+          sub: 'PBKDF2 60,000 次派生 + 隨機鹽/IV + 防竄改認證',
+          paragraphs: [
+            '支援 AES-256-GCM、ChaCha20-Poly1305、Twofish-256 + HMAC 與國密 SM4 + HMAC 四種標準對稱加密。',
+            '每次加密均產生全新隨機鹽與 IV，解密時自動辨識演算法，任何竄改或錯誤口令皆立即攔截。'
+          ]
+        },
+        {
+          title: '純外觀隱寫 vs 純可見進位模式',
+          sub: '單字外觀偽裝與抗平台過濾方案比較',
+          paragraphs: [
+            '• 純外觀隱寫模式：單字「a」即可輸出整齊的「aaaa...」。',
+            '• 純可見進位模式：不含任何不可見字元，抗一切社交軟體過濾，解密自動辨識。'
+          ]
+        },
+        {
+          title: '進位與常用編碼（二/八/十/十六進位 / Base64 / URL）',
+          sub: 'UTF-8 無損轉換，可標準直出或疊加偽裝',
+          paragraphs: [
+            '支援二進位、八進位、十進位、十六進位、Base64 與 URL 編解碼，亦可疊加載體文字偽裝。'
+          ]
+        },
+        {
+          title: '零權限離線、檔案匯出與轉發好友',
+          sub: '原生 SAF 匯出 TXT/JSON 與系統分享',
+          paragraphs: [
+            '不申請網路與儲存權限，所有資料僅保留於本機；支援零權限儲存檔案與系統分享轉發好友。'
+          ]
+        }
+      ]
+    },
+    'en': {
+      navSettings: 'Settings',
+      settingsBehaviorTitle: 'Preferences & Data',
+      resetDisplayPrefs: 'Reset Display',
+      toastPrefsReset: 'Restored default Dark theme & Normal font size',
+      settingsDocsTitle: 'Cryptography & Usage Guide',
+      settingsDocsSub: 'Tap an item to read details',
+      docItems: [
+        {
+          title: 'Authenticated Symmetric Ciphers (AES / ChaCha20 / Twofish / SM4)',
+          sub: 'PBKDF2 60,000 iters + random salt/IV + tamper detection',
+          paragraphs: [
+            'Supports AES-256-GCM, ChaCha20-Poly1305 (RFC 8439), Twofish-256-CTR + HMAC-SHA256, and SM4-CTR + HMAC-SHA256.',
+            'Every encryption uses a fresh 12-byte random salt and 12-byte IV. Decryption auto-detects the cipher and rejects tampering or wrong keys.'
+          ]
+        },
+        {
+          title: 'Pure Visual Stego vs Visible Base-N',
+          sub: 'Single-char disguise vs chat-filter-proof encoding',
+          paragraphs: [
+            '• Pure Visual Stego: Disguises ciphertext inside repeated carrier text (even a single "a" -> "aaaa...").',
+            '• Visible Base-N: Uses zero invisible characters so strict messaging apps never strip your data. Both modes auto-detect on decrypt.'
+          ]
+        },
+        {
+          title: 'Radix & Standard Codecs (Bin / Oct / Dec / Hex / Base64 / URL)',
+          sub: 'Lossless UTF-8 conversion with optional disguise',
+          paragraphs: [
+            'Full UTF-8 Binary, Octal, Decimal, Hex, Base64, and URL codecs with flexible decoding and optional carrier-text wrapping.'
+          ]
+        },
+        {
+          title: 'Offline Privacy, Export & Share to Friends',
+          sub: 'Zero permissions · SAF file export & native share',
+          paragraphs: [
+            'No network or storage permissions are requested. Export history as TXT/JSON via Android SAF or share single/batch items via system share.'
+          ]
+        }
+      ]
+    },
+    'ja': {
+      navSettings: '設定',
+      settingsBehaviorTitle: '動作・データ管理',
+      resetDisplayPrefs: '表示を初期化',
+      toastPrefsReset: 'ダークテーマと標準フォントサイズに戻しました',
+      settingsDocsTitle: '暗号仕様と使い方ガイド',
+      settingsDocsSub: 'タップして詳細を表示',
+      docItems: [
+        {
+          title: '認証付き共通鍵暗号（AES / ChaCha20 / Twofish / SM4）',
+          sub: 'PBKDF2 60,000回導出 + ランダムソルト/IV + 改ざん検知',
+          paragraphs: [
+            'AES-256-GCM、ChaCha20-Poly1305、Twofish-256 + HMAC、SM4 + HMAC の4方式に対応。復号時は方式を自動判別します。'
+          ]
+        },
+        {
+          title: '純粋外観ステガノ vs 可視文字ベースN',
+          sub: '1文字偽装とフィルタ耐性の使い分け',
+          paragraphs: [
+            '• 純粋外観ステガノ：「a」1文字でも純粋な「aaaa...」に偽装。',
+            '• 可視文字ベースN：ゼロ幅文字を使わず全チャットアプリで安全に送信可能。'
+          ]
+        },
+        {
+          title: '進数・各種エンコード（2/8/10/16進 / Base64 / URL）',
+          sub: 'UTF-8 可逆変換・偽装重ね掛け対応',
+          paragraphs: [
+            '2進数・8進数・10進数・16進数・Base64・URL 変換に対応し、任意でテキスト偽装を重ねられます。'
+          ]
+        },
+        {
+          title: 'オフライン保護・ファイル書出・友達への共有',
+          sub: '権限ゼロ・SAF 保存とシステム共有',
+          paragraphs: [
+            '通信権限・ストレージ権限を一切要求せず、履歴を TXT/JSON で保存したり友達へ直接共有できます。'
+          ]
+        }
+      ]
+    },
+    'ko': {
+      navSettings: '설정',
+      settingsBehaviorTitle: '환경설정 및 데이터 관리',
+      resetDisplayPrefs: '화면 기본값 복원',
+      toastPrefsReset: '기본 다크 테마와 보통 글꼴로 복원했습니다',
+      settingsDocsTitle: '암호화 구조 및 사용 가이드',
+      settingsDocsSub: '항목을 눌러 자세히 보기',
+      docItems: [
+        {
+          title: '인증 대칭 암호화 (AES / ChaCha20 / Twofish / SM4)',
+          sub: 'PBKDF2 60,000회 + 랜덤 솔트/IV + 위변조 차단',
+          paragraphs: [
+            'AES-256-GCM, ChaCha20-Poly1305, Twofish-256 + HMAC, SM4 + HMAC을 지원하며 복호화 시 알고리즘을 자동 인식합니다.'
+          ]
+        },
+        {
+          title: '순수 외관 스테가노 vs 가시 문자 진법',
+          sub: '한 글자 위장과 메신저 필터링 대응 비교',
+          paragraphs: [
+            '• 순수 외관 스테가노: "a" 한 글자로도 순수 "aaaa..." 출력.',
+            '• 가시 문자 진법: 보이지 않는 문자를 쓰지 않아 필터링에 안전하며 복호화 시 자동 감지됩니다.'
+          ]
+        },
+        {
+          title: '진법 및 표준 인코딩 (2/8/10/16진수 / Base64 / URL)',
+          sub: 'UTF-8 무손실 변환 및 위장 중첩 지원',
+          paragraphs: [
+            '2진·8진·10진·16진수, Base64, URL 인코딩/디코딩을 지원하며 필요 시 위장 텍스트를 중첩할 수 있습니다.'
+          ]
+        },
+        {
+          title: '오프라인 개인정보 보호·내보내기·공유',
+          sub: '무권한 · SAF 파일 저장 및 시스템 공유',
+          paragraphs: [
+            '네트워크나 저장소 권한 없이 모든 데이터를 기기에 안전하게 보관하며 TXT/JSON 내보내기 및 친구 공유를 지원합니다.'
+          ]
+        }
+      ]
+    }
+  };
+
+  for (const langKey of Object.keys(I18N_V15)) {
+    Object.assign(I18N[langKey], I18N_V15[langKey]);
+    delete I18N[langKey].announcements;
+  }
+
   /* ==================== 本地持久化 ==================== */
   const storage = {
     loadHistory() {
@@ -2339,6 +3322,8 @@
     fontSize: typeof savedSettings.fontSize === 'number' ? Math.max(12, Math.min(19, savedSettings.fontSize)) : 14,
     skipDisclaimer: !!savedSettings.skipDisclaimer,
     autoSave: savedSettings.autoSave !== false,
+    algo: VALID_ALGOS.includes(savedSettings.algo) ? savedSettings.algo : 'aes',
+    wrapCarrier: !!savedSettings.wrapCarrier,
     dontRemindDraft: false,
     disclaimerAccepted: false,
     activeTab: 'cipher',
@@ -2359,7 +3344,9 @@
       theme: state.theme,
       fontSize: state.fontSize,
       skipDisclaimer: state.skipDisclaimer,
-      autoSave: state.autoSave
+      autoSave: state.autoSave,
+      algo: state.algo,
+      wrapCarrier: state.wrapCarrier
     });
   }
 
@@ -2478,44 +3465,183 @@
   }
 
   function toHex(u8) { return Array.from(u8).map(b => b.toString(16).padStart(2, '0')).join(''); }
-
-  async function engineEncrypt(plainText, carrier, password, mode) {
-    if (hasAndroid) {
-      const res = JSON.parse(window.AndroidBridge.encrypt(plainText, carrier, password, mode));
-      if (!res.ok) { const e = new Error(res.error); e.code = res.errorCode || 'ERR_UNKNOWN'; throw e; }
-      return res;
+  function fromHexJS(str) {
+    const clean = str.trim().replace(/0x/gi, '').replace(/[\s,:;-]+/g, '');
+    if (!clean || clean.length % 2 !== 0 || !/^[0-9a-fA-F]+$/.test(clean)) {
+      const e = new Error('ERR_BAD_HEX'); e.code = 'ERR_BAD_HEX'; throw e;
     }
-    if (!plainText) { const e = new Error('ERR_NO_INPUT'); e.code = 'ERR_NO_INPUT'; throw e; }
-    if (!carrier) { const e = new Error('ERR_NO_CARRIER'); e.code = 'ERR_NO_CARRIER'; throw e; }
-    const salt = crypto.getRandomValues(new Uint8Array(12));
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-    const key = await deriveWebAesKey(carrier, password, salt);
-    const enc = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, tagLength: 128 }, key, te.encode(plainText)));
-    const packet = new Uint8Array(25 + enc.length);
-    packet[0] = 0x01; packet.set(salt, 1); packet.set(iv, 13); packet.set(enc, 25);
-    const normMode = mode === 'visible' ? 'visible' : 'stego';
-    const result = normMode === 'visible' ? encodeVisibleJS(packet, carrier) : encodeStegoJS(packet, carrier);
-    return { ok: true, result, mode: normMode, visibleCount: countVisible(result), totalCodePoints: Array.from(result).length, byteLength: packet.length, ivHex: toHex(iv) };
+    const out = new Uint8Array(clean.length / 2);
+    for (let i = 0; i < out.length; i++) out[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
+    return out;
+  }
+  function binEncodeJS(u8) { return Array.from(u8).map(b => b.toString(2).padStart(8, '0')).join(' '); }
+  function binDecodeJS(str) {
+    const trimmed = str.trim();
+    if (!trimmed) { const e = new Error('ERR_BAD_BIN'); e.code = 'ERR_BAD_BIN'; throw e; }
+    const parts = trimmed.split(/[\s,;]+/);
+    if (parts.length === 1) {
+      const s = parts[0].replace(/^0b/i, '');
+      if (s.length > 8) {
+        if (s.length % 8 !== 0 || !/^[01]+$/.test(s)) { const e = new Error('ERR_BAD_BIN'); e.code = 'ERR_BAD_BIN'; throw e; }
+        const out = new Uint8Array(s.length / 8);
+        for (let i = 0; i < out.length; i++) out[i] = parseInt(s.slice(i * 8, i * 8 + 8), 2);
+        return out;
+      }
+    }
+    const out = new Uint8Array(parts.length);
+    for (let i = 0; i < parts.length; i++) {
+      const tok = parts[i].replace(/^0b/i, '');
+      if (!tok || tok.length > 8 || !/^[01]+$/.test(tok)) { const e = new Error('ERR_BAD_BIN'); e.code = 'ERR_BAD_BIN'; throw e; }
+      out[i] = parseInt(tok, 2);
+    }
+    return out;
+  }
+  function octEncodeJS(u8) { return Array.from(u8).map(b => b.toString(8).padStart(3, '0')).join(' '); }
+  function octDecodeJS(str) {
+    const trimmed = str.trim().replace(/\\/g, ' ').trim();
+    if (!trimmed) { const e = new Error('ERR_BAD_OCT'); e.code = 'ERR_BAD_OCT'; throw e; }
+    const parts = trimmed.split(/[\s,;]+/);
+    if (parts.length === 1) {
+      const s = parts[0].replace(/^0o/i, '');
+      if (s.length > 3) {
+        if (s.length % 3 !== 0 || !/^[0-7]+$/.test(s)) { const e = new Error('ERR_BAD_OCT'); e.code = 'ERR_BAD_OCT'; throw e; }
+        const out = new Uint8Array(s.length / 3);
+        for (let i = 0; i < out.length; i++) {
+          const v = parseInt(s.slice(i * 3, i * 3 + 3), 8);
+          if (v > 255) { const e = new Error('ERR_BAD_OCT'); e.code = 'ERR_BAD_OCT'; throw e; }
+          out[i] = v;
+        }
+        return out;
+      }
+    }
+    const out = new Uint8Array(parts.length);
+    for (let i = 0; i < parts.length; i++) {
+      const tok = parts[i].replace(/^0o/i, '');
+      if (!tok || tok.length > 3 || !/^[0-7]+$/.test(tok)) { const e = new Error('ERR_BAD_OCT'); e.code = 'ERR_BAD_OCT'; throw e; }
+      const v = parseInt(tok, 8);
+      if (v > 255) { const e = new Error('ERR_BAD_OCT'); e.code = 'ERR_BAD_OCT'; throw e; }
+      out[i] = v;
+    }
+    return out;
+  }
+  function decEncodeJS(u8) { return Array.from(u8).join(' '); }
+  function decDecodeJS(str) {
+    const trimmed = str.trim();
+    if (!trimmed) { const e = new Error('ERR_BAD_DEC'); e.code = 'ERR_BAD_DEC'; throw e; }
+    const parts = trimmed.split(/[\s,;]+/);
+    const out = new Uint8Array(parts.length);
+    for (let i = 0; i < parts.length; i++) {
+      if (!/^\d{1,3}$/.test(parts[i])) { const e = new Error('ERR_BAD_DEC'); e.code = 'ERR_BAD_DEC'; throw e; }
+      const v = parseInt(parts[i], 10);
+      if (v < 0 || v > 255) { const e = new Error('ERR_BAD_DEC'); e.code = 'ERR_BAD_DEC'; throw e; }
+      out[i] = v;
+    }
+    return out;
+  }
+  function b64EncodeJS(u8) {
+    let bin = '';
+    for (let i = 0; i < u8.length; i++) bin += String.fromCharCode(u8[i]);
+    return btoa(bin);
+  }
+  function b64DecodeJS(str) {
+    try {
+      const clean = str.replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
+      const bin = atob(clean);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    } catch {
+      const e = new Error('ERR_BAD_BASE64'); e.code = 'ERR_BAD_BASE64'; throw e;
+    }
+  }
+  function urlEncodeJS(str) {
+    return encodeURIComponent(str).replace(/[!'()*]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+  }
+  function urlDecodeJS(str) {
+    try { return decodeURIComponent(str.replace(/\+/g, '%20')); }
+    catch { const e = new Error('ERR_BAD_URL'); e.code = 'ERR_BAD_URL'; throw e; }
   }
 
-  async function engineDecrypt(cipherText, carrier, password) {
-    if (hasAndroid) {
-      const res = JSON.parse(window.AndroidBridge.decrypt(cipherText, carrier, password));
+  async function engineProcess(action, algo, text, carrier, password, encodeMode, wrapCarrier) {
+    if (hasAndroid && window.AndroidBridge.processCrypto) {
+      const res = JSON.parse(window.AndroidBridge.processCrypto(action, algo, text, carrier, password, encodeMode, !!wrapCarrier));
       if (!res.ok) { const e = new Error(res.error); e.code = res.errorCode || 'ERR_UNKNOWN'; throw e; }
       return res;
     }
-    if (!cipherText) { const e = new Error('ERR_NO_INPUT'); e.code = 'ERR_NO_INPUT'; throw e; }
+    if (!text) { const e = new Error('ERR_NO_INPUT'); e.code = 'ERR_NO_INPUT'; throw e; }
+
+    // 浏览器预览回退：Base64 / URL / 二进制 / 八进制 / 十进制 / 十六进制
+    if (isEncodingAlgo(algo)) {
+      const headerMap = { base64: 0x11, url: 0x12, hex: 0x13, bin: 0x14, oct: 0x15, dec: 0x16 };
+      const revHeader = { 0x11: 'base64', 0x12: 'url', 0x13: 'hex', 0x14: 'bin', 0x15: 'oct', 0x16: 'dec' };
+      if (action === 'encrypt') {
+        const bytes = te.encode(text);
+        const encodedStr = algo === 'base64' ? b64EncodeJS(bytes)
+          : algo === 'url' ? urlEncodeJS(text)
+          : algo === 'bin' ? binEncodeJS(bytes)
+          : algo === 'oct' ? octEncodeJS(bytes)
+          : algo === 'dec' ? decEncodeJS(bytes)
+          : toHex(bytes);
+        if (!wrapCarrier) {
+          return { ok: true, result: encodedStr, algo, mode: 'direct', visibleCount: Array.from(encodedStr).length, byteLength: te.encode(encodedStr).length, ivHex: '' };
+        }
+        if (!carrier) { const e = new Error('ERR_NO_CARRIER'); e.code = 'ERR_NO_CARRIER'; throw e; }
+        const payload = te.encode(encodedStr);
+        const pkt = new Uint8Array(1 + payload.length);
+        pkt[0] = headerMap[algo]; pkt.set(payload, 1);
+        const normMode = encodeMode === 'visible' ? 'visible' : 'stego';
+        const resStr = normMode === 'visible' ? encodeVisibleJS(pkt, carrier) : encodeStegoJS(pkt, carrier);
+        return { ok: true, result: resStr, algo, mode: normMode, visibleCount: countVisible(resStr), byteLength: pkt.length, ivHex: '' };
+      } else {
+        const stego = extractStegoJS(text);
+        let rawInner = text, usedMode = 'direct', detAlgo = algo, byteLen = 0;
+        if (stego || wrapCarrier) {
+          if (!carrier) { const e = new Error('ERR_NO_CARRIER'); e.code = 'ERR_NO_CARRIER'; throw e; }
+          usedMode = stego ? 'stego' : 'visible';
+          const pkt = stego || decodeVisibleJS(text, carrier);
+          if (pkt.length < 2) { const e = new Error('ERR_INCOMPLETE'); e.code = 'ERR_INCOMPLETE'; throw e; }
+          detAlgo = revHeader[pkt[0]] || algo;
+          rawInner = td.decode(pkt.slice(1));
+          byteLen = pkt.length;
+        }
+        const plain = detAlgo === 'base64' ? td.decode(b64DecodeJS(rawInner))
+          : detAlgo === 'url' ? urlDecodeJS(rawInner)
+          : detAlgo === 'bin' ? td.decode(binDecodeJS(rawInner))
+          : detAlgo === 'oct' ? td.decode(octDecodeJS(rawInner))
+          : detAlgo === 'dec' ? td.decode(decDecodeJS(rawInner))
+          : td.decode(fromHexJS(rawInner));
+        return { ok: true, result: plain, algo: detAlgo, mode: usedMode, byteLength: byteLen || te.encode(plain).length, ivHex: '' };
+      }
+    }
+
+    // 浏览器预览回退：AES-256-GCM
+    if (algo !== 'aes' && action === 'encrypt') {
+      const e = new Error('ERR_WEB_ONLY_AES'); e.code = 'ERR_WEB_ONLY_AES'; throw e;
+    }
     if (!carrier) { const e = new Error('ERR_NO_CARRIER'); e.code = 'ERR_NO_CARRIER'; throw e; }
-    const stego = extractStegoJS(cipherText);
-    const usedMode = stego ? 'stego' : 'visible';
-    const packet = stego || decodeVisibleJS(cipherText, carrier);
-    if (packet.length < 41) { const e = new Error('ERR_INCOMPLETE'); e.code = 'ERR_INCOMPLETE'; throw e; }
-    if (packet[0] !== 0x01) { const e = new Error('ERR_INVALID_FORMAT'); e.code = 'ERR_INVALID_FORMAT'; throw e; }
-    const key = await deriveWebAesKey(carrier, password, packet.slice(1, 13));
-    let plainBuf;
-    try { plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: packet.slice(13, 25), tagLength: 128 }, key, packet.slice(25)); }
-    catch { const e = new Error('ERR_AUTH'); e.code = 'ERR_AUTH'; throw e; }
-    return { ok: true, result: td.decode(plainBuf), mode: usedMode, byteLength: packet.length, ivHex: toHex(packet.slice(13, 25)) };
+
+    if (action === 'encrypt') {
+      const salt = crypto.getRandomValues(new Uint8Array(12));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveWebAesKey(carrier, password, salt);
+      const enc = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, tagLength: 128 }, key, te.encode(text)));
+      const packet = new Uint8Array(25 + enc.length);
+      packet[0] = 0x01; packet.set(salt, 1); packet.set(iv, 13); packet.set(enc, 25);
+      const normMode = encodeMode === 'visible' ? 'visible' : 'stego';
+      const result = normMode === 'visible' ? encodeVisibleJS(packet, carrier) : encodeStegoJS(packet, carrier);
+      return { ok: true, result, algo: 'aes', mode: normMode, visibleCount: countVisible(result), totalCodePoints: Array.from(result).length, byteLength: packet.length, ivHex: toHex(iv) };
+    } else {
+      const stego = extractStegoJS(text);
+      const usedMode = stego ? 'stego' : 'visible';
+      const packet = stego || decodeVisibleJS(text, carrier);
+      if (packet.length < 41) { const e = new Error('ERR_INCOMPLETE'); e.code = 'ERR_INCOMPLETE'; throw e; }
+      if (packet[0] !== 0x01) { const e = new Error('ERR_WEB_ONLY_AES'); e.code = 'ERR_WEB_ONLY_AES'; throw e; }
+      const key = await deriveWebAesKey(carrier, password, packet.slice(1, 13));
+      let plainBuf;
+      try { plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: packet.slice(13, 25), tagLength: 128 }, key, packet.slice(25)); }
+      catch { const e = new Error('ERR_AUTH'); e.code = 'ERR_AUTH'; throw e; }
+      return { ok: true, result: td.decode(plainBuf), algo: 'aes', mode: usedMode, byteLength: packet.length, ivHex: toHex(packet.slice(13, 25)) };
+    }
   }
 
   /* ==================== 剪贴板 / 震动 / Toast ==================== */
@@ -2565,6 +3691,7 @@
   const declinedOverlay = document.getElementById('declinedOverlay');
 
   const quickStyleModal = document.getElementById('quickStyleModal');
+  const exportModal = document.getElementById('exportModal');
   const detailModal = document.getElementById('detailModal');
   const detailTitle = document.getElementById('detailTitle');
   const detailSub = document.getElementById('detailSub');
@@ -2575,6 +3702,8 @@
   const carrierInput = document.getElementById('carrierInput');
   const passInput = document.getElementById('passInput');
   const autoSaveHistory = document.getElementById('autoSaveHistory');
+  const settingsAutoSave = document.getElementById('settingsAutoSave');
+  const wrapCarrierToggle = document.getElementById('wrapCarrierToggle');
   const toggleStartupDisclaimer = document.getElementById('toggleStartupDisclaimer');
   const inputArea = document.getElementById('inputArea');
   const inStatTag = document.getElementById('inStatTag');
@@ -2586,6 +3715,8 @@
   const btnSendReverse = document.getElementById('btnSendReverse');
 
   autoSaveHistory.checked = state.autoSave;
+  settingsAutoSave.checked = state.autoSave;
+  wrapCarrierToggle.checked = state.wrapCarrier;
   toggleStartupDisclaimer.checked = !state.skipDisclaimer;
 
   /* ==================== 主题、字体与多语言同步 ==================== */
@@ -2658,12 +3789,12 @@
       try {
         const info = JSON.parse(window.AndroidBridge.getAppInfo());
         document.getElementById('infoVersion').textContent = `v${info.version}`;
-        document.getElementById('infoEngine').textContent = `Android ${info.androidRelease} · AES-256-GCM`;
-        document.getElementById('engineSubtitle').textContent = t.engineSubNative;
+        document.getElementById('infoEngine').textContent = `Android ${info.androidRelease} · Multi-Cipher`;
+        document.getElementById('engineSubtitle').textContent = (ALGO_SPECS[state.algo] || ALGO_SPECS.aes).spec;
       } catch {}
     } else {
       document.getElementById('infoEngine').textContent = t.engineSubWeb;
-      document.getElementById('engineSubtitle').textContent = t.engineSubWeb;
+      document.getElementById('engineSubtitle').textContent = (ALGO_SPECS[state.algo] || ALGO_SPECS.aes).spec;
     }
 
     // 免责声明多语言渲染
@@ -2685,7 +3816,7 @@
     updateInputStats();
     setOutput(state.lastOutput, state.lastResultMeta);
     renderHistory();
-    renderNotices();
+    renderSettingsDocs();
 
     if (save) persistSettings();
   }
@@ -2798,25 +3929,80 @@
     document.querySelectorAll('.nav-item').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
     document.querySelectorAll('.page').forEach(pg => pg.classList.toggle('active', pg.id === `page-${tab}`));
     if (tab === 'history') renderHistory();
-    if (tab === 'notice') renderNotices();
+    if (tab === 'settings') renderSettingsDocs();
   }
   document.querySelectorAll('.nav-item').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
 
-  /* ==================== Tab 1: 加解密交互 ==================== */
+  /* ==================== Tab 1: 加解密与多算法交互 ==================== */
+  function getAlgoDisplayName(algo) {
+    const t = L();
+    if (algo === 'sm4') return t.algoSm4 || 'SM4';
+    if (algo === 'url') return t.algoUrl || 'URL';
+    if (algo === 'bin') return t.algoBin || 'Binary';
+    if (algo === 'oct') return t.algoOct || 'Octal';
+    if (algo === 'dec') return t.algoDec || 'Decimal';
+    if (algo === 'hex') return t.algoHex || 'Hex';
+    return (ALGO_SPECS[algo] || ALGO_SPECS.aes).short;
+  }
+
+  function syncAlgoAndModeUI() {
+    const t = L();
+    const isEncAction = state.actionMode === 'encrypt';
+    const isCode = isEncodingAlgo(state.algo);
+    const algoName = getAlgoDisplayName(state.algo);
+    const spec = (ALGO_SPECS[state.algo] || ALGO_SPECS.aes).spec;
+
+    document.querySelectorAll('[data-algo]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.algo === state.algo);
+    });
+    document.getElementById('algoSpecPill').textContent = spec;
+    document.getElementById('engineSubtitle').textContent = spec;
+
+    document.getElementById('segEncrypt').classList.toggle('active', isEncAction);
+    document.getElementById('segDecrypt').classList.toggle('active', !isEncAction);
+
+    // 显隐载体区 / 口令区 / 伪装方案 / 编码叠加载体开关
+    const showCarrier = !isCode || state.wrapCarrier;
+    document.getElementById('wrapCarrierRow').style.display = isCode ? 'flex' : 'none';
+    document.getElementById('carrierFieldBlock').style.display = showCarrier ? '' : 'none';
+    document.getElementById('passFieldBlock').style.display = isCode ? 'none' : '';
+    document.getElementById('encodeModeBlock').style.display = (isEncAction && showCarrier) ? '' : 'none';
+    document.getElementById('autoDetectDecryptNote').style.display = (!isEncAction && !isCode) ? '' : 'none';
+    document.getElementById('autoSaveRow').style.borderTop = showCarrier ? '1px solid var(--border)' : 'none';
+    document.getElementById('autoSaveRow').style.paddingTop = showCarrier ? '10px' : '0';
+    document.getElementById('autoSaveRow').style.marginTop = showCarrier ? '10px' : '0';
+
+    document.getElementById('inputTitle').textContent = isEncAction ? t.inputTitleEnc : t.inputTitleDec;
+    inputArea.placeholder = isEncAction ? t.inputPhEnc : t.inputPhDec;
+    btnExecute.classList.toggle('decrypt-theme', !isEncAction);
+    if (isCode) {
+      btnExecuteText.textContent = isEncAction ? t.btnCodeEnc(algoName) : t.btnCodeDec(algoName);
+    } else {
+      btnExecuteText.textContent = isEncAction ? t.btnEncAlgo(algoName) : t.btnDecAlgo(algoName);
+    }
+    document.getElementById('outputTitle').textContent = isEncAction ? t.outputTitleEnc : t.outputTitleDec;
+    btnSendReverse.textContent = isEncAction ? t.sendToDec : t.sendToEnc;
+  }
+
   function setActionMode(mode) {
     state.actionMode = mode;
-    const isEnc = mode === 'encrypt';
-    const t = L();
-    document.getElementById('segEncrypt').classList.toggle('active', isEnc);
-    document.getElementById('segDecrypt').classList.toggle('active', !isEnc);
-    document.getElementById('encodeModeBlock').style.display = isEnc ? '' : 'none';
-    document.getElementById('inputTitle').textContent = isEnc ? t.inputTitleEnc : t.inputTitleDec;
-    inputArea.placeholder = isEnc ? t.inputPhEnc : t.inputPhDec;
-    btnExecute.classList.toggle('decrypt-theme', !isEnc);
-    btnExecuteText.textContent = isEnc ? t.btnEnc : t.btnDec;
-    document.getElementById('outputTitle').textContent = isEnc ? t.outputTitleEnc : t.outputTitleDec;
-    btnSendReverse.textContent = isEnc ? t.sendToDec : t.sendToEnc;
+    syncAlgoAndModeUI();
   }
+
+  document.querySelectorAll('[data-algo]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      haptic();
+      state.algo = btn.dataset.algo;
+      persistSettings();
+      syncAlgoAndModeUI();
+    });
+  });
+
+  wrapCarrierToggle.addEventListener('change', () => {
+    state.wrapCarrier = wrapCarrierToggle.checked;
+    persistSettings();
+    syncAlgoAndModeUI();
+  });
 
   document.getElementById('segEncrypt').addEventListener('click', () => { haptic(); setActionMode('encrypt'); });
   document.getElementById('segDecrypt').addEventListener('click', () => { haptic(); setActionMode('decrypt'); });
@@ -2843,10 +4029,14 @@
     });
   });
 
-  autoSaveHistory.addEventListener('change', () => {
-    state.autoSave = autoSaveHistory.checked;
+  function syncAutoSaveToggle(val) {
+    state.autoSave = !!val;
+    autoSaveHistory.checked = state.autoSave;
+    settingsAutoSave.checked = state.autoSave;
     persistSettings();
-  });
+  }
+  autoSaveHistory.addEventListener('change', () => syncAutoSaveToggle(autoSaveHistory.checked));
+  settingsAutoSave.addEventListener('change', () => syncAutoSaveToggle(settingsAutoSave.checked));
 
   function updateInputStats() {
     const v = inputArea.value;
@@ -2895,10 +4085,14 @@
     outputBox.classList.remove('empty');
     outputBox.textContent = text;
     if (meta) {
-      outputModeLabel.textContent = meta.mode === 'stego' ? t.modeStego : t.modeVisible;
-      const tags = ['AES-256-GCM', t.bytesFmt(meta.byteLength)];
+      const usedAlgo = meta.algo || state.algo;
+      const spec = (ALGO_SPECS[usedAlgo] || ALGO_SPECS.aes).spec;
+      outputModeLabel.textContent = meta.mode === 'direct' ? t.directMode : (meta.mode === 'stego' ? t.modeStego : t.modeVisible);
+      const tags = [spec, t.bytesFmt(meta.byteLength)];
       if (meta.ivHex) tags.push(`IV: ${meta.ivHex.slice(0, 10)}…`);
-      if (meta.visibleCount !== undefined && state.actionMode === 'encrypt') tags.push(t.visOutFmt(meta.visibleCount));
+      if (meta.visibleCount !== undefined && state.actionMode === 'encrypt' && meta.mode !== 'direct') {
+        tags.push(t.visOutFmt(meta.visibleCount));
+      }
       outMetaTags.innerHTML = tags.map(x => `<span class="meta-tag">${escapeHtml(x)}</span>`).join('');
       outMetaTags.style.display = 'flex';
     }
@@ -2907,30 +4101,34 @@
   btnExecute.addEventListener('click', async () => {
     haptic();
     const t = L();
+    const isEncAction = state.actionMode === 'encrypt';
+    const algoName = getAlgoDisplayName(state.algo);
     btnExecute.disabled = true;
-    btnExecuteText.textContent = state.actionMode === 'encrypt' ? t.btnEncBusy : t.btnDecBusy;
+    btnExecuteText.textContent = isEncAction ? t.btnBusyEnc(algoName) : t.btnBusyDec(algoName);
     await new Promise(r => setTimeout(r, 20));
 
     try {
       const text = inputArea.value, carrier = carrierInput.value, pass = passInput.value;
-      let res;
-      if (state.actionMode === 'encrypt') {
-        res = await engineEncrypt(text, carrier, pass, state.encodeMode);
-        setOutput(res.result, res);
-        showToast(t.toastEncOk, 'ok');
+      const algoParam = (!isEncAction && !isEncodingAlgo(state.algo)) ? 'auto' : state.algo;
+      const res = await engineProcess(state.actionMode, algoParam, text, carrier, pass, state.encodeMode, state.wrapCarrier);
+      const actualAlgo = res.algo || state.algo;
+      const actualName = getAlgoDisplayName(actualAlgo);
+
+      setOutput(res.result, res);
+      if (isEncodingAlgo(actualAlgo)) {
+        showToast(isEncAction ? t.toastCodeEncOk(actualName) : t.toastCodeDecOk(actualName), 'ok');
       } else {
-        res = await engineDecrypt(text, carrier, pass);
-        setOutput(res.result, res);
-        showToast(t.toastDecOk, 'ok');
+        showToast(isEncAction ? t.toastOpEncOk(actualName) : t.toastOpDecOk(actualName), 'ok');
       }
 
       if (autoSaveHistory.checked) {
         state.history.unshift({
           id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
           type: state.actionMode,
+          algo: actualAlgo,
           timestamp: Date.now(),
-          carrier,
-          hasPassword: !!pass,
+          carrier: res.mode === 'direct' ? '' : carrier,
+          hasPassword: !isEncodingAlgo(actualAlgo) && !!pass,
           encodeMode: res.mode,
           input: text,
           output: res.result,
@@ -2946,15 +4144,39 @@
       showToast(msg, 'err');
     } finally {
       btnExecute.disabled = false;
-      btnExecuteText.textContent = state.actionMode === 'encrypt' ? L().btnEnc : L().btnDec;
+      syncAlgoAndModeUI();
     }
   });
+
+  async function shareTextToFriend(text, chooserTitle) {
+    if (!text) { showToast(L().toastNoOut, 'err'); return; }
+    if (hasAndroid && window.AndroidBridge.shareText) {
+      window.AndroidBridge.shareText(chooserTitle || L().shareChooserResult, text);
+      showToast(L().toastShareOpened, 'ok');
+      return;
+    }
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: L().appName, text });
+        return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+    }
+    await copyText(text);
+    showToast(L().toastShareFallbackCopy, 'ok');
+  }
 
   document.getElementById('btnCopyOut').addEventListener('click', async () => {
     haptic();
     if (!state.lastOutput) { showToast(L().toastNoOut, 'err'); return; }
     const ok = await copyText(state.lastOutput);
     showToast(ok ? L().toastCopied : L().toastCopyFail, ok ? 'ok' : 'err');
+  });
+
+  document.getElementById('btnShareOut').addEventListener('click', () => {
+    haptic();
+    shareTextToFriend(state.lastOutput, L().shareChooserResult);
   });
 
   btnSendReverse.addEventListener('click', () => {
@@ -2969,6 +4191,18 @@
   });
 
   /* ==================== Tab 2: 历史记录 ==================== */
+  function getFilteredHistoryList() {
+    const q = state.histQuery.trim().toLowerCase();
+    return state.history.filter(item => {
+      if (state.histFilter !== 'all' && item.type !== state.histFilter) return false;
+      if (!q) return true;
+      return (item.carrier || '').toLowerCase().includes(q)
+        || (item.algo || 'aes').toLowerCase().includes(q)
+        || (item.input || '').toLowerCase().includes(q)
+        || (item.output || '').toLowerCase().includes(q);
+    });
+  }
+
   function renderHistory() {
     const t = L();
     const total = state.history.length;
@@ -2977,14 +4211,7 @@
     document.getElementById('statEnc').textContent = encN;
     document.getElementById('statDec').textContent = total - encN;
 
-    const q = state.histQuery.trim().toLowerCase();
-    const list = state.history.filter(item => {
-      if (state.histFilter !== 'all' && item.type !== state.histFilter) return false;
-      if (!q) return true;
-      return (item.carrier || '').toLowerCase().includes(q)
-        || (item.input || '').toLowerCase().includes(q)
-        || (item.output || '').toLowerCase().includes(q);
-    });
+    const list = getFilteredHistoryList();
 
     const box = document.getElementById('historyList');
     if (!list.length) {
@@ -2999,14 +4226,16 @@
 
     box.innerHTML = list.map(item => {
       const isEnc = item.type === 'encrypt';
+      const itemAlgo = item.algo || 'aes';
+      const algoBadge = `${getAlgoDisplayName(itemAlgo)} · ${isEnc ? t.segEncrypt : t.segDecrypt}`;
       const visOut = isEnc ? Array.from(item.output).filter(c => !ZW_MAP.has(c)).join('') : item.output;
       const visIn = !isEnc ? Array.from(item.input).filter(c => !ZW_MAP.has(c)).join('') : item.input;
       return `
         <article class="hist-item" data-id="${escapeHtml(item.id)}">
           <div class="hist-top">
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-              <span class="badge ${isEnc ? 'badge-enc' : 'badge-dec'}">${escapeHtml(isEnc ? t.badgeEnc : t.badgeDec)}</span>
-              <span class="meta-tag">${escapeHtml(t.carrierPrefix + item.carrier)}</span>
+              <span class="badge ${isEnc ? 'badge-enc' : 'badge-dec'}">${escapeHtml(algoBadge)}</span>
+              ${item.carrier ? `<span class="meta-tag">${escapeHtml(t.carrierPrefix + item.carrier)}</span>` : `<span class="meta-tag">${escapeHtml(t.directMode)}</span>`}
               ${item.hasPassword ? `<span class="meta-tag">${escapeHtml(t.hasPassTag)}</span>` : ''}
             </div>
             <span class="hist-time">${formatTime(item.timestamp)}</span>
@@ -3017,6 +4246,7 @@
           </div>
           <div class="hist-actions">
             <button type="button" data-act="copy">${escapeHtml(t.actCopy)}</button>
+            <button type="button" data-act="share" style="color:var(--ok-text);">${escapeHtml(t.actShare)}</button>
             <button type="button" data-act="load">${escapeHtml(isEnc ? t.actLoadDec : t.actLoadEnc)}</button>
             <button type="button" data-act="detail">${escapeHtml(t.actDetail)}</button>
             <button type="button" data-act="delete" class="del">${escapeHtml(t.actDelete)}</button>
@@ -3047,9 +4277,20 @@
     if (act === 'copy') {
       const ok = await copyText(item.output);
       showToast(ok ? t.toastCopied : t.toastCopyFail, ok ? 'ok' : 'err');
+    } else if (act === 'share') {
+      shareTextToFriend(item.output, t.shareChooserResult);
     } else if (act === 'load') {
-      carrierInput.value = item.carrier;
-      syncCarrierChips();
+      const itemAlgo = item.algo || 'aes';
+      if (VALID_ALGOS.includes(itemAlgo)) state.algo = itemAlgo;
+      if (isEncodingAlgo(state.algo)) {
+        state.wrapCarrier = item.encodeMode !== 'direct';
+        wrapCarrierToggle.checked = state.wrapCarrier;
+      }
+      if (item.carrier) {
+        carrierInput.value = item.carrier;
+        syncCarrierChips();
+      }
+      persistSettings();
       setActionMode(item.type === 'encrypt' ? 'decrypt' : 'encrypt');
       inputArea.value = item.output;
       updateInputStats();
@@ -3058,25 +4299,32 @@
       showToast(item.hasPassword ? t.toastLoadedPass : t.toastLoaded, 'ok');
     } else if (act === 'detail') {
       const isEnc = item.type === 'encrypt';
+      const itemAlgo = item.algo || 'aes';
+      const spec = (ALGO_SPECS[itemAlgo] || ALGO_SPECS.aes).spec;
+      const modeLabel = item.encodeMode === 'direct' ? t.directMode : (item.encodeMode === 'stego' ? t.modeStego : t.modeVisible);
       openDetailModal({
-        title: isEnc ? t.detailEncTitle : t.detailDecTitle,
-        sub: `${formatTime(item.timestamp)} · ${item.encodeMode === 'stego' ? t.modeStego : t.modeVisible}`,
+        title: `${getAlgoDisplayName(itemAlgo)} · ${isEnc ? t.segEncrypt : t.segDecrypt}`,
+        sub: `${formatTime(item.timestamp)} · ${modeLabel}`,
         html: `
-          <div class="about-kv"><span>${escapeHtml(t.carrierLabel)}</span><span>${escapeHtml(item.carrier)}</span></div>
-          <div class="about-kv"><span>${escapeHtml(t.passLabel)}</span><span>${escapeHtml(item.hasPassword ? t.detailPassYes : t.detailPassNo)}</span></div>
-          <div class="about-kv"><span>AES</span><span>${escapeHtml(t.bytesFmt(item.byteLength || 0))}</span></div>
-          ${item.ivHex ? `<div class="about-kv"><span>IV</span><span style="font-family:monospace;font-size:0.78rem;">${escapeHtml(item.ivHex)}</span></div>` : ''}
+          <div class="about-kv"><span>${escapeHtml(t.detailAlgoLabel)}</span><span>${escapeHtml(spec)}</span></div>
+          ${item.carrier ? `<div class="about-kv"><span>${escapeHtml(t.carrierLabel)}</span><span>${escapeHtml(item.carrier)}</span></div>` : ''}
+          ${!isEncodingAlgo(itemAlgo) ? `<div class="about-kv"><span>${escapeHtml(t.passLabel)}</span><span>${escapeHtml(item.hasPassword ? t.detailPassYes : t.detailPassNo)}</span></div>` : ''}
+          <div class="about-kv"><span>Data</span><span>${escapeHtml(t.bytesFmt(item.byteLength || 0))}</span></div>
+          ${item.ivHex ? `<div class="about-kv"><span>IV / Nonce</span><span style="font-family:monospace;font-size:0.78rem;">${escapeHtml(item.ivHex)}</span></div>` : ''}
           <div style="margin-top:10px; font-weight:700; color:var(--text);">${escapeHtml(isEnc ? t.detailInEnc : t.detailInDec)}</div>
           <div class="output-box" style="min-height:46px; max-height:105px; margin:6px 0 10px;">${escapeHtml(item.input)}</div>
           <div style="font-weight:700; color:var(--text);">${escapeHtml(isEnc ? t.detailOutEnc : t.detailOutDec)}</div>
           <div class="output-box" style="min-height:46px; max-height:115px; margin-top:6px;">${escapeHtml(item.output)}</div>
         `,
-        primaryText: t.copyResult,
-        secondaryText: t.close,
-        onPrimary: async () => {
+        primaryText: t.shareFriend,
+        secondaryText: t.copyResult,
+        onSecondary: async () => {
           const ok = await copyText(item.output);
           showToast(ok ? t.toastCopied : t.toastCopyFail, ok ? 'ok' : 'err');
+        },
+        onPrimary: () => {
           closeDetailModal();
+          shareTextToFriend(item.output, t.shareChooserResult);
         }
       });
     } else if (act === 'delete') {
@@ -3085,6 +4333,153 @@
       renderHistory();
       showToast(t.toastDeleted, '');
     }
+  });
+
+  /* ==================== 历史记录导出与批量转发 ==================== */
+  const exportState = { scope: 'all', fmt: 'txt' };
+
+  function getExportTargetList() {
+    return exportState.scope === 'filtered' ? getFilteredHistoryList() : state.history;
+  }
+
+  function updateExportModalSummary() {
+    const list = getExportTargetList();
+    document.getElementById('exportCountVal').textContent = L().exportCountFmt(list.length);
+    document.getElementById('exportModalSub').textContent = L().exportModalSub;
+    document.querySelectorAll('#exportScopeChoices .choice-btn').forEach(b => b.classList.toggle('active', b.dataset.scope === exportState.scope));
+    document.querySelectorAll('#exportFmtChoices .choice-btn').forEach(b => b.classList.toggle('active', b.dataset.fmt === exportState.fmt));
+  }
+
+  function buildExportPayload() {
+    const list = getExportTargetList();
+    if (!list.length) return null;
+    const includeInput = document.getElementById('exportIncludeInputToggle').checked;
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+
+    if (exportState.fmt === 'json') {
+      const payload = {
+        app: 'TextCipher Pro',
+        version: '1.4.0',
+        exportedAt: now.toISOString(),
+        count: list.length,
+        records: list.map(r => {
+          const item = {
+            id: r.id,
+            type: r.type,
+            algo: r.algo || 'aes',
+            timestamp: r.timestamp,
+            time: formatTime(r.timestamp),
+            carrier: r.carrier || '',
+            hasPassword: !!r.hasPassword,
+            encodeMode: r.encodeMode || 'stego',
+            byteLength: r.byteLength || 0,
+            ivHex: r.ivHex || '',
+            output: r.output
+          };
+          if (includeInput) item.input = r.input;
+          return item;
+        })
+      };
+      return {
+        fileName: `TextCipher_History_${stamp}.json`,
+        mimeType: 'application/json',
+        content: JSON.stringify(payload, null, 2)
+      };
+    }
+
+    // 可读 TXT 格式
+    const lines = [
+      `=== ${L().appName} (v1.4.0) ===`,
+      `Exported: ${formatTime(Date.now())} | Count: ${list.length}`,
+      ''
+    ];
+    list.forEach((r, idx) => {
+      const algo = r.algo || 'aes';
+      const spec = (ALGO_SPECS[algo] || ALGO_SPECS.aes).spec;
+      lines.push(`--- #${idx + 1} [${r.type.toUpperCase()} | ${spec}] ${formatTime(r.timestamp)} ---`);
+      if (r.carrier) lines.push(`Carrier: ${r.carrier} | Mode: ${r.encodeMode || 'stego'}${r.hasPassword ? ' | Passphrase: Yes' : ''}`);
+      if (r.ivHex) lines.push(`IV: ${r.ivHex}`);
+      if (includeInput) lines.push(`Input: ${r.input}`);
+      lines.push(`Output: ${r.output}`);
+      lines.push('');
+    });
+    return {
+      fileName: `TextCipher_History_${stamp}.txt`,
+      mimeType: 'text/plain',
+      content: lines.join('\n')
+    };
+  }
+
+  window.__onNativeExportResult = (status) => {
+    if (status === 'ok') showToast(L().toastExportSaved, 'ok');
+    else if (status === 'cancelled') showToast(L().toastExportCancel, '');
+    else showToast(L().toastExportFail, 'err');
+  };
+
+  document.getElementById('btnOpenExport').addEventListener('click', () => {
+    haptic();
+    if (!state.history.length) { showToast(L().toastExportEmpty, 'err'); return; }
+    updateExportModalSummary();
+    exportModal.classList.add('open');
+  });
+  document.getElementById('btnCloseExportModal').addEventListener('click', () => exportModal.classList.remove('open'));
+  exportModal.addEventListener('click', e => { if (e.target === exportModal) exportModal.classList.remove('open'); });
+
+  document.querySelectorAll('#exportScopeChoices .choice-btn').forEach(btn => {
+    btn.addEventListener('click', () => { haptic(); exportState.scope = btn.dataset.scope; updateExportModalSummary(); });
+  });
+  document.querySelectorAll('#exportFmtChoices .choice-btn').forEach(btn => {
+    btn.addEventListener('click', () => { haptic(); exportState.fmt = btn.dataset.fmt; updateExportModalSummary(); });
+  });
+
+  document.getElementById('btnDoSaveFile').addEventListener('click', () => {
+    haptic();
+    const pkg = buildExportPayload();
+    if (!pkg) { showToast(L().toastExportEmpty, 'err'); return; }
+    exportModal.classList.remove('open');
+    if (hasAndroid && window.AndroidBridge.exportFile) {
+      window.AndroidBridge.exportFile(pkg.fileName, pkg.mimeType, pkg.content);
+      return;
+    }
+    const blob = new Blob([pkg.content], { type: pkg.mimeType + ';charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = pkg.fileName;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    showToast(L().toastExportDownloaded, 'ok');
+  });
+
+  document.getElementById('btnDoShareFile').addEventListener('click', async () => {
+    haptic();
+    const pkg = buildExportPayload();
+    if (!pkg) { showToast(L().toastExportEmpty, 'err'); return; }
+    exportModal.classList.remove('open');
+    if (hasAndroid && window.AndroidBridge.shareFile) {
+      const ok = window.AndroidBridge.shareFile(L().shareChooserHistory, pkg.fileName, pkg.mimeType, pkg.content);
+      showToast(ok ? L().toastShareOpened : L().toastExportFail, ok ? 'ok' : 'err');
+      return;
+    }
+    if (navigator.share && navigator.canShare) {
+      try {
+        const f = new File([pkg.content], pkg.fileName, { type: pkg.mimeType });
+        if (navigator.canShare({ files: [f] })) {
+          await navigator.share({ title: L().shareChooserHistory, files: [f] });
+          return;
+        }
+      } catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    await shareTextToFriend(pkg.content, L().shareChooserHistory);
+  });
+
+  document.getElementById('btnDoShareText').addEventListener('click', () => {
+    haptic();
+    const pkg = buildExportPayload();
+    if (!pkg) { showToast(L().toastExportEmpty, 'err'); return; }
+    exportModal.classList.remove('open');
+    shareTextToFriend(pkg.content, L().shareChooserHistory);
   });
 
   document.getElementById('btnClearHistory').addEventListener('click', () => {
@@ -3107,93 +4502,59 @@
     });
   });
 
-  /* ==================== Tab 3: 公告中心 ==================== */
-  function updateNoticeBadge() {
-    const anns = L().announcements;
-    const unread = anns.filter(a => !state.readAnnouncements.has(a.id)).length;
-    const badge = document.getElementById('noticeBadge');
-    const summary = document.getElementById('unreadSummary');
-    if (unread > 0) {
-      badge.textContent = unread;
-      badge.classList.remove('hidden');
-      summary.textContent = L().unreadFmt(unread);
-    } else {
-      badge.classList.add('hidden');
-      summary.textContent = L().allReadFmt(anns.length);
-    }
+  /* ==================== Tab 3: 设置页（技术说明与快捷操作） ==================== */
+  function renderSettingsDocs() {
+    const docs = L().docItems || [];
+    const box = document.getElementById('settingsDocsList');
+    if (!box) return;
+    box.innerHTML = docs.map((d, idx) => `
+      <div class="pref-row" data-doc-idx="${idx}" style="cursor:pointer;">
+        <div class="pref-head" style="margin-bottom:3px;">
+          <span>${escapeHtml(d.title)}</span>
+          <span style="color:var(--muted); font-size:0.85rem;">›</span>
+        </div>
+        <div style="font-size:0.8rem; color:var(--muted);">${escapeHtml(d.sub)}</div>
+      </div>
+    `).join('');
   }
 
-  function renderNotices() {
-    updateNoticeBadge();
-    const t = L();
-    const list = t.announcements.filter(a => state.noticeCat === 'all' || a.category === state.noticeCat);
-    document.getElementById('noticeList').innerHTML = list.map(a => {
-      const isUnread = !state.readAnnouncements.has(a.id);
-      const catCls = a.category === 'security' ? 'sec' : (a.category === 'guide' ? 'guide' : '');
-      return `
-        <article class="notice-card ${isUnread ? 'unread' : ''}" data-nid="${a.id}">
-          <div class="notice-top">
-            <div class="notice-tags">
-              ${isUnread ? '<span class="unread-dot"></span>' : ''}
-              <span class="notice-cat ${catCls}">${escapeHtml(a.catLabel)}</span>
-              ${a.pinned ? `<span class="meta-tag" style="color:var(--warn-text);">${escapeHtml(t.pinned)}</span>` : ''}
-            </div>
-            <span class="hist-time">${escapeHtml(a.date)}</span>
-          </div>
-          <div class="notice-title">${escapeHtml(a.title)}</div>
-          <div class="notice-summary">${escapeHtml(a.summary)}</div>
-        </article>`;
-    }).join('');
-  }
-
-  document.querySelectorAll('#noticeFilters .pill').forEach(p => {
-    p.addEventListener('click', () => {
-      haptic();
-      document.querySelectorAll('#noticeFilters .pill').forEach(x => x.classList.remove('active'));
-      p.classList.add('active');
-      state.noticeCat = p.dataset.cat;
-      renderNotices();
-    });
-  });
-
-  document.getElementById('noticeList').addEventListener('click', e => {
-    const card = e.target.closest('.notice-card');
-    if (!card) return;
-    const ann = L().announcements.find(a => a.id === card.dataset.nid);
-    if (!ann) return;
+  document.getElementById('settingsDocsList').addEventListener('click', e => {
+    const row = e.target.closest('[data-doc-idx]');
+    if (!row) return;
+    const doc = (L().docItems || [])[Number(row.dataset.docIdx)];
+    if (!doc) return;
     haptic();
-    if (!state.readAnnouncements.has(ann.id)) {
-      state.readAnnouncements.add(ann.id);
-      storage.saveReadAnn(state.readAnnouncements);
-      renderNotices();
-    }
     openDetailModal({
-      title: ann.title,
-      sub: `${ann.catLabel} · ${ann.date}`,
-      html: ann.content.map(p => `<p style="margin-bottom:9px;">${escapeHtml(p)}</p>`).join(''),
+      title: doc.title,
+      sub: doc.sub,
+      html: doc.paragraphs.map(p => `<p style="margin-bottom:9px;">${escapeHtml(p)}</p>`).join(''),
       primaryText: L().gotIt,
       hideSecondary: true,
       onPrimary: closeDetailModal
     });
   });
 
-  document.getElementById('btnReadAll').addEventListener('click', () => {
+  document.getElementById('btnSettingsExport').addEventListener('click', () => {
     haptic();
-    L().announcements.forEach(a => state.readAnnouncements.add(a.id));
-    storage.saveReadAnn(state.readAnnouncements);
-    renderNotices();
-    showToast(L().toastAllRead, 'ok');
+    if (!state.history.length) { showToast(L().toastExportEmpty, 'err'); return; }
+    updateExportModalSummary();
+    exportModal.classList.add('open');
   });
 
-  document.getElementById('btnRefreshNotice').addEventListener('click', () => {
+  document.getElementById('btnResetPrefs').addEventListener('click', () => {
     haptic();
-    renderNotices();
-    showToast(L().toastRefreshed, 'ok');
+    applyTheme('dark', false);
+    applyFontSize(14, false);
+    state.skipDisclaimer = false;
+    toggleStartupDisclaimer.checked = true;
+    persistSettings();
+    showToast(L().toastPrefsReset, 'ok');
   });
 
   /* ==================== 通用详情弹窗 ==================== */
   let currentPrimaryHandler = null;
-  function openDetailModal({ title, sub = '', html = '', primaryText = '', secondaryText = '', hideSecondary = false, onPrimary = null }) {
+  let currentSecondaryHandler = null;
+  function openDetailModal({ title, sub = '', html = '', primaryText = '', secondaryText = '', hideSecondary = false, onPrimary = null, onSecondary = null }) {
     detailTitle.textContent = title;
     detailSub.textContent = sub;
     detailBody.innerHTML = html;
@@ -3202,10 +4563,11 @@
     btnDetailSecondary.style.display = hideSecondary ? 'none' : '';
     document.getElementById('detailActions').style.gridTemplateColumns = hideSecondary ? '1fr' : '1fr 1.35fr';
     currentPrimaryHandler = onPrimary || closeDetailModal;
+    currentSecondaryHandler = onSecondary || closeDetailModal;
     detailModal.classList.add('open');
   }
-  function closeDetailModal() { detailModal.classList.remove('open'); currentPrimaryHandler = null; }
-  btnDetailSecondary.addEventListener('click', closeDetailModal);
+  function closeDetailModal() { detailModal.classList.remove('open'); currentPrimaryHandler = null; currentSecondaryHandler = null; }
+  btnDetailSecondary.addEventListener('click', () => { if (currentSecondaryHandler) currentSecondaryHandler(); else closeDetailModal(); });
   btnDetailPrimary.addEventListener('click', () => { if (currentPrimaryHandler) currentPrimaryHandler(); });
   detailModal.addEventListener('click', e => { if (e.target === detailModal) closeDetailModal(); });
 
@@ -3216,6 +4578,7 @@
       if (hasAndroid) window.AndroidBridge.exitApp();
       return 'blocked';
     }
+    if (exportModal.classList.contains('open')) { exportModal.classList.remove('open'); return 'handled'; }
     if (quickStyleModal.classList.contains('open')) { quickStyleModal.classList.remove('open'); return 'handled'; }
     if (disclaimerModal.classList.contains('open')) { disclaimerModal.classList.remove('open'); return 'handled'; }
     if (detailModal.classList.contains('open')) { closeDetailModal(); return 'handled'; }

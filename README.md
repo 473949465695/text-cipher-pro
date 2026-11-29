@@ -4,16 +4,22 @@
 
 ## 主要特性
 
-- **原生 AES-256-GCM 认证加密**
-  - 使用 Android 原生 `javax.crypto.Cipher` (`AES/GCM/NoPadding`, 128-bit Auth Tag)。
-  - 采用 RFC 2898 `PBKDF2-HMAC-SHA256`（60,000 次迭代）结合 96-bit 随机盐与 96-bit 随机 IV 派生 256 位密钥，相同明文每次加密结果均不相同，篡改或口令错误直接拒绝解密。
+- **多算法认证对称加密（自由切换，解密自动识别）**
+  - **AES-256-GCM**：原生 `AES/GCM/NoPadding`（128-bit Auth Tag）。
+  - **ChaCha20-Poly1305**：标准 RFC 8439 实现（通过 RFC 8439 官方向量验证）。
+  - **Twofish-256-CTR + HMAC-SHA256**：标准 Schneier Twofish-256（通过官方 KAT 向量验证）。
+  - **国密 SM4-CTR + HMAC-SHA256**：标准 GB/T 32907-2016（通过国标官方向量验证）。
+  - 统一采用 RFC 2898 `PBKDF2-HMAC-SHA256`（60,000 次迭代）+ 96-bit 随机盐 + 96-bit 随机 IV，篡改或错口令立即拦截。
+- **全套进制与文本编码（支持标准直出或叠加载体文本伪装）**
+  - **进制编码**：**二进制**（8-bit Binary）、**八进制**（000–377 Octal）、**十进制**（0–255 Decimal）、**十六进制**（Hex）。
+  - **常用编码**：**Base64**（RFC 4648）、**URL 编码**（RFC 3986）。
 - **双模式任意文本伪装**
   - **纯外观隐写模式**：支持单字符载体（如 `a`、`🐟`）或任意词句，输出视觉上完全只由载体构成。
   - **纯可见进制模式**：不使用任何不可见字符，抗聊天软件过滤；解密时自动识别模式。
 - **底部三栏应用框架**
-  - **加解密**：加密/解密切换、载体预设、可选附加口令、原生剪贴板一键粘贴复制、送去反向验证。
-  - **历史记录**：本地持久化存储（`SharedPreferences`），支持搜索、按类型筛选、查看 AES IV 与字节详情、一键载入复用、单条删除与清空。
-  - **公告与设置**：内置版本/安全/指南公告中心（支持未读红点与分类筛选）、外观设置与内核信息。
+  - **加解密**：加密/解密切换、4 种对称加密 + 4 种进制编码 + 2 种常用编码自由选择、载体预设、可选附加口令、原生剪贴板一键粘贴复制、一键转发好友与送去反向验证。
+  - **历史记录**：本地持久化存储（`SharedPreferences`），支持搜索、按类型筛选、查看 IV 与字节详情、一键载入复用、单条删除与清空；支持**导出为本地 TXT / JSON 文件**（Android SAF 零权限保存），以及**一键以文本或文件附件转发给朋友**。
+  - **设置**：集中整合白天/夜间双主题、全局字号调节、五国语言切换、自动保存与启动免责声明开关、历史导出快捷入口、加密与编码技术说明以及应用内核信息。
 - **启动前免责声明**
   - 首次进入软件前强制弹出免责声明弹窗，支持勾选同意后进入或直接退出，并提供**「下次进入不再提醒」**开关（可在设置页随时恢复）。
 - **个性化与国际化**
@@ -29,12 +35,16 @@
 ## 目录结构
 
 ```text
-├── AndroidManifest.xml                                 # 应用清单（零权限、Android 7.0+）
-├── assets/index.html                                   # 移动端三栏界面、多语言与 WebCrypto 回退
-├── res/                                                # 图标（mdpi~xxxhdpi）与深色主题样式
+├── AndroidManifest.xml                                 # 应用清单（零权限、Android 7.0+、只读 ShareFileProvider）
+├── assets/index.html                                   # 移动端三栏界面（加解密 / 历史记录 / 设置）、五国语言与回退
+├── res/                                                # 高清图标（mdpi~xxxhdpi）与主题样式
 ├── src/com/antigravity/textcipher/
-│   ├── AesCryptoEngine.java                            # 原生 AES-256-GCM + PBKDF2 加密与伪装编码
-│   └── MainActivity.java                               # WebView 宿主与原生桥接（加解密/剪贴板/存储/主题）
+│   ├── AesCryptoEngine.java                            # 多算法调度（AES-256-GCM / ChaCha20 / Twofish / SM4）与全进制/常用编码
+│   ├── ChaCha20Poly1305.java                           # 标准 RFC 8439 ChaCha20-Poly1305 AEAD 实现
+│   ├── TwofishEngine.java                              # 标准 Bruce Schneier Twofish-256 分组密码与 CTR 实现
+│   ├── Sm4Engine.java                                  # 国标 GB/T 32907-2016 国密 SM4 分组密码与 CTR 实现
+│   ├── ShareFileProvider.java                          # 零依赖只读文件分享 ContentProvider
+│   └── MainActivity.java                               # WebView 宿主与原生桥接（加解密/剪贴板/SAF导出/系统分享/主题）
 └── build-apk.ps1                                       # Windows 一键编译与签名脚本
 ```
 
