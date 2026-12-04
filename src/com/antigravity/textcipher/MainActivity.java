@@ -45,7 +45,7 @@ public class MainActivity extends Activity {
         Window window = getWindow();
         window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
         window.setStatusBarColor(Color.parseColor("#0B0F19"));
-        window.setNavigationBarColor(Color.parseColor("#111726"));
+        window.setNavigationBarColor(Color.parseColor("#0B0F19"));
 
         prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
 
@@ -174,7 +174,7 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 Window window = getWindow();
                 int statusColor = Color.parseColor(isLight ? "#F3F6FC" : "#0B0F19");
-                int navColor = Color.parseColor(isLight ? "#FFFFFF" : "#111726");
+                int navColor = Color.parseColor(isLight ? "#F3F6FC" : "#0B0F19");
                 window.setStatusBarColor(statusColor);
                 window.setNavigationBarColor(navColor);
                 if (webView != null) {
@@ -351,7 +351,7 @@ public class MainActivity extends Activity {
         public String getAppInfo() {
             JSONObject obj = new JSONObject();
             try {
-                obj.put("version", "1.5.0");
+                obj.put("version", "1.6.0");
                 obj.put("engine", "Android Native Multi-Cipher & Export/Share");
                 obj.put("androidSdk", Build.VERSION.SDK_INT);
                 obj.put("androidRelease", Build.VERSION.RELEASE);
