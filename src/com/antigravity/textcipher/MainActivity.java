@@ -173,27 +173,38 @@ public class MainActivity extends Activity {
         public void setSystemTheme(final boolean isLight) {
             runOnUiThread(() -> {
                 Window window = getWindow();
-                int statusColor = Color.parseColor(isLight ? "#F3F6FC" : "#0B0F19");
-                int navColor = Color.parseColor(isLight ? "#F3F6FC" : "#0B0F19");
-                window.setStatusBarColor(statusColor);
-                window.setNavigationBarColor(navColor);
+                int bgColor = Color.parseColor(isLight ? "#F3F6FC" : "#0B0F19");
+                window.setStatusBarColor(bgColor);
+                window.setNavigationBarColor(bgColor);
                 if (webView != null) {
-                    webView.setBackgroundColor(statusColor);
+                    webView.setBackgroundColor(bgColor);
                 }
-                View decor = window.getDecorView();
-                int flags = decor.getSystemUiVisibility();
-                if (isLight) {
-                    flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                        flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    android.view.WindowInsetsController ctrl = window.getInsetsController();
+                    if (ctrl != null) {
+                        int mask = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                                | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                        ctrl.setSystemBarsAppearance(isLight ? mask : 0, mask);
                     }
                 } else {
-                    flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                        flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                    View decor = window.getDecorView();
+                    int oldFlags = decor.getSystemUiVisibility();
+                    int flags = oldFlags;
+                    if (isLight) {
+                        flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                        }
+                    } else {
+                        flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                        }
+                    }
+                    if (flags != oldFlags) {
+                        decor.setSystemUiVisibility(flags);
                     }
                 }
-                decor.setSystemUiVisibility(flags);
             });
         }
 
@@ -351,7 +362,7 @@ public class MainActivity extends Activity {
         public String getAppInfo() {
             JSONObject obj = new JSONObject();
             try {
-                obj.put("version", "1.6.0");
+                obj.put("version", "1.6.1");
                 obj.put("engine", "Android Native Multi-Cipher & Export/Share");
                 obj.put("androidSdk", Build.VERSION.SDK_INT);
                 obj.put("androidRelease", Build.VERSION.RELEASE);

@@ -123,6 +123,13 @@
     font-size: var(--base-font);
   }
 
+  html.theme-switching,
+  html.theme-switching *,
+  html.theme-switching *::before,
+  html.theme-switching *::after {
+    transition: none !important;
+  }
+
   body {
     height: 100%;
     background: var(--bg);
@@ -131,7 +138,6 @@
     font-size: 1rem;
     line-height: 1.5;
     overflow: hidden;
-    transition: background-color 0.25s ease, color 0.25s ease;
   }
 
   /* ==================== 主应用壳 ==================== */
@@ -145,10 +151,10 @@
       radial-gradient(circle at 12% -6%, var(--bg-grad-1), transparent 44%),
       radial-gradient(circle at 92% 12%, var(--bg-grad-2), transparent 38%),
       var(--bg);
-    transition: filter 0.28s ease, background-color 0.25s ease;
+    transition: filter 0.22s ease;
   }
   #appShell.locked {
-    filter: blur(8px) brightness(0.7);
+    filter: blur(6px) brightness(0.72);
     pointer-events: none;
     user-select: none;
   }
@@ -163,7 +169,6 @@
     padding: 12px 14px 10px;
     border-bottom: 1px solid var(--border);
     background: var(--topbar-bg);
-    backdrop-filter: blur(14px);
     z-index: 5;
   }
   .brand {
@@ -248,8 +253,7 @@
     overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
     padding: 13px 14px calc(var(--nav-h) + 34px);
-    opacity: 0.72;
-    transition: opacity 0.26s ease;
+    contain: layout style;
   }
   .page.active {
     opacity: 1;
@@ -257,7 +261,7 @@
 
   /* 通用卡片 */
   .card {
-    background: var(--card-bg);
+    background: var(--card-solid);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     padding: 14px;
@@ -1013,8 +1017,8 @@
     height: var(--nav-h);
     border-radius: 999px;
     background: var(--glass-bar-bg);
-    backdrop-filter: blur(26px) saturate(190%);
-    -webkit-backdrop-filter: blur(26px) saturate(190%);
+    backdrop-filter: blur(14px) saturate(155%);
+    -webkit-backdrop-filter: blur(14px) saturate(155%);
     border: 1px solid var(--glass-bar-border);
     box-shadow: var(--glass-bar-shadow);
     display: grid;
@@ -1024,6 +1028,8 @@
     touch-action: none;
     user-select: none;
     overflow: hidden;
+    transform: translateZ(0);
+    contain: layout style;
   }
   /* 外壳顶部弧光折射高光条 */
   .bottom-nav::before {
@@ -1060,10 +1066,8 @@
     background: var(--glass-pill-bg);
     border: 1px solid var(--glass-pill-border);
     box-shadow: var(--glass-pill-shadow);
-    backdrop-filter: blur(12px) brightness(1.08);
-    -webkit-backdrop-filter: blur(12px) brightness(1.08);
     will-change: transform;
-    transition: transform 0.24s cubic-bezier(0.22, 1.25, 0.36, 1), background 0.2s, box-shadow 0.2s;
+    transition: transform 0.24s cubic-bezier(0.22, 1.25, 0.36, 1);
     overflow: hidden;
   }
   /* 水珠表面顶部镜面椭圆高光 */
@@ -1131,18 +1135,19 @@
     position: fixed;
     inset: 0;
     background: var(--backdrop);
-    backdrop-filter: blur(8px);
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 16px;
     z-index: 100;
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.22s ease;
+    transition: opacity 0.18s ease, visibility 0.18s ease;
   }
   .modal-backdrop.open {
     opacity: 1;
+    visibility: visible;
     pointer-events: auto;
   }
   .modal-box {
@@ -1695,7 +1700,7 @@
         <div class="card-head">
           <span class="card-title" data-i18n="aboutTitle">应用内核与合规声明</span>
         </div>
-        <div class="about-kv"><span data-i18n="aboutVer">应用版本</span><span id="infoVersion">v1.6.0</span></div>
+        <div class="about-kv"><span data-i18n="aboutVer">应用版本</span><span id="infoVersion">v1.6.1</span></div>
         <div class="about-kv"><span data-i18n="aboutAlgo">支持算法</span><span>AES-256 · ChaCha20 · Twofish · SM4</span></div>
         <div class="about-kv"><span data-i18n="aboutEncoders">进制与编码</span><span>Bin · Oct · Dec · Hex · Base64 · URL</span></div>
         <div class="about-kv"><span data-i18n="aboutKdf">密钥派生</span><span>PBKDF2-HMAC-SHA256 (60,000)</span></div>
@@ -3838,10 +3843,20 @@
   toggleStartupDisclaimer.checked = !state.skipDisclaimer;
 
   /* ==================== 主题、字体与多语言同步 ==================== */
+  let themeSwitchRaf = 0;
   function applyTheme(theme, save = true) {
-    state.theme = theme === 'light' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', state.theme);
+    const nextTheme = theme === 'light' ? 'light' : 'dark';
+    const changed = state.theme !== nextTheme;
+    state.theme = nextTheme;
     const isLight = state.theme === 'light';
+    const root = document.documentElement;
+
+    // 冻结过渡动画 1 帧，彻底避免上百个节点逐帧重绘卡顿，实现零延迟瞬切
+    if (changed) {
+      root.classList.add('theme-switching');
+    }
+    root.setAttribute('data-theme', state.theme);
+
     const icon = isLight ? '☀️' : '🌙';
     document.getElementById('btnTopTheme').textContent = icon;
     document.getElementById('btnModalTheme').textContent = icon;
@@ -3851,10 +3866,24 @@
     const tLabel = isLight ? L().themeLightPlain : L().themeDarkPlain;
     document.getElementById('themeValText').textContent = tLabel;
     document.getElementById('qThemeVal').textContent = tLabel;
-    if (hasAndroid && window.AndroidBridge.setSystemTheme) {
-      window.AndroidBridge.setSystemTheme(isLight);
+
+    if (changed) {
+      // 强制浏览器在冻结状态下一次性提交本帧样式，再异步解锁过渡与同步原生状态栏
+      void root.offsetWidth;
+      cancelAnimationFrame(themeSwitchRaf);
+      themeSwitchRaf = requestAnimationFrame(() => {
+        root.classList.remove('theme-switching');
+        if (hasAndroid && window.AndroidBridge.setSystemTheme) {
+          window.AndroidBridge.setSystemTheme(isLight);
+        }
+        if (save) persistSettings();
+      });
+    } else {
+      if (hasAndroid && window.AndroidBridge.setSystemTheme) {
+        window.AndroidBridge.setSystemTheme(isLight);
+      }
+      if (save) persistSettings();
     }
-    if (save) persistSettings();
   }
 
   function applyFontSize(px, save = true) {
