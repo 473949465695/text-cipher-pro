@@ -872,7 +872,7 @@ public class MainActivity extends Activity {
         public String getAppInfo() {
             JSONObject obj = new JSONObject();
             try {
-                obj.put("version", "1.9.0");
+                obj.put("version", "2.0.0");
                 obj.put("engine", "Android Native Stream File & Polyglot Cipher");
                 obj.put("androidSdk", Build.VERSION.SDK_INT);
                 obj.put("androidRelease", Build.VERSION.RELEASE);

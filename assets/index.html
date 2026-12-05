@@ -307,6 +307,7 @@
     display: flex;
     width: 100%;
     height: 100%;
+    direction: ltr;
     will-change: transform;
     transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
   }
@@ -362,36 +363,120 @@
     color: var(--muted);
   }
 
-  /* 分段控制器 */
-  .segment {
+  /* 液态玻璃分段控制器（支持点击与按住滑动切换） */
+  .segment,
+  .liquid-seg {
+    position: relative;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 4px;
-    padding: 4px;
-    background: var(--bg-elev);
-    border: 1px solid var(--border);
-    border-radius: 13px;
+    gap: 0;
+    padding: 5px;
+    background: var(--glass-bar-bg);
+    border: 1px solid var(--glass-bar-border);
+    box-shadow: var(--glass-bar-shadow);
+    border-radius: 999px;
     margin-bottom: 12px;
+    touch-action: none;
+    user-select: none;
+    overflow: hidden;
+    direction: ltr;
+    transform: translateZ(0);
+    contain: layout style;
+  }
+  .liquid-seg::before {
+    content: "";
+    position: absolute;
+    left: 14%;
+    right: 14%;
+    top: 1px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.52), transparent);
+    pointer-events: none;
+    z-index: 3;
+  }
+  .liquid-seg-pill {
+    position: absolute;
+    top: 5px;
+    bottom: 5px;
+    left: 5px;
+    width: calc((100% - 10px) / 2);
+    pointer-events: none;
+    z-index: 1;
+    will-change: transform;
+    transition: transform 0.4s cubic-bezier(0.22, 1.24, 0.36, 1);
+  }
+  .liquid-seg-pill.dragging {
+    transition: none;
+  }
+  .liquid-seg-pill-body {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--glass-pill-bg);
+    border: 1px solid var(--glass-pill-border);
+    box-shadow: var(--glass-pill-shadow);
+    will-change: transform;
+    transition: transform 0.24s cubic-bezier(0.22, 1.25, 0.36, 1);
+    overflow: hidden;
+  }
+  .liquid-seg-pill-body::before {
+    content: "";
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    top: 2px;
+    height: 44%;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.46) 0%, rgba(255, 255, 255, 0) 100%);
+    pointer-events: none;
+  }
+  .liquid-seg-pill-body::after {
+    content: "";
+    position: absolute;
+    left: 16%;
+    right: 16%;
+    bottom: 1px;
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(96, 165, 250, 0), rgba(96, 165, 250, 0.58), rgba(167, 139, 250, 0.58), rgba(45, 212, 191, 0));
+    pointer-events: none;
+  }
+  .liquid-seg-pill.dragging .liquid-seg-pill-body {
+    background: var(--glass-pill-drag-bg);
+    box-shadow: var(--glass-pill-drag-shadow);
   }
   .seg-btn {
+    position: relative;
+    z-index: 2;
     border: none;
     background: transparent;
     color: var(--muted);
-    font-size: 0.98rem;
+    font-size: 0.96rem;
     font-weight: 700;
-    padding: 10px 8px;
-    border-radius: 10px;
+    min-height: 42px;
+    padding: 9px 8px;
+    border-radius: 999px;
     cursor: pointer;
-    transition: all 0.18s ease;
+    transition: color 0.22s ease, transform 0.22s cubic-bezier(0.22, 1.25, 0.36, 1);
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
   }
+  .seg-btn svg {
+    transition: transform 0.24s cubic-bezier(0.22, 1.25, 0.36, 1), filter 0.22s ease;
+    flex-shrink: 0;
+  }
   .seg-btn.active {
-    background: var(--accent-grad);
-    color: #fff;
-    box-shadow: 0 6px 16px rgba(99, 130, 255, 0.32);
+    color: var(--glass-active-color);
+  }
+  .seg-btn.active svg {
+    transform: scale(1.08);
+    filter: drop-shadow(0 2px 7px rgba(99, 130, 255, 0.38));
+  }
+  .liquid-seg.is-dragging .seg-btn.active {
+    transform: scale(1.04);
   }
 
   /* 表单控件 */
@@ -1510,6 +1595,7 @@
     touch-action: none;
     user-select: none;
     overflow: hidden;
+    direction: ltr;
     transform: translateZ(0);
     contain: layout style;
   }
@@ -1859,6 +1945,219 @@
   #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   #toast.err { border-color: var(--err); color: #fecdd3; }
   #toast.ok { border-color: var(--ok); color: #a7f3d0; }
+
+  /* ==================== 20 国语言选择器布局 ==================== */
+  .modal-lang-bar .lang-strip {
+    display: flex;
+    gap: 5px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+    flex: 1;
+    min-width: 0;
+  }
+  .modal-lang-bar .lang-strip::-webkit-scrollbar { display: none; }
+  .modal-lang-bar .lang-chip { flex: 0 0 auto; white-space: nowrap; }
+  #qLangChoices {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    max-height: 210px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  #qLangChoices .choice-btn {
+    min-height: 36px;
+    padding: 6px 8px;
+    font-size: 0.82rem;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+  .lang-code-badge {
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--subtle-bg);
+    color: var(--muted);
+    letter-spacing: 0.3px;
+    flex-shrink: 0;
+  }
+  .lang-list-btn.active .lang-code-badge,
+  .choice-btn.active .lang-code-badge {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .lang-list-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  /* ==================== 关于页「特别感谢」卡片 ==================== */
+  .thanks-card {
+    position: relative;
+    cursor: pointer;
+    user-select: none;
+    overflow: hidden;
+    border: 1px solid rgba(139, 92, 246, 0.38);
+    background: linear-gradient(145deg, rgba(99, 130, 255, 0.10), rgba(168, 85, 247, 0.08), var(--card-solid));
+    transition: transform 0.14s cubic-bezier(0.22, 1.4, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .thanks-card:active,
+  .thanks-card.tap-pulse {
+    transform: scale(0.975);
+    border-color: rgba(168, 85, 247, 0.72);
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+  }
+  .thanks-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .thanks-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .thanks-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.18), rgba(168, 85, 247, 0.22));
+    border: 1px solid rgba(139, 92, 246, 0.35);
+    color: var(--accent-text);
+  }
+  .thanks-body {
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: var(--text-2);
+  }
+  .thanks-body strong {
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  /* ==================== Gemini 4 Neon 物理引擎彩蛋全屏界面 ==================== */
+  .easter-egg-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 260;
+    background: radial-gradient(circle at 22% 18%, rgba(59, 130, 246, 0.26), transparent 46%),
+                radial-gradient(circle at 80% 78%, rgba(168, 85, 247, 0.28), transparent 48%),
+                radial-gradient(circle at 50% 50%, rgba(20, 184, 166, 0.14), transparent 62%),
+                #060913;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.26s ease, visibility 0.26s ease;
+    touch-action: none;
+    user-select: none;
+    overflow: hidden;
+  }
+  .easter-egg-overlay.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  #geminiPhysicsCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+  }
+  .egg-topbar {
+    position: absolute;
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    left: 14px;
+    right: 14px;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .egg-glass-pill {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    color: #f1f5f9;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+  .egg-controls {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .egg-btn {
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(15, 23, 42, 0.74);
+    color: #f8fafc;
+    min-height: 36px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    transition: transform 0.12s ease, background 0.16s ease, border-color 0.16s ease;
+  }
+  .egg-btn:active { transform: scale(0.93); }
+  .egg-btn.active {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.45), rgba(168, 85, 247, 0.45));
+    border-color: rgba(167, 139, 250, 0.65);
+  }
+  .egg-btn-close {
+    width: 36px;
+    padding: 0;
+    justify-content: center;
+    font-size: 1rem;
+  }
+  .egg-footer-hint {
+    position: absolute;
+    left: 50%;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    z-index: 4;
+    pointer-events: none;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.66);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    color: rgba(226, 232, 240, 0.88);
+    font-size: 0.76rem;
+    font-weight: 600;
+    white-space: nowrap;
+    max-width: 90vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 </style>
 </head>
 <body>
@@ -1896,19 +2195,25 @@
     <div class="pages-track" id="pagesTrack">
     <!-- ==================== Tab 1: 加解密（文本 / 文件双工作台） ==================== -->
     <section id="page-cipher" class="page active">
-      <div class="ws-switch" role="tablist">
-        <button type="button" class="ws-tab active" id="wsTextBtn" data-ws="text" aria-selected="true">
+      <div class="liquid-seg" id="wsSwitch" role="tablist">
+        <div class="liquid-seg-pill" id="wsSwitchPill" aria-hidden="true">
+          <div class="liquid-seg-pill-body" id="wsSwitchPillBody"></div>
+        </div>
+        <button type="button" class="seg-btn active" id="wsTextBtn" data-ws="text" aria-selected="true">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
           <span data-i18n="wsText">文本加解密</span>
         </button>
-        <button type="button" class="ws-tab" id="wsFileBtn" data-ws="file" aria-selected="false">
+        <button type="button" class="seg-btn" id="wsFileBtn" data-ws="file" aria-selected="false">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><path d="M12 11v6"/><path d="M9 14h6"/></svg>
           <span data-i18n="wsFile">文件加解密</span>
         </button>
       </div>
 
       <div id="textWorkspace">
-      <div class="segment" role="tablist">
+      <div class="segment liquid-seg" id="textModeSeg" role="tablist">
+        <div class="liquid-seg-pill" id="textModePill" aria-hidden="true">
+          <div class="liquid-seg-pill-body" id="textModePillBody"></div>
+        </div>
         <button type="button" class="seg-btn active" id="segEncrypt">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           <span data-i18n="segEncrypt">加密文本</span>
@@ -2072,7 +2377,10 @@
 
       <!-- ==================== 文件加解密 & 图片伪装工作台 ==================== -->
       <div id="fileWorkspace" style="display:none;">
-        <div class="segment" role="tablist">
+        <div class="segment liquid-seg" id="fileModeSeg" role="tablist">
+          <div class="liquid-seg-pill" id="fileModePill" aria-hidden="true">
+            <div class="liquid-seg-pill-body" id="fileModePillBody"></div>
+          </div>
           <button type="button" class="seg-btn active" id="fSegEncrypt">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             <span data-i18n="fSegEncrypt">加密文件</span>
@@ -2254,30 +2562,17 @@
 
     <!-- ==================== Tab 3: 设置（极简入口列表，点击进入详情子页） ==================== -->
     <section id="page-settings" class="page">
-      <div class="settings-group-title" data-i18n="sgAppearance">外观与语言</div>
+      <div class="settings-group-title" data-i18n="sgAppearance">主题与语言</div>
       <div class="settings-menu-card">
-        <button type="button" class="settings-menu-item" data-open-sub="display">
+        <button type="button" class="settings-menu-item" data-open-sub="theme">
           <div class="sm-left">
             <span class="sm-icon c-indigo" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/><circle cx="12" cy="14" r="2.2"/></svg>
             </span>
-            <span class="sm-title" data-i18n="menuDisplay">外观与字号</span>
+            <span class="sm-title" data-i18n="menuTheme">主题</span>
           </div>
           <div class="sm-right">
-            <span class="sm-val" id="sumDisplay">夜间 · 14px</span>
-            <span class="sm-chevron">›</span>
-          </div>
-        </button>
-
-        <button type="button" class="settings-menu-item" data-open-sub="wallpaper">
-          <div class="sm-left">
-            <span class="sm-icon c-rose" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-            </span>
-            <span class="sm-title" data-i18n="menuWallpaper">背景图片</span>
-          </div>
-          <div class="sm-right">
-            <span class="sm-val" id="sumWallpaper">默认纯色</span>
+            <span class="sm-val" id="sumTheme">夜间 · 14px</span>
             <span class="sm-chevron" aria-hidden="true">›</span>
           </div>
         </button>
@@ -2291,7 +2586,7 @@
           </div>
           <div class="sm-right">
             <span class="sm-val" id="sumLanguage">简体中文</span>
-            <span class="sm-chevron">›</span>
+            <span class="sm-chevron" aria-hidden="true">›</span>
           </div>
         </button>
       </div>
@@ -2335,8 +2630,8 @@
             <span class="sm-title" data-i18n="menuAbout">关于与免责声明</span>
           </div>
           <div class="sm-right">
-            <span class="sm-val" id="sumAbout">v1.7.0</span>
-            <span class="sm-chevron">›</span>
+            <span class="sm-val" id="sumAbout">v2.0.0</span>
+            <span class="sm-chevron" aria-hidden="true">›</span>
           </div>
         </button>
       </div>
@@ -2355,8 +2650,8 @@
     </div>
 
     <div class="subpage-scroll">
-      <!-- 子页 1: 外观与字号 -->
-      <div class="sub-panel" data-sub="display">
+      <!-- 子页 1: 主题（整合外观模式、字号与背景图片） -->
+      <div class="sub-panel" data-sub="theme">
         <div class="card" id="appearanceCard">
           <div class="pref-row">
             <div class="pref-head">
@@ -2393,12 +2688,12 @@
             </div>
           </div>
         </div>
-        <button type="button" class="sec-btn" id="btnResetPrefs" style="width:100%;" data-i18n="resetDisplayPrefs">恢复默认显示</button>
-      </div>
 
-      <!-- 子页 1b: 背景图片自定义与精调 -->
-      <div class="sub-panel" data-sub="wallpaper">
         <div class="card">
+          <div class="card-head" style="margin-bottom:10px;">
+            <span class="card-title" data-i18n="menuWallpaper">背景图片</span>
+            <span class="val" id="wpPresetVal" style="font-size:0.82rem; font-weight:700; color:var(--accent);">默认纯色</span>
+          </div>
           <div class="wp-preview" id="wpPreviewBox">
             <div class="wp-preview-img" id="wpPreviewImg"></div>
             <div class="wp-preview-scrim" id="wpPreviewScrim"></div>
@@ -2408,20 +2703,17 @@
             </div>
           </div>
 
-          <div class="out-actions" style="margin-top:0;">
+          <div class="out-actions" style="margin-top:0; margin-bottom:12px;">
             <button type="button" class="sec-btn accent-outline" id="btnPickWallpaper" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
               <span data-i18n="wpPickBtn">相册选图</span>
             </button>
             <button type="button" class="sec-btn" id="btnClearWallpaper" data-i18n="wpClearBtn">恢复纯色</button>
           </div>
-        </div>
 
-        <div class="card">
           <div class="pref-row">
             <div class="pref-head">
               <span data-i18n="wpPresetTitle">精选氛围背景</span>
-              <span class="val" id="wpPresetVal">默认纯色</span>
             </div>
             <div class="wp-presets" id="wpPresetsGrid">
               <button type="button" class="wp-preset-btn active" data-wp="none">
@@ -2477,6 +2769,8 @@
             </div>
           </div>
         </div>
+
+        <button type="button" class="sec-btn" id="btnResetPrefs" style="width:100%;" data-i18n="resetDisplayPrefs">恢复默认主题</button>
       </div>
 
       <!-- 子页 2: 语言设置 -->
@@ -2537,13 +2831,33 @@
           <div class="card-head">
             <span class="card-title" data-i18n="aboutTitle">应用内核与合规声明</span>
           </div>
-          <div class="about-kv"><span data-i18n="aboutVer">应用版本</span><span id="infoVersion">v1.9.0</span></div>
+          <div class="about-kv"><span data-i18n="aboutVer">应用版本</span><span id="infoVersion">v2.0.0</span></div>
           <div class="about-kv"><span data-i18n="aboutAlgo">支持算法</span><span>AES-256 · ChaCha20 · Twofish · SM4</span></div>
           <div class="about-kv"><span data-i18n="aboutEncoders">进制与编码</span><span>Bin · Oct · Dec · Hex · Base64 · URL</span></div>
           <div class="about-kv"><span data-i18n="aboutKdf">密钥派生</span><span>PBKDF2-HMAC-SHA256 (60,000)</span></div>
           <div class="about-kv"><span data-i18n="aboutKernel">运行内核</span><span id="infoEngine">...</span></div>
           <div class="about-kv"><span data-i18n="aboutPerm">网络权限</span><span style="color:var(--ok-text);" data-i18n="aboutOffline">零联网 · 纯本地离线</span></div>
           <button type="button" class="sec-btn" id="btnReopenDisclaimer" style="width:100%; margin-top:12px;" data-i18n="reopenDisclaimer">重新查看免责声明</button>
+        </div>
+
+        <div class="card thanks-card" id="specialThanksCard" role="button" tabindex="0" aria-label="Special Thanks">
+          <div class="thanks-head">
+            <div class="thanks-title-wrap">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="gemMiniGrad" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#60a5fa"/>
+                    <stop offset="50%" stop-color="#a855f7"/>
+                    <stop offset="100%" stop-color="#2dd4bf"/>
+                  </linearGradient>
+                </defs>
+                <path d="M12 2C12.8 7.4 16.6 11.2 22 12C16.6 12.8 12.8 16.6 12 22C11.2 16.6 7.4 12.8 2 12C7.4 11.2 11.2 7.4 12 2Z" fill="url(#gemMiniGrad)"/>
+              </svg>
+              <span data-i18n="thanksTitle">特别感谢</span>
+            </div>
+            <span class="thanks-badge">Gemini 4 Neon</span>
+          </div>
+          <div class="thanks-body" id="specialThanksBody" data-i18n="thanksBody">感谢聂某某与徐某某提供的灵感，感谢 Gemini 4 Neon 创作。</div>
         </div>
       </div>
     </div>
@@ -2780,6 +3094,27 @@
   <h2 id="declinedTitle" style="font-size:1.25rem; margin-bottom:8px;"></h2>
   <p id="declinedDesc" style="font-size:0.9rem; color:var(--muted); margin-bottom:18px; max-width:310px;"></p>
   <button type="button" class="btn-accept" id="btnReviewAgain" style="padding:10px 22px;"></button>
+</div>
+
+<!-- ==================== Gemini 4 Neon 物理引擎彩蛋界面 ==================== -->
+<div id="geminiEasterEgg" class="easter-egg-overlay" role="dialog" aria-modal="true" aria-hidden="true">
+  <canvas id="geminiPhysicsCanvas"></canvas>
+  <div class="egg-topbar">
+    <div class="egg-glass-pill">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 2C12.8 7.4 16.6 11.2 22 12C16.6 12.8 12.8 16.6 12 22C11.2 16.6 7.4 12.8 2 12C7.4 11.2 11.2 7.4 12 2Z" fill="#a78bfa"/>
+      </svg>
+      <span>Gemini 4 Neon</span>
+      <span id="eggCountBadge" style="opacity:0.72; font-size:0.74rem;">×1</span>
+    </div>
+    <div class="egg-controls">
+      <button type="button" class="egg-btn" id="btnEggSpawn">+1</button>
+      <button type="button" class="egg-btn active" id="btnEggGravity" data-i18n="eggGravityOn">重力</button>
+      <button type="button" class="egg-btn" id="btnEggReset" data-i18n="eggReset">重置</button>
+      <button type="button" class="egg-btn egg-btn-close" id="btnEggClose" aria-label="Close">×</button>
+    </div>
+  </div>
+  <div class="egg-footer-hint" data-i18n="eggHint">按住拖动或快速甩出 Gemini 图标，撞墙与其他图标会弹性反弹</div>
 </div>
 
 <div id="toast"></div>
@@ -4519,6 +4854,609 @@
     Object.assign(I18N[langKey], I18N_V19[langKey]);
   }
 
+  /* ==================== v2.0.0 主题整合 / 特别感谢 / 彩蛋 & 20 国语言完整扩展 ==================== */
+  const I18N_V20_BASE = {
+    'zh-CN': {
+      sgAppearance: '主题与语言',
+      menuTheme: '主题',
+      resetDisplayPrefs: '恢复默认主题',
+      thanksTitle: '特别感谢',
+      thanksBody: '感谢聂某某与徐某某提供的灵感，感谢 Gemini 4 Neon 创作。',
+      eggTapRemain: (n) => `再点击 ${n} 次进入隐藏彩蛋...`,
+      eggGravityOn: '重力', eggGravityOff: '零重力', eggReset: '重置',
+      eggHint: '按住拖动或快速甩出 Gemini 图标，撞墙与其他图标会弹性反弹',
+      eggMaxToast: '场上已达上限（12 个图标）'
+    },
+    'zh-TW': {
+      sgAppearance: '主題與語言',
+      menuTheme: '主題',
+      resetDisplayPrefs: '恢復預設主題',
+      thanksTitle: '特別感謝',
+      thanksBody: '感謝聶某某與徐某某提供的靈感，感謝 Gemini 4 Neon 創作。',
+      eggTapRemain: (n) => `再點擊 ${n} 次進入隱藏彩蛋...`,
+      eggGravityOn: '重力', eggGravityOff: '零重力', eggReset: '重設',
+      eggHint: '按住拖動或快速甩出 Gemini 圖示，撞牆與其他圖示會彈性反彈',
+      eggMaxToast: '場上已達上限（12 個圖示）'
+    },
+    'en': {
+      sgAppearance: 'Theme & Language',
+      menuTheme: 'Theme',
+      resetDisplayPrefs: 'Reset Default Theme',
+      thanksTitle: 'Special Thanks',
+      thanksBody: 'Special thanks to Nie Moumou and Xu Moumou for the inspiration, and to Gemini 4 Neon for the creation.',
+      eggTapRemain: (n) => `${n} more tap${n > 1 ? 's' : ''} to unlock secret...`,
+      eggGravityOn: 'Gravity', eggGravityOff: 'Zero-G', eggReset: 'Reset',
+      eggHint: 'Drag or fling the Gemini icon to bounce off walls & collide',
+      eggMaxToast: 'Max 12 icons on stage'
+    },
+    'ja': {
+      sgAppearance: 'テーマと言語',
+      menuTheme: 'テーマ',
+      resetDisplayPrefs: '標準テーマに戻す',
+      thanksTitle: 'スペシャルサンクス',
+      thanksBody: 'インスピレーションをくださった聶某某氏・徐某某氏、そして制作してくれた Gemini 4 Neon に感謝します。',
+      eggTapRemain: (n) => `あと ${n} 回タップで秘密の画面へ...`,
+      eggGravityOn: '重力', eggGravityOff: '無重力', eggReset: 'リセット',
+      eggHint: 'Gemini アイコンをドラッグやスワイプで弾き飛ばして物理反射を体験',
+      eggMaxToast: '最大 12 個まで生成できます'
+    },
+    'ko': {
+      sgAppearance: '테마 및 언어',
+      menuTheme: '테마',
+      resetDisplayPrefs: '기본 테마 복원',
+      thanksTitle: '특별 감사',
+      thanksBody: '영감을 주신 녜모모(聂某某)님과 쉬모모(徐某某)님, 그리고 제작해 준 Gemini 4 Neon에 감사드립니다.',
+      eggTapRemain: (n) => `${n}번 더 탭하면 숨겨진 이스터에그가 열립니다...`,
+      eggGravityOn: '중력', eggGravityOff: '무중력', eggReset: '초기화',
+      eggHint: 'Gemini 아이콘을 드래그하거나 던져 벽과 아이콘에 튕겨 보세요',
+      eggMaxToast: '최대 12개까지 생성할 수 있습니다'
+    }
+  };
+  for (const langKey of Object.keys(I18N_V20_BASE)) {
+    Object.assign(I18N[langKey], I18N_V20_BASE[langKey]);
+  }
+
+  function registerExtraLang(code, o) {
+    const en = I18N['en'];
+    I18N[code] = {
+      ...en,
+      ...o,
+      errMap: { ...en.errMap, ...(o.errMap || {}) },
+      errFileMap: { ...en.errFileMap, ...(o.errFileMap || {}) },
+      btnEncAlgo: o.btnEncAlgo || ((name) => `${o.segEncrypt || en.segEncrypt} (${name})`),
+      btnDecAlgo: o.btnDecAlgo || ((name) => `${o.segDecrypt || en.segDecrypt} (${name})`),
+      btnCodeEnc: o.btnCodeEnc || ((name) => `${o.segEncrypt || en.segEncrypt} (${name})`),
+      btnCodeDec: o.btnCodeDec || ((name) => `${o.segDecrypt || en.segDecrypt} (${name})`),
+      fBtnEnc: o.fBtnEnc || ((name) => `${o.fSegEncrypt || en.fSegEncrypt} (${name})`),
+      sumDocsFmt: o.sumDocsFmt || ((n) => `${n}`),
+      eggTapRemain: o.eggTapRemain || ((n) => `${n}...`)
+    };
+  }
+
+  // 新增 15 种全球语言（合计 20 种完整语言）
+  registerExtraLang('fr', {
+    langShort: 'FR', langFull: 'Français', appName: 'TextCipher Pro',
+    navCipher: 'Chiffrer', navHistory: 'Historique', navSettings: 'Paramètres',
+    wsText: 'Texte', wsFile: 'Fichier',
+    segEncrypt: 'Chiffrer', segDecrypt: 'Déchiffrer',
+    fSegEncrypt: 'Chiffrer fichier', fSegDecrypt: 'Déchiffrer fichier',
+    algoCardTitle: 'Algorithme / Encodage', grpSymmetric: 'Chiffrement symétrique (AEAD)',
+    grpRadix: 'Bases numériques (Bin / Oct / Dec / Hex)', grpEncoding: 'Encodage courant',
+    algoSm4: 'SM4', algoBin: 'Binaire', algoOct: 'Octal', algoDec: 'Décimal', algoHex: 'Hexa', algoUrl: 'URL',
+    autoDetectDecryptHint: 'Détecte automatiquement AES-256, ChaCha20, Twofish ou SM4 lors du déchiffrement.',
+    wrapCarrierLabel: 'Masquer avec texte porteur', wrapCarrierHint: 'Camoufle le texte encodé en texte porteur choisi',
+    carrierLabel: 'Texte porteur (requis)', carrierHint: 'Ex. « a » produit « aaaa... »', carrierPlaceholder: 'Lettre, mot ou emoji',
+    passLabel: 'Mot de passe supplémentaire (optionnel)', passHint: 'Clé 256 bits via PBKDF2', passPlaceholder: 'Optionnel',
+    encodeLabel: 'Mode de camouflage', encodeHint: 'Auto-détecté au déchiffrement',
+    modeStego: 'Stégano visuelle', rec: 'Idéal', modeStegoDesc: 'Sortie visuelle pure avec charge chiffrée cachée',
+    modeVisible: 'Base-N visible', modeVisibleDesc: 'Sans caractères invisibles, compatible avec tous les chats',
+    autoSaveLabel: 'Enregistrer automatiquement dans l’historique',
+    inputTitleEnc: 'Texte en clair', inputTitleDec: 'Texte chiffré',
+    inputPhEnc: 'Saisissez le texte à chiffrer...', inputPhDec: 'Collez le texte chiffré ici...',
+    paste: 'Coller', sample: 'Exemple', clear: 'Effacer',
+    outputTitleEnc: 'Résultat chiffré', outputTitleDec: 'Texte déchiffré',
+    outputEmpty: 'Le résultat apparaîtra ici', waiting: 'Prêt',
+    copyResult: 'Copier', shareFriend: 'Partager', sendToDec: 'Tester le déchiffrement', sendToEnc: 'Rechiffrer',
+    statAll: 'Total', statEnc: 'Chiffrés', statDec: 'Déchiffrés',
+    histSearchPh: 'Rechercher dans l’historique...', filterAll: 'Tout', filterEnc: 'Chiffrer', filterDec: 'Déchiffrer',
+    exportShareBtn: 'Exporter / Partager', clearAll: 'Tout effacer',
+    emptyHistTitle: 'Aucun historique', emptyHistSub: 'Vos opérations apparaîtront ici localement',
+    sgAppearance: 'Thème et langue', sgPrivacy: 'Confidentialité et données', sgHelp: 'Aide et à propos',
+    menuTheme: 'Thème', menuWallpaper: 'Fond d’écran', menuLanguage: 'Langue', menuPrivacy: 'Confidentialité',
+    settingsDocsTitle: 'Sécurité et guide', settingsDocsSub: 'Appuyez pour lire', menuAbout: 'À propos et mentions',
+    themeModeLabel: 'Apparence', themeDarkPlain: 'Sombre', themeLightPlain: 'Clair',
+    fontSizeLabel: 'Taille du texte', fsSmall: 'Petit', fsNormal: 'Normal', fsLarge: 'Grand', fsXLarge: 'XL',
+    langLabel: 'Langue de l’application', resetDisplayPrefs: 'Réinitialiser le thème',
+    wpPreviewHint: 'Aperçu en direct du fond et des cartes', wpPickBtn: 'Choisir photo', wpClearBtn: 'Couleur unie',
+    wpPresetTitle: 'Fonds d’ambiance', wpNone: 'Défaut', wpAurora: 'Aurore', wpNebula: 'Nébuleuse', wpDawn: 'Aube', wpMist: 'Brume', wpCustom: 'Photo perso',
+    wpDimLabel: 'Assombrissement', wpBlurLabel: 'Flou d’arrière-plan', wpCardAlphaLabel: 'Opacité des cartes',
+    remindNextStartupLabel: 'Afficher l’avertissement au démarrage', dataActionsTitle: 'Gestion de l’historique',
+    aboutTitle: 'Moteur et conformité', aboutVer: 'Version', aboutAlgo: 'Algorithmes', aboutEncoders: 'Encodages',
+    aboutKdf: 'Dérivation', aboutKernel: 'Noyau', aboutPerm: 'Réseau', aboutOffline: 'Zéro permission · 100 % hors ligne',
+    reopenDisclaimer: 'Revoir l’avertissement',
+    thanksTitle: 'Remerciements', thanksBody: 'Merci à Nie Moumou et Xu Moumou pour l’inspiration, et à Gemini 4 Neon pour la création.',
+    eggTapRemain: (n) => `Encore ${n} appui${n > 1 ? 's' : ''} pour l’easter egg...`,
+    eggGravityOn: 'Gravité', eggGravityOff: 'Zéro-G', eggReset: 'Réinit.', eggHint: 'Glissez ou lancez l’icône Gemini pour la faire rebondir',
+    fPickCardTitle: 'Fichier cible', fPickCardSub: 'Flux 64 Ko · Zéro permission stockage',
+    fDropTitle: 'Appuyez pour choisir un fichier', fDropSub: 'Photos, vidéos, PDF, ZIP, .tcenc ou image camouflée', fRepick: 'Changer',
+    fAlgoLabel: 'Algorithme fichier', fPassLabel: 'Mot de passe fichier (requis)', fPassPh: 'Mot de passe du fichier',
+    pwdWeak: 'Faible', pwdMed: 'Moyen', pwdStrong: 'Fort',
+    fDisguiseTitle: 'Camoufler en photo normale (Polyglot)', fDisguiseSub: 'Génère une vraie photo .jpg contenant le fichier chiffré',
+    fCoverDefault: 'Paysage par défaut', fPickCover: 'Choisir image', fUseDefaultCover: 'Défaut',
+    fCoverTip: 'Conseil : envoyez en qualité « Originale » dans les messageries pour éviter la compression.',
+    fOutNameLabel: 'Nom de sortie personnalisé (optionnel)', fOutNameHint: 'Le nom d’origine est chiffré dans l’en-tête',
+    fBtnDec: 'Détecter et déchiffrer le fichier', fSavePhone: 'Enregistrer',
+    disclaimerTitle: 'Avertissement', disclaimerSub: 'Veuillez lire et accepter avant de continuer',
+    disclaimerAgree: 'J’ai lu et j’accepte tous les termes de cet avertissement.',
+    dontRemind: 'Ne plus afficher au démarrage', dontRemindOn: 'Activé : ignoré au prochain lancement',
+    btnDecline: 'Refuser', btnAccept: 'Accepter et entrer', done: 'Terminé', close: 'Fermer', cancel: 'Annuler', confirm: 'Confirmer', gotIt: 'Compris'
+  });
+
+  registerExtraLang('de', {
+    langShort: 'DE', langFull: 'Deutsch', appName: 'TextCipher Pro',
+    navCipher: 'Verschlüsseln', navHistory: 'Verlauf', navSettings: 'Einstellungen',
+    wsText: 'Text', wsFile: 'Datei',
+    segEncrypt: 'Verschlüsseln', segDecrypt: 'Entschlüsseln',
+    fSegEncrypt: 'Datei verschlüsseln', fSegDecrypt: 'Datei entschlüsseln',
+    algoCardTitle: 'Verfahren / Kodierung', grpSymmetric: 'Symmetrische Verschlüsselung (AEAD)',
+    grpRadix: 'Zahlensysteme (Bin / Okt / Dez / Hex)', grpEncoding: 'Kodierung',
+    algoSm4: 'SM4', algoBin: 'Binär', algoOct: 'Oktal', algoDec: 'Dezimal', algoHex: 'Hex', algoUrl: 'URL',
+    autoDetectDecryptHint: 'Erkennt AES-256, ChaCha20, Twofish und SM4 automatisch beim Entschlüsseln.',
+    wrapCarrierLabel: 'Mit Trägertext tarnen', wrapCarrierHint: 'Verpackt den kodierten Text in einen Trägertext',
+    carrierLabel: 'Trägertext (erforderlich)', carrierHint: 'z. B. „a“ ergibt „aaaa...“', carrierPlaceholder: 'Zeichen, Wort oder Emoji',
+    passLabel: 'Zusätzliches Passwort (optional)', passHint: 'PBKDF2 256-Bit-Schlüssel', passPlaceholder: 'Optional',
+    encodeLabel: 'Tarnmodus', encodeHint: 'Automatische Erkennung',
+    modeStego: 'Visuelle Stego', rec: 'Top', modeStegoDesc: 'Reines Erscheinungsbild mit verstecktem Chiffretext',
+    modeVisible: 'Sichtbare Basis-N', modeVisibleDesc: 'Ohne unsichtbare Zeichen, sicher für alle Chats',
+    autoSaveLabel: 'Ergebnisse automatisch im Verlauf speichern',
+    inputTitleEnc: 'Klartext', inputTitleDec: 'Chiffretext',
+    inputPhEnc: 'Text zum Verschlüsseln eingeben...', inputPhDec: 'Chiffretext hier einfügen...',
+    paste: 'Einfügen', sample: 'Beispiel', clear: 'Leeren',
+    outputTitleEnc: 'Verschlüsseltes Ergebnis', outputTitleDec: 'Entschlüsselter Text',
+    outputEmpty: 'Ergebnis erscheint hier', waiting: 'Bereit',
+    copyResult: 'Kopieren', shareFriend: 'Teilen', sendToDec: 'Entschlüsseln testen', sendToEnc: 'Neu verschlüsseln',
+    statAll: 'Gesamt', statEnc: 'Verschlüsselt', statDec: 'Entschlüsselt',
+    histSearchPh: 'Verlauf durchsuchen...', filterAll: 'Alle', filterEnc: 'Verschlüsseln', filterDec: 'Entschlüsseln',
+    exportShareBtn: 'Exportieren / Teilen', clearAll: 'Alles löschen',
+    emptyHistTitle: 'Kein Verlauf', emptyHistSub: 'Abgeschlossene Vorgänge werden lokal gespeichert',
+    sgAppearance: 'Design & Sprache', sgPrivacy: 'Datenschutz & Daten', sgHelp: 'Hilfe & Info',
+    menuTheme: 'Design', menuWallpaper: 'Hintergrundbild', menuLanguage: 'Sprache', menuPrivacy: 'Datenschutz',
+    settingsDocsTitle: 'Sicherheit & Anleitung', settingsDocsSub: 'Tippen für Details', menuAbout: 'Über & Haftungsausschluss',
+    themeModeLabel: 'Farbschema', themeDarkPlain: 'Dunkel', themeLightPlain: 'Hell',
+    fontSizeLabel: 'Schriftgröße', fsSmall: 'Klein', fsNormal: 'Normal', fsLarge: 'Groß', fsXLarge: 'Sehr groß',
+    langLabel: 'App-Sprache', resetDisplayPrefs: 'Standard-Design wiederherstellen',
+    wpPreviewHint: 'Live-Vorschau von Hintergrund & Lesbarkeit', wpPickBtn: 'Foto wählen', wpClearBtn: 'Einfarbig',
+    wpPresetTitle: 'Ambiente-Hintergründe', wpNone: 'Standard', wpAurora: 'Aurora', wpNebula: 'Nebel', wpDawn: 'Dämmerung', wpMist: 'Dunst', wpCustom: 'Eigenes Foto',
+    wpDimLabel: 'Abdunklung', wpBlurLabel: 'Weichzeichner', wpCardAlphaLabel: 'Karten-Deckkraft',
+    remindNextStartupLabel: 'Hinweis bei jedem Start zeigen', dataActionsTitle: 'Verlaufsdaten',
+    aboutTitle: 'Engine & Datenschutz', aboutVer: 'Version', aboutAlgo: 'Algorithmen', aboutEncoders: 'Kodierungen',
+    aboutKdf: 'Schlüsselableitung', aboutKernel: 'Laufzeit', aboutPerm: 'Netzwerk', aboutOffline: 'Keine Berechtigungen · 100 % offline',
+    reopenDisclaimer: 'Haftungsausschluss ansehen',
+    thanksTitle: 'Besonderer Dank', thanksBody: 'Herzlichen Dank an Nie Moumou und Xu Moumou für die Inspiration sowie an Gemini 4 Neon für die Erstellung.',
+    eggTapRemain: (n) => `Noch ${n}× tippen für das Easter Egg...`,
+    eggGravityOn: 'Schwerkraft', eggGravityOff: 'Schwerelos', eggReset: 'Reset', eggHint: 'Gemini-Symbol ziehen oder werfen für Physik-Abpraller',
+    fPickCardTitle: 'Zieldatei', fPickCardSub: '64-KB-Stream · Keine Speicherrechte',
+    fDropTitle: 'Tippen zum Datei wählen', fDropSub: 'Fotos, Videos, PDF, ZIP, .tcenc oder Tarnbild', fRepick: 'Ändern',
+    fAlgoLabel: 'Datei-Algorithmus', fPassLabel: 'Dateipasswort (erforderlich)', fPassPh: 'Passwort eingeben',
+    pwdWeak: 'Schwach', pwdMed: 'Mittel', pwdStrong: 'Stark',
+    fDisguiseTitle: 'Als normales Foto tarnen (Polyglot)', fDisguiseSub: 'Erzeugt ein echtes .jpg-Foto mit versteckter Datei',
+    fCoverDefault: 'Standard-Landschaft', fPickCover: 'Bild wählen', fUseDefaultCover: 'Standard',
+    fCoverTip: 'Tipp: In Chats immer als „Original“ senden, damit keine Kompression erfolgt.',
+    fOutNameLabel: 'Eigener Dateiname (optional)', fOutNameHint: 'Originalname wird verschlüsselt gespeichert',
+    fBtnDec: 'Datei automatisch entschlüsseln', fSavePhone: 'Speichern',
+    disclaimerTitle: 'Haftungsausschluss', disclaimerSub: 'Bitte vor der Nutzung lesen und zustimmen',
+    disclaimerAgree: 'Ich habe alle Bedingungen gelesen und stimme zu.',
+    dontRemind: 'Beim nächsten Start nicht erneut zeigen', dontRemindOn: 'Aktiv: Nächsten Start überspringen',
+    btnDecline: 'Ablehnen', btnAccept: 'Zustimmen & Starten', done: 'Fertig', close: 'Schließen', cancel: 'Abbrechen', confirm: 'Bestätigen', gotIt: 'Verstanden'
+  });
+
+  registerExtraLang('es', {
+    langShort: 'ES', langFull: 'Español', appName: 'TextCipher Pro',
+    navCipher: 'Cifrar', navHistory: 'Historial', navSettings: 'Ajustes',
+    wsText: 'Texto', wsFile: 'Archivo',
+    segEncrypt: 'Cifrar texto', segDecrypt: 'Descifrar',
+    fSegEncrypt: 'Cifrar archivo', fSegDecrypt: 'Descifrar archivo',
+    algoCardTitle: 'Algoritmo / Codificación', grpSymmetric: 'Cifrado simétrico (AEAD)',
+    grpRadix: 'Sistemas numéricos (Bin / Oct / Dec / Hex)', grpEncoding: 'Codificación común',
+    algoSm4: 'SM4', algoBin: 'Binario', algoOct: 'Octal', algoDec: 'Decimal', algoHex: 'Hex', algoUrl: 'URL',
+    autoDetectDecryptHint: 'Detecta automáticamente AES-256, ChaCha20, Twofish o SM4 al descifrar.',
+    wrapCarrierLabel: 'Disfrazar con texto portador', wrapCarrierHint: 'Oculta el resultado dentro del texto portador elegido',
+    carrierLabel: 'Texto portador (obligatorio)', carrierHint: 'Ej. "a" genera "aaaa..."', carrierPlaceholder: 'Letra, palabra o emoji',
+    passLabel: 'Contraseña extra (opcional)', passHint: 'Clave de 256 bits vía PBKDF2', passPlaceholder: 'Opcional',
+    encodeLabel: 'Modo de disfraz', encodeHint: 'Detección automática',
+    modeStego: 'Estego visual', rec: 'Mejor', modeStegoDesc: 'Aspecto limpio con carga cifrada oculta',
+    modeVisible: 'Base-N visible', modeVisibleDesc: 'Sin caracteres invisibles, resistente a filtros de chat',
+    autoSaveLabel: 'Guardar automáticamente en el historial',
+    inputTitleEnc: 'Texto sin formato', inputTitleDec: 'Texto cifrado',
+    inputPhEnc: 'Escribe el texto que quieres cifrar...', inputPhDec: 'Pega aquí el texto cifrado...',
+    paste: 'Pegar', sample: 'Ejemplo', clear: 'Limpiar',
+    outputTitleEnc: 'Resultado cifrado', outputTitleDec: 'Texto descifrado',
+    outputEmpty: 'El resultado aparecerá aquí', waiting: 'Listo',
+    copyResult: 'Copiar', shareFriend: 'Compartir', sendToDec: 'Probar descifrado', sendToEnc: 'Volver a cifrar',
+    statAll: 'Total', statEnc: 'Cifrados', statDec: 'Descifrados',
+    histSearchPh: 'Buscar en el historial...', filterAll: 'Todo', filterEnc: 'Cifrar', filterDec: 'Descifrar',
+    exportShareBtn: 'Exportar / Compartir', clearAll: 'Borrar todo',
+    emptyHistTitle: 'Sin historial', emptyHistSub: 'Tus operaciones aparecerán aquí localmente',
+    sgAppearance: 'Tema e idioma', sgPrivacy: 'Privacidad y datos', sgHelp: 'Ayuda y acerca de',
+    menuTheme: 'Tema', menuWallpaper: 'Fondo de pantalla', menuLanguage: 'Idioma', menuPrivacy: 'Privacidad y datos',
+    settingsDocsTitle: 'Seguridad y guía', settingsDocsSub: 'Toca para ver detalles', menuAbout: 'Acerca de y aviso',
+    themeModeLabel: 'Apariencia', themeDarkPlain: 'Oscuro', themeLightPlain: 'Claro',
+    fontSizeLabel: 'Tamaño de fuente', fsSmall: 'Pequeño', fsNormal: 'Normal', fsLarge: 'Grande', fsXLarge: 'XL',
+    langLabel: 'Idioma de la app', resetDisplayPrefs: 'Restablecer tema',
+    wpPreviewHint: 'Vista previa en vivo del fondo y tarjetas', wpPickBtn: 'Elegir foto', wpClearBtn: 'Color sólido',
+    wpPresetTitle: 'Fondos ambientales', wpNone: 'Predet.', wpAurora: 'Aurora', wpNebula: 'Nebulosa', wpDawn: 'Alba', wpMist: 'Bruma', wpCustom: 'Foto propia',
+    wpDimLabel: 'Oscurecimiento', wpBlurLabel: 'Desenfoque', wpCardAlphaLabel: 'Opacidad de tarjeta',
+    remindNextStartupLabel: 'Mostrar aviso en cada inicio', dataActionsTitle: 'Acciones del historial',
+    aboutTitle: 'Motor y cumplimiento', aboutVer: 'Versión', aboutAlgo: 'Algoritmos', aboutEncoders: 'Codificadores',
+    aboutKdf: 'Derivación', aboutKernel: 'Núcleo', aboutPerm: 'Red', aboutOffline: 'Sin permisos · 100 % sin conexión',
+    reopenDisclaimer: 'Ver aviso legal',
+    thanksTitle: 'Agradecimientos', thanksBody: 'Gracias a Nie Moumou y Xu Moumou por la inspiración, y a Gemini 4 Neon por la creación.',
+    eggTapRemain: (n) => `${n} toque${n > 1 ? 's' : ''} más para el secreto...`,
+    eggGravityOn: 'Gravedad', eggGravityOff: 'Gravedad 0', eggReset: 'Reiniciar', eggHint: 'Arrastra o lanza el icono de Gemini para hacerlo rebotar',
+    fPickCardTitle: 'Archivo objetivo', fPickCardSub: 'Flujo 64 KB · Sin permisos',
+    fDropTitle: 'Toca para elegir un archivo', fDropSub: 'Fotos, videos, PDF, ZIP, .tcenc o imagen disfrazada', fRepick: 'Cambiar',
+    fAlgoLabel: 'Cifrado de archivo', fPassLabel: 'Contraseña (obligatoria)', fPassPh: 'Introduce la contraseña del archivo',
+    pwdWeak: 'Débil', pwdMed: 'Media', pwdStrong: 'Fuerte',
+    fDisguiseTitle: 'Disfrazar como foto normal (Polyglot)', fDisguiseSub: 'Crea una foto .jpg válida con tu archivo oculto',
+    fCoverDefault: 'Paisaje predeterminado', fPickCover: 'Elegir portada', fUseDefaultCover: 'Predet.',
+    fCoverTip: 'Consejo: envía como «Original» en apps de chat para evitar que la compresión borre los datos.',
+    fOutNameLabel: 'Nombre de salida (opcional)', fOutNameHint: 'El nombre original se cifra internamente',
+    fBtnDec: 'Detectar y descifrar archivo', fSavePhone: 'Guardar en dispositivo',
+    disclaimerTitle: 'Aviso legal', disclaimerSub: 'Lee y acepta antes de continuar',
+    disclaimerAgree: 'He leído y acepto todos los términos de este aviso.',
+    dontRemind: 'No volver a recordar', dontRemindOn: 'Activado: se omitirá al iniciar',
+    btnDecline: 'Rechazar', btnAccept: 'Aceptar y entrar', done: 'Listo', close: 'Cerrar', cancel: 'Cancelar', confirm: 'Confirmar', gotIt: 'Entendido'
+  });
+
+  registerExtraLang('pt', {
+    langShort: 'PT', langFull: 'Português', appName: 'TextCipher Pro',
+    navCipher: 'Cifrar', navHistory: 'Histórico', navSettings: 'Ajustes',
+    wsText: 'Texto', wsFile: 'Arquivo',
+    segEncrypt: 'Criptografar', segDecrypt: 'Descriptografar',
+    fSegEncrypt: 'Cifrar arquivo', fSegDecrypt: 'Decifrar arquivo',
+    algoCardTitle: 'Algoritmo / Codificação', grpSymmetric: 'Criptografia simétrica (AEAD)',
+    grpRadix: 'Bases numéricas (Bin / Oct / Dec / Hex)', grpEncoding: 'Codificação comum',
+    algoSm4: 'SM4', algoBin: 'Binário', algoOct: 'Octal', algoDec: 'Decimal', algoHex: 'Hex', algoUrl: 'URL',
+    carrierLabel: 'Texto portador (obrigatório)', passLabel: 'Senha extra (opcional)',
+    encodeLabel: 'Modo de disfarce', modeStego: 'Estego visual', modeVisible: 'Base-N visível',
+    autoSaveLabel: 'Salvar automaticamente no histórico',
+    inputTitleEnc: 'Texto simples', inputTitleDec: 'Texto cifrado',
+    paste: 'Colar', sample: 'Exemplo', clear: 'Limpar',
+    outputTitleEnc: 'Saída cifrada', outputTitleDec: 'Texto decifrado',
+    outputEmpty: 'O resultado aparecerá aqui', waiting: 'Pronto',
+    copyResult: 'Copiar', shareFriend: 'Compartilhar', sendToDec: 'Testar decifragem', sendToEnc: 'Cifrar novamente',
+    statAll: 'Total', statEnc: 'Cifrados', statDec: 'Decifrados',
+    filterAll: 'Todos', filterEnc: 'Cifrar', filterDec: 'Decifrar', exportShareBtn: 'Exportar / Compartilhar', clearAll: 'Limpar tudo',
+    sgAppearance: 'Tema e idioma', sgPrivacy: 'Privacidade e dados', sgHelp: 'Ajuda e sobre',
+    menuTheme: 'Tema', menuWallpaper: 'Papel de parede', menuLanguage: 'Idioma', menuPrivacy: 'Privacidade e dados',
+    settingsDocsTitle: 'Segurança e guia', menuAbout: 'Sobre e aviso legal',
+    themeModeLabel: 'Aparência', themeDarkPlain: 'Escuro', themeLightPlain: 'Claro',
+    fontSizeLabel: 'Tamanho da fonte', fsSmall: 'Pequeno', fsNormal: 'Normal', fsLarge: 'Grande', fsXLarge: 'GG',
+    resetDisplayPrefs: 'Restaurar tema padrão', wpPickBtn: 'Escolher foto', wpClearBtn: 'Cor sólida',
+    wpPresetTitle: 'Fundos ambientais', wpNone: 'Padrão', wpAurora: 'Aurora', wpNebula: 'Nebulosa', wpDawn: 'Aurora', wpMist: 'Névoa', wpCustom: 'Foto própria',
+    wpDimLabel: 'Escurecimento', wpBlurLabel: 'Desfoque', wpCardAlphaLabel: 'Opacidade do cartão',
+    aboutTitle: 'Motor e conformidade', aboutVer: 'Versão', aboutOffline: 'Zero permissões · 100% offline',
+    reopenDisclaimer: 'Ver aviso legal',
+    thanksTitle: 'Agradecimentos especiais', thanksBody: 'Agradecimentos a Nie Moumou e Xu Moumou pela inspiração, e a Gemini 4 Neon pela criação.',
+    eggTapRemain: (n) => `Mais ${n} toque${n > 1 ? 's' : ''} para o segredo...`,
+    eggGravityOn: 'Gravidade', eggGravityOff: 'Zero-G', eggReset: 'Resetar', eggHint: 'Arraste ou arremesse o ícone Gemini para quicar com física',
+    fPickCardTitle: 'Arquivo alvo', fDropTitle: 'Toque para escolher um arquivo', fRepick: 'Trocar',
+    fAlgoLabel: 'Algoritmo do arquivo', fPassLabel: 'Senha do arquivo (obrigatória)',
+    fDisguiseTitle: 'Disfarçar como foto normal (Polyglot)', fBtnDec: 'Detectar e decifrar arquivo', fSavePhone: 'Salvar no aparelho',
+    disclaimerTitle: 'Aviso legal', disclaimerAgree: 'Li e concordo com todos os termos deste aviso.',
+    dontRemind: 'Não lembrar na próxima vez', btnDecline: 'Recusar', btnAccept: 'Aceitar e entrar', done: 'Concluído', close: 'Fechar', cancel: 'Cancelar', confirm: 'Confirmar', gotIt: 'Entendi'
+  });
+
+  registerExtraLang('ru', {
+    langShort: 'RU', langFull: 'Русский', appName: 'TextCipher Pro',
+    navCipher: 'Шифр', navHistory: 'История', navSettings: 'Настройки',
+    wsText: 'Текст', wsFile: 'Файл',
+    segEncrypt: 'Зашифровать', segDecrypt: 'Расшифровать',
+    fSegEncrypt: 'Шифровать файл', fSegDecrypt: 'Расшифровать файл',
+    algoCardTitle: 'Алгоритм / Кодировка', grpSymmetric: 'Симметричное шифрование (AEAD)',
+    grpRadix: 'Системы счисления (Bin / Oct / Dec / Hex)', grpEncoding: 'Кодирование',
+    algoSm4: 'SM4', algoBin: 'Двоичн.', algoOct: 'Восьмер.', algoDec: 'Десятич.', algoHex: 'Шестнад.', algoUrl: 'URL',
+    carrierLabel: 'Текст-носитель (обязательно)', passLabel: 'Доп. пароль (необязательно)',
+    encodeLabel: 'Режим маскировки', modeStego: 'Визуальная стего', modeVisible: 'Видимая база-N',
+    autoSaveLabel: 'Автосохранение в историю',
+    inputTitleEnc: 'Исходный текст', inputTitleDec: 'Шифротекст',
+    paste: 'Вставить', sample: 'Пример', clear: 'Очистить',
+    outputTitleEnc: 'Результат шифрования', outputTitleDec: 'Расшифрованный текст',
+    outputEmpty: 'Результат появится здесь', waiting: 'Готово',
+    copyResult: 'Копировать', shareFriend: 'Поделиться', sendToDec: 'Проверить расшифровку', sendToEnc: 'Зашифровать снова',
+    statAll: 'Всего', statEnc: 'Зашифровано', statDec: 'Расшифровано',
+    filterAll: 'Все', filterEnc: 'Шифр', filterDec: 'Расшифр', exportShareBtn: 'Экспорт / Поделиться', clearAll: 'Очистить всё',
+    sgAppearance: 'Тема и язык', sgPrivacy: 'Конфиденциальность', sgHelp: 'Справка и о приложении',
+    menuTheme: 'Тема', menuWallpaper: 'Фоновое изображение', menuLanguage: 'Язык', menuPrivacy: 'Данные и приватность',
+    settingsDocsTitle: 'Безопасность и справка', menuAbout: 'О приложении',
+    themeModeLabel: 'Оформление', themeDarkPlain: 'Тёмная', themeLightPlain: 'Светлая',
+    fontSizeLabel: 'Размер шрифта', fsSmall: 'Мелкий', fsNormal: 'Обычный', fsLarge: 'Крупный', fsXLarge: 'Очень крупный',
+    resetDisplayPrefs: 'Сбросить тему', wpPickBtn: 'Выбрать фото', wpClearBtn: 'Сплошной цвет',
+    wpPresetTitle: 'Фоновые пресеты', wpNone: 'Обычный', wpAurora: 'Аврора', wpNebula: 'Туманность', wpDawn: 'Рассвет', wpMist: 'Дымка', wpCustom: 'Своё фото',
+    wpDimLabel: 'Затемнение фона', wpBlurLabel: 'Размытие фона', wpCardAlphaLabel: 'Прозрачность карточек',
+    aboutTitle: 'Ядро и приватность', aboutVer: 'Версия', aboutOffline: 'Без разрешений · 100% офлайн',
+    reopenDisclaimer: 'Показать соглашение',
+    thanksTitle: 'Особая благодарность', thanksBody: 'Благодарим Не Моумоу и Сюй Моумоу за вдохновение, а также Gemini 4 Neon за создание.',
+    eggTapRemain: (n) => `Ещё ${n} нажатия до пасхалки...`,
+    eggGravityOn: 'Гравитация', eggGravityOff: 'Невесомость', eggReset: 'Сброс', eggHint: 'Перетаскивайте и бросайте значок Gemini — он отскакивает от стен',
+    fPickCardTitle: 'Целевой файл', fDropTitle: 'Нажмите, чтобы выбрать файл', fRepick: 'Сменить',
+    fAlgoLabel: 'Алгоритм для файла', fPassLabel: 'Пароль файла (обязательно)',
+    fDisguiseTitle: 'Маскировка под фото (Polyglot)', fBtnDec: 'Определить и расшифровать файл', fSavePhone: 'Сохранить на устройство',
+    disclaimerTitle: 'Отказ от ответственности', disclaimerAgree: 'Я прочитал(а) и принимаю все условия.',
+    dontRemind: 'Больше не показывать', btnDecline: 'Отклонить', btnAccept: 'Принять и войти', done: 'Готово', close: 'Закрыть', cancel: 'Отмена', confirm: 'Подтвердить', gotIt: 'Понятно'
+  });
+
+  registerExtraLang('it', {
+    langShort: 'IT', langFull: 'Italiano', appName: 'TextCipher Pro',
+    navCipher: 'Cifra', navHistory: 'Cronologia', navSettings: 'Impostazioni',
+    wsText: 'Testo', wsFile: 'File',
+    segEncrypt: 'Cifra testo', segDecrypt: 'Decifra',
+    fSegEncrypt: 'Cifra file', fSegDecrypt: 'Decifra file',
+    algoCardTitle: 'Algoritmo / Codifica', carrierLabel: 'Testo portante (richiesto)', passLabel: 'Password extra (opzionale)',
+    paste: 'Incolla', sample: 'Esempio', clear: 'Pulisci', copyResult: 'Copia', shareFriend: 'Condividi',
+    sgAppearance: 'Tema e lingua', sgPrivacy: 'Privacy e dati', sgHelp: 'Guida e info',
+    menuTheme: 'Tema', menuWallpaper: 'Sfondo', menuLanguage: 'Lingua', menuPrivacy: 'Privacy e dati',
+    settingsDocsTitle: 'Sicurezza e guida', menuAbout: 'Info e disclaimer',
+    themeModeLabel: 'Aspetto', themeDarkPlain: 'Scuro', themeLightPlain: 'Chiaro',
+    fontSizeLabel: 'Dimensione testo', fsSmall: 'Piccolo', fsNormal: 'Normale', fsLarge: 'Grande', fsXLarge: 'XL',
+    resetDisplayPrefs: 'Ripristina tema', wpPickBtn: 'Scegli foto', wpClearBtn: 'Colore unico',
+    aboutOffline: 'Zero permessi · 100% offline', reopenDisclaimer: 'Rivedi disclaimer',
+    thanksTitle: 'Ringraziamenti speciali', thanksBody: 'Grazie a Nie Moumou e Xu Moumou per l’ispirazione e a Gemini 4 Neon per la creazione.',
+    eggTapRemain: (n) => `Altri ${n} tocchi per la sorpresa...`,
+    eggGravityOn: 'Gravità', eggGravityOff: 'Zero-G', eggReset: 'Reset', eggHint: 'Trascina o lancia l’icona Gemini per farla rimbalzare',
+    fPickCardTitle: 'File di destinazione', fDropTitle: 'Tocca per scegliere un file', fRepick: 'Cambia',
+    fDisguiseTitle: 'Camuffa come foto normale (Polyglot)', fBtnDec: 'Rileva e decifra file', fSavePhone: 'Salva sul dispositivo',
+    disclaimerTitle: 'Avvertenza', disclaimerAgree: 'Ho letto e accetto tutti i termini.',
+    dontRemind: 'Non ricordare più', btnDecline: 'Rifiuta', btnAccept: 'Accetta ed entra', done: 'Fatto', close: 'Chiudi', cancel: 'Annulla', confirm: 'Conferma', gotIt: 'Capito'
+  });
+
+  registerExtraLang('ar', {
+    langShort: 'AR', langFull: 'العربية', appName: 'TextCipher Pro',
+    navCipher: 'تشفير', navHistory: 'السجل', navSettings: 'الإعدادات',
+    wsText: 'نص', wsFile: 'ملف',
+    segEncrypt: 'تشفير النص', segDecrypt: 'فك التشفير',
+    fSegEncrypt: 'تشفير ملف', fSegDecrypt: 'فك تشفير ملف',
+    algoCardTitle: 'الخوارزمية / الترميز', carrierLabel: 'نص التمويه (مطلوب)', passLabel: 'كلمة مرور إضافية (اختياري)',
+    paste: 'لصق', sample: 'مثال', clear: 'مسح', copyResult: 'نسخ', shareFriend: 'مشاركة',
+    sgAppearance: 'المظهر واللغة', sgPrivacy: 'الخصوصية والبيانات', sgHelp: 'المساعدة وحول التطبيق',
+    menuTheme: 'المظهر', menuWallpaper: 'صورة الخلفية', menuLanguage: 'اللغة', menuPrivacy: 'الخصوصية والبيانات',
+    settingsDocsTitle: 'الأمان والدليل', menuAbout: 'حول وإخلاء المسؤولية',
+    themeModeLabel: 'السمة', themeDarkPlain: 'داكن', themeLightPlain: 'فاتح',
+    fontSizeLabel: 'حجم الخط', fsSmall: 'صغير', fsNormal: 'عادي', fsLarge: 'كبير', fsXLarge: 'كبير جداً',
+    resetDisplayPrefs: 'استعادة المظهر الافتراضي', wpPickBtn: 'اختيار صورة', wpClearBtn: 'لون ثابت',
+    aboutOffline: 'بلا أذونات · 100% دون اتصال', reopenDisclaimer: 'عرض إخلاء المسؤولية',
+    thanksTitle: 'شكر خاص', thanksBody: 'شكر خاص لـ Nie Moumou و Xu Moumou على الإلهام، ولـ Gemini 4 Neon على الإبداع.',
+    eggTapRemain: (n) => `${n} نقرات إضافية للمفاجأة...`,
+    eggGravityOn: 'الجاذبية', eggGravityOff: 'انعدام الجاذبية', eggReset: 'إعادة', eggHint: 'اسحب أو ارمِ أيقونة Gemini لتشاهد ارتدادها الفيزيائي',
+    fPickCardTitle: 'الملف المستهدف', fDropTitle: 'اضغط لاختيار أي ملف', fRepick: 'تغيير',
+    fDisguiseTitle: 'تمويه كصورة عادية (Polyglot)', fBtnDec: 'كشف وفك تشفير الملف', fSavePhone: 'حفظ على الجهاز',
+    disclaimerTitle: 'إخلاء المسؤولية', disclaimerAgree: 'لقد قرأت وأوافق على جميع الشروط.',
+    dontRemind: 'عدم التذكير مجدداً', btnDecline: 'رفض', btnAccept: 'موافقة ودخول', done: 'تم', close: 'إغلاق', cancel: 'إلغاء', confirm: 'تأكيد', gotIt: 'فهمت'
+  });
+
+  registerExtraLang('hi', {
+    langShort: 'HI', langFull: 'हिन्दी', appName: 'TextCipher Pro',
+    navCipher: 'एन्क्रिप्ट', navHistory: 'इतिहास', navSettings: 'सेटिंग्स',
+    wsText: 'टेक्स्ट', wsFile: 'फ़ाइल',
+    segEncrypt: 'टेक्स्ट एन्क्रिप्ट', segDecrypt: 'डिक्रिप्ट करें',
+    fSegEncrypt: 'फ़ाइल एन्क्रिप्ट', fSegDecrypt: 'फ़ाइल डिक्रिप्ट',
+    algoCardTitle: 'एल्गोरिदम / एन्कोडिंग', carrierLabel: 'कैरियर टेक्स्ट (आवश्यक)', passLabel: 'अतिरिक्त पासवर्ड (वैकल्पिक)',
+    paste: 'पेस्ट', sample: 'उदाहरण', clear: 'साफ़ करें', copyResult: 'कॉपी करें', shareFriend: 'साझा करें',
+    sgAppearance: 'थीम और भाषा', sgPrivacy: 'गोपनीयता और डेटा', sgHelp: 'सहायता और परिचय',
+    menuTheme: 'थीम', menuWallpaper: 'बैकग्राउंड छवि', menuLanguage: 'भाषा', menuPrivacy: 'गोपनीयता',
+    settingsDocsTitle: 'सुरक्षा और गाइड', menuAbout: 'परिचय और अस्वीकरण',
+    themeModeLabel: 'थीम मोड', themeDarkPlain: 'डार्क', themeLightPlain: 'लाइट',
+    fontSizeLabel: 'फ़ॉन्ट आकार', fsSmall: 'छोटा', fsNormal: 'सामान्य', fsLarge: 'बड़ा', fsXLarge: 'अति बड़ा',
+    resetDisplayPrefs: 'डिफ़ॉल्ट थीम रीसेट करें', wpPickBtn: 'फ़ोटो चुनें', wpClearBtn: 'सादा रंग',
+    aboutOffline: 'शून्य अनुमति · 100% ऑफ़लाइन', reopenDisclaimer: 'अस्वीकरण देखें',
+    thanksTitle: 'विशेष धन्यवाद', thanksBody: 'प्रेरणा के लिए Nie Moumou और Xu Moumou का, और निर्माण के लिए Gemini 4 Neon का विशेष धन्यवाद।',
+    eggTapRemain: (n) => `सीक्रेट खोलने के लिए ${n} बार और टैप करें...`,
+    eggGravityOn: 'गुरुत्वाकर्षण', eggGravityOff: 'शून्य-G', eggReset: 'रीसेट', eggHint: 'Gemini आइकन को खींचें या उछालें और उछलते देखें',
+    fPickCardTitle: 'लक्ष्य फ़ाइल', fDropTitle: 'कोई भी फ़ाइल चुनने के लिए टैप करें', fRepick: 'बदलें',
+    fDisguiseTitle: 'सामान्य फ़ोटो के रूप में छिपाएँ (Polyglot)', fBtnDec: 'फ़ाइल ऑटो-डिक्रिप्ट करें', fSavePhone: 'डिवाइस में सहेजें',
+    disclaimerTitle: 'अस्वीकरण', disclaimerAgree: 'मैंने सभी शर्तें पढ़ ली हैं और सहमत हूँ।',
+    dontRemind: 'अगली बार न दिखाएँ', btnDecline: 'अस्वीकार', btnAccept: 'सहमत हों और प्रवेश करें', done: 'पूर्ण', close: 'बंद करें', cancel: 'रद्द करें', confirm: 'पुष्टि करें', gotIt: 'समझ गया'
+  });
+
+  registerExtraLang('th', {
+    langShort: 'TH', langFull: 'ไทย', appName: 'TextCipher Pro',
+    navCipher: 'เข้ารหัส', navHistory: 'ประวัติ', navSettings: 'ตั้งค่า',
+    wsText: 'ข้อความ', wsFile: 'ไฟล์',
+    segEncrypt: 'เข้ารหัสข้อความ', segDecrypt: 'ถอดรหัส',
+    fSegEncrypt: 'เข้ารหัสไฟล์', fSegDecrypt: 'ถอดรหัสไฟล์',
+    algoCardTitle: 'อัลกอริทึม / การเข้ารหัส', carrierLabel: 'ข้อความพรางตัว (จำเป็น)', passLabel: 'รหัสผ่านเสริม (ไม่บังคับ)',
+    paste: 'วาง', sample: 'ตัวอย่าง', clear: 'ล้าง', copyResult: 'คัดลอก', shareFriend: 'แชร์',
+    sgAppearance: 'ธีมและภาษา', sgPrivacy: 'ความเป็นส่วนตัวและข้อมูล', sgHelp: 'ช่วยเหลือและเกี่ยวกับ',
+    menuTheme: 'ธีม', menuWallpaper: 'ภาพพื้นหลัง', menuLanguage: 'ภาษา', menuPrivacy: 'ความเป็นส่วนตัว',
+    settingsDocsTitle: 'ความปลอดภัยและคู่มือ', menuAbout: 'เกี่ยวกับและคำชี้แจง',
+    themeModeLabel: 'โหมดธีม', themeDarkPlain: 'มืด', themeLightPlain: 'สว่าง',
+    fontSizeLabel: 'ขนาดตัวอักษร', fsSmall: 'เล็ก', fsNormal: 'ปกติ', fsLarge: 'ใหญ่', fsXLarge: 'ใหญ่มาก',
+    resetDisplayPrefs: 'รีเซ็ตธีมเริ่มต้น', wpPickBtn: 'เลือกรูปภาพ', wpClearBtn: 'สีพื้น',
+    aboutOffline: 'ไม่ขอสิทธิ์ · ออฟไลน์ 100%', reopenDisclaimer: 'ดูคำชี้แจงอีกครั้ง',
+    thanksTitle: 'ขอขอบคุณเป็นพิเศษ', thanksBody: 'ขอขอบคุณ Nie Moumou และ Xu Moumou สำหรับแรงบันดาลใจ และขอบคุณ Gemini 4 Neon สำหรับการสร้างสรรค์',
+    eggTapRemain: (n) => `แตะอีก ${n} ครั้งเพื่อเปิดอีสเตอร์เอ้ก...`,
+    eggGravityOn: 'แรงโน้มถ่วง', eggGravityOff: 'ไร้แรงโน้มถ่วง', eggReset: 'รีเซ็ต', eggHint: 'ลากหรือโยนไอคอน Gemini เพื่อดูการเด้งตามฟิสิกส์',
+    fPickCardTitle: 'ไฟล์เป้าหมาย', fDropTitle: 'แตะเพื่อเลือกไฟล์ใดก็ได้', fRepick: 'เปลี่ยน',
+    fDisguiseTitle: 'พรางตัวเป็นรูปภาพปกติ (Polyglot)', fBtnDec: 'ตรวจจับและถอดรหัสไฟล์', fSavePhone: 'บันทึกลงเครื่อง',
+    disclaimerTitle: 'ข้อจำกัดความรับผิดชอบ', disclaimerAgree: 'ฉันได้อ่านและยอมรับข้อกำหนดทั้งหมดแล้ว',
+    dontRemind: 'ไม่ต้องเตือนครั้งหน้า', btnDecline: 'ปฏิเสธ', btnAccept: 'ยอมรับและเข้าสู่แอป', done: 'เสร็จสิ้น', close: 'ปิด', cancel: 'ยกเลิก', confirm: 'ยืนยัน', gotIt: 'เข้าใจแล้ว'
+  });
+
+  registerExtraLang('vi', {
+    langShort: 'VI', langFull: 'Tiếng Việt', appName: 'TextCipher Pro',
+    navCipher: 'Mã hóa', navHistory: 'Lịch sử', navSettings: 'Cài đặt',
+    wsText: 'Văn bản', wsFile: 'Tệp tin',
+    segEncrypt: 'Mã hóa văn bản', segDecrypt: 'Giải mã',
+    fSegEncrypt: 'Mã hóa tệp', fSegDecrypt: 'Giải mã tệp',
+    algoCardTitle: 'Thuật toán / Mã hóa', carrierLabel: 'Văn bản ngụy trang (bắt buộc)', passLabel: 'Mật khẩu phụ (tùy chọn)',
+    paste: 'Dán', sample: 'Mẫu', clear: 'Xóa', copyResult: 'Sao chép', shareFriend: 'Chia sẻ',
+    sgAppearance: 'Chủ đề & Ngôn ngữ', sgPrivacy: 'Quyền riêng tư & Dữ liệu', sgHelp: 'Hướng dẫn & Giới thiệu',
+    menuTheme: 'Chủ đề', menuWallpaper: 'Hình nền', menuLanguage: 'Ngôn ngữ', menuPrivacy: 'Quyền riêng tư',
+    settingsDocsTitle: 'Bảo mật & Hướng dẫn', menuAbout: 'Giới thiệu & Miễn trừ',
+    themeModeLabel: 'Giao diện', themeDarkPlain: 'Tối', themeLightPlain: 'Sáng',
+    fontSizeLabel: 'Cỡ chữ', fsSmall: 'Nhỏ', fsNormal: 'Vừa', fsLarge: 'Lớn', fsXLarge: 'Rất lớn',
+    resetDisplayPrefs: 'Khôi phục chủ đề mặc định', wpPickBtn: 'Chọn ảnh', wpClearBtn: 'Màu nền mặc định',
+    aboutOffline: 'Không quyền mạng · 100% ngoại tuyến', reopenDisclaimer: 'Xem lại miễn trừ',
+    thanksTitle: 'Lời cảm ơn đặc biệt', thanksBody: 'Cảm ơn Nie Moumou và Xu Moumou đã truyền cảm hứng, và cảm ơn Gemini 4 Neon đã sáng tạo.',
+    eggTapRemain: (n) => `Chạm thêm ${n} lần để mở bí mật...`,
+    eggGravityOn: 'Trọng lực', eggGravityOff: 'Không trọng lực', eggReset: 'Đặt lại', eggHint: 'Kéo hoặc ném biểu tượng Gemini để xem bật nảy vật lý',
+    fPickCardTitle: 'Tệp đích', fDropTitle: 'Chạm để chọn bất kỳ tệp nào', fRepick: 'Đổi tệp',
+    fDisguiseTitle: 'Ngụy trang thành ảnh thường (Polyglot)', fBtnDec: 'Tự động nhận diện & giải mã tệp', fSavePhone: 'Lưu vào máy',
+    disclaimerTitle: 'Tuyên bố miễn trừ', disclaimerAgree: 'Tôi đã đọc và đồng ý với tất cả điều khoản.',
+    dontRemind: 'Không nhắc lại lần sau', btnDecline: 'Từ chối', btnAccept: 'Đồng ý & Vào', done: 'Xong', close: 'Đóng', cancel: 'Hủy', confirm: 'Xác nhận', gotIt: 'Đã hiểu'
+  });
+
+  registerExtraLang('id', {
+    langShort: 'ID', langFull: 'Bahasa Indonesia', appName: 'TextCipher Pro',
+    navCipher: 'Enkripsi', navHistory: 'Riwayat', navSettings: 'Pengaturan',
+    wsText: 'Teks', wsFile: 'Berkas',
+    segEncrypt: 'Enkripsi teks', segDecrypt: 'Dekripsi',
+    fSegEncrypt: 'Enkripsi berkas', fSegDecrypt: 'Dekripsi berkas',
+    algoCardTitle: 'Algoritma / Pengkodean', carrierLabel: 'Teks pembawa (wajib)', passLabel: 'Kata sandi tambahan (opsional)',
+    paste: 'Tempel', sample: 'Contoh', clear: 'Hapus', copyResult: 'Salin', shareFriend: 'Bagikan',
+    sgAppearance: 'Tema & Bahasa', sgPrivacy: 'Privasi & Data', sgHelp: 'Panduan & Tentang',
+    menuTheme: 'Tema', menuWallpaper: 'Wallpaper', menuLanguage: 'Bahasa', menuPrivacy: 'Privasi & Data',
+    settingsDocsTitle: 'Keamanan & Panduan', menuAbout: 'Tentang & Penafian',
+    themeModeLabel: 'Tampilan', themeDarkPlain: 'Gelap', themeLightPlain: 'Terang',
+    fontSizeLabel: 'Ukuran huruf', fsSmall: 'Kecil', fsNormal: 'Normal', fsLarge: 'Besar', fsXLarge: 'XL',
+    resetDisplayPrefs: 'Reset tema bawaan', wpPickBtn: 'Pilih foto', wpClearBtn: 'Warna polos',
+    aboutOffline: 'Tanpa izin · 100% offline', reopenDisclaimer: 'Lihat penafian lagi',
+    thanksTitle: 'Terima kasih khusus', thanksBody: 'Terima kasih kepada Nie Moumou dan Xu Moumou atas inspirasinya, serta Gemini 4 Neon atas karyanya.',
+    eggTapRemain: (n) => `Ketuk ${n} kali lagi untuk kejutan...`,
+    eggGravityOn: 'Gravitasi', eggGravityOff: 'Nol-G', eggReset: 'Reset', eggHint: 'Seret atau lempar ikon Gemini untuk memantul dengan fisika',
+    fPickCardTitle: 'Berkas target', fDropTitle: 'Ketuk untuk memilih berkas', fRepick: 'Ganti',
+    fDisguiseTitle: 'Samarkan sebagai foto biasa (Polyglot)', fBtnDec: 'Deteksi & dekripsi berkas', fSavePhone: 'Simpan ke perangkat',
+    disclaimerTitle: 'Penafian', disclaimerAgree: 'Saya telah membaca dan menyetujui semua ketentuan.',
+    dontRemind: 'Jangan ingatkan lagi', btnDecline: 'Tolak', btnAccept: 'Setuju & Masuk', done: 'Selesai', close: 'Tutup', cancel: 'Batal', confirm: 'Konfirmasi', gotIt: 'Mengerti'
+  });
+
+  registerExtraLang('tr', {
+    langShort: 'TR', langFull: 'Türkçe', appName: 'TextCipher Pro',
+    navCipher: 'Şifrele', navHistory: 'Geçmiş', navSettings: 'Ayarlar',
+    wsText: 'Metin', wsFile: 'Dosya',
+    segEncrypt: 'Metni şifrele', segDecrypt: 'Şifreyi çöz',
+    fSegEncrypt: 'Dosya şifrele', fSegDecrypt: 'Dosya çöz',
+    algoCardTitle: 'Algoritma / Kodlama', carrierLabel: 'Taşıyıcı metin (gerekli)', passLabel: 'Ek parola (isteğe bağlı)',
+    paste: 'Yapıştır', sample: 'Örnek', clear: 'Temizle', copyResult: 'Kopyala', shareFriend: 'Paylaş',
+    sgAppearance: 'Tema ve Dil', sgPrivacy: 'Gizlilik ve Veri', sgHelp: 'Yardım ve Hakkında',
+    menuTheme: 'Tema', menuWallpaper: 'Arka plan resmi', menuLanguage: 'Dil', menuPrivacy: 'Gizlilik ve Veri',
+    settingsDocsTitle: 'Güvenlik ve Rehber', menuAbout: 'Hakkında ve Uyarı',
+    themeModeLabel: 'Görünüm', themeDarkPlain: 'Koyu', themeLightPlain: 'Açık',
+    fontSizeLabel: 'Yazı boyutu', fsSmall: 'Küçük', fsNormal: 'Normal', fsLarge: 'Büyük', fsXLarge: 'XL',
+    resetDisplayPrefs: 'Varsayılan temayı sıfırla', wpPickBtn: 'Fotoğraf seç', wpClearBtn: 'Düz renk',
+    aboutOffline: 'Sıfır izin · %100 çevrimdışı', reopenDisclaimer: 'Uyarıyı tekrar gör',
+    thanksTitle: 'Özel Teşekkür', thanksBody: 'İlham veren Nie Moumou ve Xu Moumou’ya ve yaratımı için Gemini 4 Neon’a özel teşekkürler.',
+    eggTapRemain: (n) => `Sürpriz için ${n} kez daha dokun...`,
+    eggGravityOn: 'Yerçekimi', eggGravityOff: 'Sıfır-G', eggReset: 'Sıfırla', eggHint: 'Gemini simgesini sürükle veya fırlat, duvarlardan seksin',
+    fPickCardTitle: 'Hedef dosya', fDropTitle: 'Herhangi bir dosya seçmek için dokun', fRepick: 'Değiştir',
+    fDisguiseTitle: 'Normal fotoğraf gibi gizle (Polyglot)', fBtnDec: 'Dosyayı otomatik çöz', fSavePhone: 'Cihaza kaydet',
+    disclaimerTitle: 'Sorumluluk Reddi', disclaimerAgree: 'Tüm koşulları okudum ve kabul ediyorum.',
+    dontRemind: 'Bir daha hatırlatma', btnDecline: 'Reddet', btnAccept: 'Kabul et ve gir', done: 'Bitti', close: 'Kapat', cancel: 'İptal', confirm: 'Onayla', gotIt: 'Anladım'
+  });
+
+  registerExtraLang('nl', {
+    langShort: 'NL', langFull: 'Nederlands', appName: 'TextCipher Pro',
+    navCipher: 'Versleutel', navHistory: 'Geschiedenis', navSettings: 'Instellingen',
+    wsText: 'Tekst', wsFile: 'Bestand',
+    segEncrypt: 'Versleutelen', segDecrypt: 'Ontsleutelen',
+    fSegEncrypt: 'Bestand versleutelen', fSegDecrypt: 'Bestand ontsleutelen',
+    algoCardTitle: 'Algoritme / Codering', carrierLabel: 'Dragertekst (verplicht)', passLabel: 'Extra wachtwoord (optioneel)',
+    paste: 'Plakken', sample: 'Voorbeeld', clear: 'Wissen', copyResult: 'Kopiëren', shareFriend: 'Delen',
+    sgAppearance: 'Thema & Taal', sgPrivacy: 'Privacy & Gegevens', sgHelp: 'Hulp & Over',
+    menuTheme: 'Thema', menuWallpaper: 'Achtergrond', menuLanguage: 'Taal', menuPrivacy: 'Privacy & Gegevens',
+    settingsDocsTitle: 'Beveiliging & Gids', menuAbout: 'Over & Disclaimer',
+    themeModeLabel: 'Weergave', themeDarkPlain: 'Donker', themeLightPlain: 'Licht',
+    fontSizeLabel: 'Tekstgrootte', fsSmall: 'Klein', fsNormal: 'Normaal', fsLarge: 'Groot', fsXLarge: 'XL',
+    resetDisplayPrefs: 'Standaardthema herstellen', wpPickBtn: 'Kies foto', wpClearBtn: 'Effen kleur',
+    aboutOffline: 'Geen machtigingen · 100% offline', reopenDisclaimer: 'Disclaimer bekijken',
+    thanksTitle: 'Speciale dank', thanksBody: 'Speciale dank aan Nie Moumou en Xu Moumou voor de inspiratie, en aan Gemini 4 Neon voor de creatie.',
+    eggTapRemain: (n) => `Nog ${n} keer tikken voor de verrassing...`,
+    eggGravityOn: 'Zwaartekracht', eggGravityOff: 'Zero-G', eggReset: 'Reset', eggHint: 'Sleep of gooi het Gemini-icoon en zie het stuiteren',
+    fPickCardTitle: 'Doelbestand', fDropTitle: 'Tik om een bestand te kiezen', fRepick: 'Wijzigen',
+    fDisguiseTitle: 'Vermommen als normale foto (Polyglot)', fBtnDec: 'Bestand automatisch ontsleutelen', fSavePhone: 'Opslaan op apparaat',
+    disclaimerTitle: 'Disclaimer', disclaimerAgree: 'Ik heb alle voorwaarden gelezen en ga akkoord.',
+    dontRemind: 'Volgende keer niet tonen', btnDecline: 'Weigeren', btnAccept: 'Accepteren', done: 'Klaar', close: 'Sluiten', cancel: 'Annuleren', confirm: 'Bevestigen', gotIt: 'Begrepen'
+  });
+
+  registerExtraLang('pl', {
+    langShort: 'PL', langFull: 'Polski', appName: 'TextCipher Pro',
+    navCipher: 'Szyfruj', navHistory: 'Historia', navSettings: 'Ustawienia',
+    wsText: 'Tekst', wsFile: 'Plik',
+    segEncrypt: 'Szyfruj tekst', segDecrypt: 'Odszyfruj',
+    fSegEncrypt: 'Szyfruj plik', fSegDecrypt: 'Odszyfruj plik',
+    algoCardTitle: 'Algorytm / Kodowanie', carrierLabel: 'Tekst nośny (wymagany)', passLabel: 'Dodatkowe hasło (opcjonalnie)',
+    paste: 'Wklej', sample: 'Przykład', clear: 'Wyczyść', copyResult: 'Kopiuj', shareFriend: 'Udostępnij',
+    sgAppearance: 'Motyw i język', sgPrivacy: 'Prywatność i dane', sgHelp: 'Pomoc i informacje',
+    menuTheme: 'Motyw', menuWallpaper: 'Tapeta', menuLanguage: 'Język', menuPrivacy: 'Prywatność i dane',
+    settingsDocsTitle: 'Bezpieczeństwo i przewodnik', menuAbout: 'O aplikacji',
+    themeModeLabel: 'Wygląd', themeDarkPlain: 'Ciemny', themeLightPlain: 'Jasny',
+    fontSizeLabel: 'Rozmiar czcionki', fsSmall: 'Mały', fsNormal: 'Normalny', fsLarge: 'Duży', fsXLarge: 'XL',
+    resetDisplayPrefs: 'Przywróć domyślny motyw', wpPickBtn: 'Wybierz zdjęcie', wpClearBtn: 'Jednolity kolor',
+    aboutOffline: 'Zero uprawnień · 100% offline', reopenDisclaimer: 'Zobacz zastrzeżenie',
+    thanksTitle: 'Specjalne podziękowania', thanksBody: 'Podziękowania dla Nie Moumou i Xu Moumou za inspirację oraz dla Gemini 4 Neon za stworzenie.',
+    eggTapRemain: (n) => `Jeszcze ${n} stuknięcia do niespodzianki...`,
+    eggGravityOn: 'Grawitacja', eggGravityOff: 'Zero-G', eggReset: 'Reset', eggHint: 'Przeciągnij lub rzuć ikoną Gemini, aby odbijała się od ścian',
+    fPickCardTitle: 'Plik docelowy', fDropTitle: 'Stuknij, aby wybrać plik', fRepick: 'Zmień',
+    fDisguiseTitle: 'Ukryj jako zwykłe zdjęcie (Polyglot)', fBtnDec: 'Wykryj i odszyfruj plik', fSavePhone: 'Zapisz na urządzeniu',
+    disclaimerTitle: 'Zastrzeżenie', disclaimerAgree: 'Przeczytałem i akceptuję wszystkie warunki.',
+    dontRemind: 'Nie przypominaj ponownie', btnDecline: 'Odrzuć', btnAccept: 'Akceptuj i wejdź', done: 'Gotowe', close: 'Zamknij', cancel: 'Anuluj', confirm: 'Potwierdź', gotIt: 'Rozumiem'
+  });
+
+  registerExtraLang('uk', {
+    langShort: 'UK', langFull: 'Українська', appName: 'TextCipher Pro',
+    navCipher: 'Шифр', navHistory: 'Історія', navSettings: 'Налаштування',
+    wsText: 'Текст', wsFile: 'Файл',
+    segEncrypt: 'Зашифрувати', segDecrypt: 'Розшифрувати',
+    fSegEncrypt: 'Шифрувати файл', fSegDecrypt: 'Розшифрувати файл',
+    algoCardTitle: 'Алгоритм / Кодування', carrierLabel: 'Текст-носій (обов’язково)', passLabel: 'Додатковий пароль (необов’язково)',
+    paste: 'Вставити', sample: 'Приклад', clear: 'Очистити', copyResult: 'Копіювати', shareFriend: 'Поділитися',
+    sgAppearance: 'Тема та мова', sgPrivacy: 'Приватність і дані', sgHelp: 'Довідка та про додаток',
+    menuTheme: 'Тема', menuWallpaper: 'Фонове зображення', menuLanguage: 'Мова', menuPrivacy: 'Приватність і дані',
+    settingsDocsTitle: 'Безпека та посібник', menuAbout: 'Про додаток',
+    themeModeLabel: 'Оформлення', themeDarkPlain: 'Темна', themeLightPlain: 'Світла',
+    fontSizeLabel: 'Розмір шрифту', fsSmall: 'Малий', fsNormal: 'Звичайний', fsLarge: 'Великий', fsXLarge: 'Дуже великий',
+    resetDisplayPrefs: 'Скинути тему', wpPickBtn: 'Обрати фото', wpClearBtn: 'Суцільний колір',
+    aboutOffline: 'Без дозволів · 100% офлайн', reopenDisclaimer: 'Переглянути угоду',
+    thanksTitle: 'Особлива подяка', thanksBody: 'Щира подяка Nie Moumou та Xu Moumou за натхнення, а також Gemini 4 Neon за створення.',
+    eggTapRemain: (n) => `Ще ${n} натискання до великодки...`,
+    eggGravityOn: 'Гравітація', eggGravityOff: 'Невагомість', eggReset: 'Скинути', eggHint: 'Перетягуйте або кидайте іконку Gemini для фізичних відскоків',
+    fPickCardTitle: 'Цільовий файл', fDropTitle: 'Натисніть, щоб обрати файл', fRepick: 'Змінити',
+    fDisguiseTitle: 'Замаскувати під звичайне фото (Polyglot)', fBtnDec: 'Визначити та розшифрувати файл', fSavePhone: 'Зберегти на пристрій',
+    disclaimerTitle: 'Відмова від відповідальності', disclaimerAgree: 'Я прочитав(ла) та приймаю всі умови.',
+    dontRemind: 'Більше не нагадувати', btnDecline: 'Відхилити', btnAccept: 'Прийняти та увійти', done: 'Готово', close: 'Закрити', cancel: 'Скасувати', confirm: 'Підтвердити', gotIt: 'Зрозуміло'
+  });
+
+  const LANG_ORDER_20 = [
+    'zh-CN', 'zh-TW', 'en', 'ja', 'ko',
+    'fr', 'de', 'es', 'pt', 'ru',
+    'it', 'ar', 'hi', 'th', 'vi',
+    'id', 'tr', 'nl', 'pl', 'uk'
+  ];
+
+  function renderAllLanguagePickers() {
+    const langChoicesEl = document.getElementById('langChoices');
+    if (langChoicesEl) {
+      langChoicesEl.innerHTML = LANG_ORDER_20.map(code => {
+        const info = I18N[code];
+        return `<button type="button" class="lang-list-btn" data-lang="${code}"><span class="lang-list-left"><span class="lang-code-badge">${escapeHtml(info.langShort)}</span><span>${escapeHtml(info.langFull)}</span></span><span class="lang-check">✓</span></button>`;
+      }).join('');
+    }
+    const qLangEl = document.getElementById('qLangChoices');
+    if (qLangEl) {
+      qLangEl.innerHTML = LANG_ORDER_20.map(code => {
+        const info = I18N[code];
+        return `<button type="button" class="choice-btn" data-lang="${code}"><span class="lang-code-badge">${escapeHtml(info.langShort)}</span><span>${escapeHtml(info.langFull)}</span></button>`;
+      }).join('');
+    }
+    const modalStripEl = document.getElementById('modalLangStrip');
+    if (modalStripEl) {
+      modalStripEl.innerHTML = LANG_ORDER_20.map(code => {
+        const info = I18N[code];
+        return `<button type="button" class="lang-chip" data-lang="${code}">${escapeHtml(info.langShort)}</button>`;
+      }).join('');
+    }
+  }
+
   /* ==================== 本地持久化 ==================== */
   const storage = {
     loadHistory() {
@@ -5058,6 +5996,7 @@
     state.lang = I18N[lang] ? lang : 'zh-CN';
     const t = L();
     document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
     document.title = `${t.appName} · AES-256-GCM`;
 
     document.querySelectorAll('[data-i18n]').forEach(el => {
@@ -5213,8 +6152,11 @@
   document.querySelectorAll('[data-fs]').forEach(btn => {
     btn.addEventListener('click', () => { haptic(); applyFontSize(btn.dataset.fs, true); });
   });
-  document.querySelectorAll('[data-lang]').forEach(btn => {
-    btn.addEventListener('click', () => { haptic(); applyLanguage(btn.dataset.lang, true); });
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-lang]');
+    if (!btn) return;
+    haptic();
+    applyLanguage(btn.dataset.lang, true);
   });
 
   /* ==================== 液态玻璃底部三栏 & 双向跟手滑动切换 ==================== */
@@ -5376,7 +6318,9 @@
     let lastX = 0, lastT = 0;
 
     function isAnyModalOpen() {
+      const eggEl = document.getElementById('geminiEasterEgg');
       return !state.disclaimerAccepted
+        || (eggEl && eggEl.classList.contains('open'))
         || settingsSubPage.classList.contains('open')
         || disclaimerModal.classList.contains('open')
         || quickStyleModal.classList.contains('open')
@@ -5386,7 +6330,7 @@
 
     function shouldIgnoreSwipeTarget(el) {
       if (!el) return false;
-      return !!el.closest('input, textarea, select, [contenteditable="true"], .no-swipe');
+      return !!el.closest('input, textarea, select, [contenteditable="true"], .no-swipe, .liquid-seg');
     }
 
     pagesViewport.addEventListener('touchstart', (e) => {
@@ -5504,6 +6448,7 @@
 
     document.getElementById('segEncrypt').classList.toggle('active', isEncAction);
     document.getElementById('segDecrypt').classList.toggle('active', !isEncAction);
+    if (typeof syncLiquidSegments === 'function') syncLiquidSegments();
 
     // 显隐载体区 / 口令区 / 伪装方案 / 编码叠加载体开关
     const showCarrier = !isCode || state.wrapCarrier;
@@ -6197,8 +7142,7 @@
 
   function getSubPageTitle(sub) {
     const t = L();
-    if (sub === 'display') return t.menuDisplay;
-    if (sub === 'wallpaper') return t.menuWallpaper;
+    if (sub === 'theme' || sub === 'display' || sub === 'wallpaper') return t.menuTheme || t.menuDisplay;
     if (sub === 'language') return t.menuLanguage;
     if (sub === 'privacy') return t.menuPrivacy;
     if (sub === 'docs') return t.settingsDocsTitle;
@@ -6209,16 +7153,19 @@
   function updateSettingsSummaries() {
     const t = L();
     const themeTxt = state.theme === 'light' ? t.themeLightPlain : t.themeDarkPlain;
-    const elDisp = document.getElementById('sumDisplay');
-    const elWp = document.getElementById('sumWallpaper');
+    const wpLabel = getWallpaperLabel();
+    const elTheme = document.getElementById('sumTheme');
     const elLang = document.getElementById('sumLanguage');
     const elPriv = document.getElementById('sumPrivacy');
     const elDocs = document.getElementById('sumDocs');
     const elAbout = document.getElementById('sumAbout');
-    if (elDisp) elDisp.textContent = `${themeTxt} · ${state.fontSize}px`;
-    if (elWp) elWp.textContent = getWallpaperLabel();
+    if (elTheme) {
+      elTheme.textContent = state.wpType === 'none'
+        ? `${themeTxt} · ${state.fontSize}px`
+        : `${themeTxt} · ${state.fontSize}px · ${wpLabel}`;
+    }
     const elWpVal = document.getElementById('wpPresetVal');
-    if (elWpVal) elWpVal.textContent = getWallpaperLabel();
+    if (elWpVal) elWpVal.textContent = wpLabel;
     if (elLang) elLang.textContent = t.langFull;
     if (elPriv) elPriv.textContent = state.autoSave ? t.sumAutoOn : t.sumAutoOff;
     if (elDocs) elDocs.textContent = t.sumDocsFmt((t.docItems || []).length);
@@ -6326,6 +7273,17 @@
     haptic();
     applyTheme('dark', false);
     applyFontSize(14, false);
+    state.wpType = 'none';
+    state.customBgUrl = '';
+    state.wpDim = 42;
+    state.wpBlur = 4;
+    state.wpCardAlpha = 86;
+    if (hasAndroid && window.AndroidBridge.clearCustomBackground) {
+      window.AndroidBridge.clearCustomBackground();
+    } else {
+      try { localStorage.removeItem('tcp_custom_bg'); } catch {}
+    }
+    applyWallpaper(false);
     state.skipDisclaimer = false;
     toggleStartupDisclaimer.checked = true;
     persistSettings();
@@ -6359,6 +7317,11 @@
     if (!state.disclaimerAccepted) {
       if (hasAndroid) window.AndroidBridge.exitApp();
       return 'blocked';
+    }
+    const eggOverlay = document.getElementById('geminiEasterEgg');
+    if (eggOverlay && eggOverlay.classList.contains('open')) {
+      if (typeof closeGeminiEasterEgg === 'function') closeGeminiEasterEgg();
+      return 'handled';
     }
     if (exportModal.classList.contains('open')) { exportModal.classList.remove('open'); return 'handled'; }
     if (quickStyleModal.classList.contains('open')) { quickStyleModal.classList.remove('open'); return 'handled'; }
@@ -6430,6 +7393,7 @@
     const isEnc = fileState.action === 'encrypt';
     document.getElementById('fSegEncrypt').classList.toggle('active', isEnc);
     document.getElementById('fSegDecrypt').classList.toggle('active', !isEnc);
+    if (typeof syncLiquidSegments === 'function') syncLiquidSegments();
     document.getElementById('fileAlgoField').style.display = isEnc ? '' : 'none';
     document.getElementById('fileDecryptAutoNote').style.display = isEnc ? 'none' : '';
     document.getElementById('fileDisguiseBlock').style.display = isEnc ? '' : 'none';
@@ -6635,12 +7599,682 @@
     }
   });
 
+  /* ==================== 液态玻璃分段选择框通用控制器（支持点击 + 滑动拖拽） ==================== */
+  function createLiquidSegment(segId, pillId, bodyId, getIdx, onCommit) {
+    const segEl = document.getElementById(segId);
+    const pillEl = document.getElementById(pillId);
+    const bodyEl = document.getElementById(bodyId);
+    if (!segEl || !pillEl || !bodyEl) return { sync() {} };
+
+    let bounceTimer = null;
+    let lastRenderedIdx = getIdx();
+
+    function setPos(p, dragging = false, stretch = 0) {
+      const clamped = Math.max(-0.16, Math.min(1.16, p));
+      pillEl.classList.toggle('dragging', dragging);
+      segEl.classList.toggle('is-dragging', dragging);
+      pillEl.style.transform = `translate3d(${clamped * 100}%, 0, 0)`;
+
+      const s = Math.min(0.22, Math.abs(stretch));
+      if (dragging) {
+        const sx = (1.04 + s).toFixed(3);
+        const sy = Math.max(0.88, 1.06 - s * 0.42).toFixed(3);
+        bodyEl.style.transform = `scale(${sx}, ${sy})`;
+      } else if (s > 0.01) {
+        const sx = (1 + s).toFixed(3);
+        const sy = (1 - s * 0.35).toFixed(3);
+        bodyEl.style.transform = `scale(${sx}, ${sy})`;
+        clearTimeout(bounceTimer);
+        bounceTimer = setTimeout(() => { bodyEl.style.transform = 'scale(1, 1)'; }, 145);
+      } else {
+        bodyEl.style.transform = 'scale(1, 1)';
+      }
+    }
+
+    function sync(animateStretch = false) {
+      const idx = getIdx();
+      const changed = idx !== lastRenderedIdx;
+      lastRenderedIdx = idx;
+      setPos(idx, false, (animateStretch || changed) ? 0.12 : 0);
+    }
+
+    let pointerId = null;
+    let startX = 0, lastX = 0, lastT = 0;
+    let moved = false;
+    let curP = 0;
+    let hoverIdx = 0;
+
+    function xToProgress(clientX) {
+      const rect = segEl.getBoundingClientRect();
+      const pad = 5;
+      const innerW = Math.max(1, rect.width - pad * 2);
+      const cellW = innerW / 2;
+      const raw = (clientX - rect.left - pad - cellW / 2) / cellW;
+      if (raw < 0) return raw * 0.32;
+      if (raw > 1) return 1 + (raw - 1) * 0.32;
+      return raw;
+    }
+
+    segEl.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      pointerId = e.pointerId;
+      startX = lastX = e.clientX;
+      lastT = performance.now();
+      moved = false;
+      hoverIdx = getIdx();
+      curP = hoverIdx;
+      try { segEl.setPointerCapture(e.pointerId); } catch {}
+    });
+
+    segEl.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== pointerId) return;
+      const dx = e.clientX - startX;
+      if (!moved && Math.abs(dx) > 7) moved = true;
+      if (!moved) return;
+
+      const now = performance.now();
+      const dt = Math.max(8, now - lastT);
+      const vel = (e.clientX - lastX) / dt;
+      lastX = e.clientX;
+      lastT = now;
+
+      curP = xToProgress(e.clientX);
+      setPos(curP, true, Math.min(0.22, Math.abs(vel) * 0.14));
+      const nextHover = curP >= 0.5 ? 1 : 0;
+      if (nextHover !== hoverIdx) {
+        hoverIdx = nextHover;
+        haptic();
+      }
+    });
+
+    function endDrag(e, cancelled) {
+      if (e.pointerId !== pointerId) return;
+      pointerId = null;
+      try { segEl.releasePointerCapture(e.pointerId); } catch {}
+      if (cancelled) { sync(false); return; }
+      if (!moved) return; // 让原生按钮 click 事件处理轻点
+      const targetIdx = curP >= 0.5 ? 1 : 0;
+      if (targetIdx !== getIdx()) {
+        onCommit(targetIdx);
+      } else {
+        setPos(targetIdx, false, 0.08);
+      }
+    }
+
+    segEl.addEventListener('pointerup', (e) => endDrag(e, false));
+    segEl.addEventListener('pointercancel', (e) => endDrag(e, true));
+
+    setPos(getIdx(), false, 0);
+    return { sync };
+  }
+
+  const wsLiquidCtrl = createLiquidSegment(
+    'wsSwitch', 'wsSwitchPill', 'wsSwitchPillBody',
+    () => (fileState.workspace === 'file' ? 1 : 0),
+    (idx) => { haptic(); fileState.workspace = idx === 1 ? 'file' : 'text'; syncFileWorkspaceUI(); }
+  );
+  const textModeLiquidCtrl = createLiquidSegment(
+    'textModeSeg', 'textModePill', 'textModePillBody',
+    () => (state.actionMode === 'decrypt' ? 1 : 0),
+    (idx) => { haptic(); setActionMode(idx === 1 ? 'decrypt' : 'encrypt'); }
+  );
+  const fileModeLiquidCtrl = createLiquidSegment(
+    'fileModeSeg', 'fileModePill', 'fileModePillBody',
+    () => (fileState.action === 'decrypt' ? 1 : 0),
+    (idx) => { haptic(); fileState.action = idx === 1 ? 'decrypt' : 'encrypt'; syncFileWorkspaceUI(); }
+  );
+  function syncLiquidSegments() {
+    wsLiquidCtrl.sync();
+    textModeLiquidCtrl.sync();
+    fileModeLiquidCtrl.sync();
+  }
+
+  /* ==================== 特别感谢 5 连击 + Gemini 4 Neon 2D 物理引擎彩蛋 ==================== */
+  let closeGeminiEasterEgg = () => {};
+  (() => {
+    const thanksCard = document.getElementById('specialThanksCard');
+    const overlay = document.getElementById('geminiEasterEgg');
+    const canvas = document.getElementById('geminiPhysicsCanvas');
+    const countBadge = document.getElementById('eggCountBadge');
+    const btnSpawn = document.getElementById('btnEggSpawn');
+    const btnGravity = document.getElementById('btnEggGravity');
+    const btnReset = document.getElementById('btnEggReset');
+    const btnClose = document.getElementById('btnEggClose');
+    if (!thanksCard || !overlay || !canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    let tapCount = 0;
+    let tapResetTimer = null;
+
+    function onThanksTap() {
+      haptic();
+      thanksCard.classList.remove('tap-pulse');
+      void thanksCard.offsetWidth;
+      thanksCard.classList.add('tap-pulse');
+      setTimeout(() => thanksCard.classList.remove('tap-pulse'), 170);
+
+      tapCount++;
+      clearTimeout(tapResetTimer);
+      tapResetTimer = setTimeout(() => { tapCount = 0; }, 2200);
+
+      if (tapCount >= 5) {
+        tapCount = 0;
+        clearTimeout(tapResetTimer);
+        openEasterEgg();
+      } else if (tapCount >= 3) {
+        const remain = 5 - tapCount;
+        const t = L();
+        if (typeof t.eggTapRemain === 'function') showToast(t.eggTapRemain(remain), '');
+      }
+    }
+
+    thanksCard.addEventListener('click', onThanksTap);
+    thanksCard.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onThanksTap(); }
+    });
+
+    // 2D 刚体弹性物理状态
+    let running = false;
+    let rafId = 0;
+    let lastTs = 0;
+    let width = 360, height = 640, dpr = 1;
+    let gravityEnabled = true;
+    const bodies = [];
+    const sparks = [];
+    const ripples = [];
+    const MAX_BODIES = 12;
+
+    const NEON_PALETTES = [
+      ['#38bdf8', '#6366f1', '#a855f7', '#2dd4bf'],
+      ['#60a5fa', '#818cf8', '#e879f9', '#34d399'],
+      ['#22d3ee', '#3b82f6', '#c084fc', '#f472b6'],
+      ['#4ade80', '#38bdf8', '#818cf8', '#c084fc']
+    ];
+
+    function resizeCanvas() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      width = Math.max(300, window.innerWidth);
+      height = Math.max(400, window.innerHeight);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function updateCountBadge() {
+      if (countBadge) countBadge.textContent = `×${bodies.length}`;
+    }
+
+    function spawnBody(x, y, radius) {
+      if (bodies.length >= MAX_BODIES) return null;
+      const r = radius || Math.round(36 + Math.random() * 14);
+      const bx = typeof x === 'number' ? x : Math.max(r + 20, Math.min(width - r - 20, width * (0.25 + Math.random() * 0.5)));
+      const by = typeof y === 'number' ? y : Math.max(r + 80, Math.min(height * 0.45, 130 + Math.random() * 120));
+      const b = {
+        id: Math.random().toString(36).slice(2),
+        x: bx, y: by,
+        vx: (Math.random() - 0.5) * 420,
+        vy: -120 - Math.random() * 180,
+        r,
+        mass: r * r,
+        angle: Math.random() * Math.PI * 2,
+        omega: (Math.random() - 0.5) * 4,
+        scaleX: 1, scaleY: 1,
+        palette: NEON_PALETTES[bodies.length % NEON_PALETTES.length],
+        trail: [],
+        dragging: false,
+        pointerId: null,
+        grabOx: 0, grabOy: 0,
+        samples: []
+      };
+      bodies.push(b);
+      updateCountBadge();
+      return b;
+    }
+
+    function emitSparks(x, y, speed, palette) {
+      const count = Math.min(16, Math.max(4, Math.floor(speed / 75)));
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 60 + Math.random() * Math.min(360, speed * 0.55);
+        sparks.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 1,
+          decay: 1.5 + Math.random() * 1.4,
+          size: 2 + Math.random() * 3.2,
+          color: palette[i % palette.length]
+        });
+      }
+      if (speed > 260) {
+        ripples.push({ x, y, r: 8, maxR: Math.min(96, 26 + speed * 0.08), alpha: 0.72, color: palette[2] });
+      }
+    }
+
+    function resetScene() {
+      bodies.length = 0;
+      sparks.length = 0;
+      ripples.length = 0;
+      const hero = spawnBody(width / 2, height * 0.34, 48);
+      if (hero) { hero.vx = 180; hero.vy = -120; hero.omega = 1.6; }
+    }
+
+    function drawGeminiIcon(b, timeSec) {
+      // 柔和流光拖尾
+      if (b.trail.length > 2) {
+        for (let i = 1; i < b.trail.length; i++) {
+          const frac = i / b.trail.length;
+          ctx.beginPath();
+          ctx.arc(b.trail[i].x, b.trail[i].y, b.r * 0.24 * frac, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(139, 92, 246, ${(frac * 0.18).toFixed(3)})`;
+          ctx.fill();
+        }
+      }
+
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.rotate(b.angle);
+      ctx.scale(b.scaleX, b.scaleY);
+
+      const r = b.r;
+      // 外层霓虹辉光圆盘
+      const glow = ctx.createRadialGradient(0, 0, r * 0.18, 0, 0, r * 1.45);
+      glow.addColorStop(0, 'rgba(139, 92, 246, 0.44)');
+      glow.addColorStop(0.55, 'rgba(56, 189, 248, 0.16)');
+      glow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.45, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 液态玻璃圆球基底
+      const glassGrad = ctx.createLinearGradient(-r, -r, r, r);
+      glassGrad.addColorStop(0, 'rgba(30, 41, 74, 0.88)');
+      glassGrad.addColorStop(1, 'rgba(15, 23, 42, 0.94)');
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fillStyle = glassGrad;
+      ctx.fill();
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = b.dragging ? 'rgba(196, 181, 253, 0.95)' : 'rgba(148, 163, 184, 0.45)';
+      ctx.stroke();
+
+      // 标志性 Gemini 四芒星（流光渐变）
+      const sr = r * 0.72;
+      const rotGradAngle = timeSec * 1.4;
+      const gx = Math.cos(rotGradAngle) * sr;
+      const gy = Math.sin(rotGradAngle) * sr;
+      const starGrad = ctx.createLinearGradient(-gx, -gy, gx, gy);
+      starGrad.addColorStop(0, b.palette[0]);
+      starGrad.addColorStop(0.36, b.palette[1]);
+      starGrad.addColorStop(0.72, b.palette[2]);
+      starGrad.addColorStop(1, b.palette[3]);
+
+      ctx.beginPath();
+      ctx.moveTo(0, -sr);
+      ctx.quadraticCurveTo(sr * 0.14, -sr * 0.14, sr, 0);
+      ctx.quadraticCurveTo(sr * 0.14, sr * 0.14, 0, sr);
+      ctx.quadraticCurveTo(-sr * 0.14, sr * 0.14, -sr, 0);
+      ctx.quadraticCurveTo(-sr * 0.14, -sr * 0.14, 0, -sr);
+      ctx.closePath();
+      ctx.fillStyle = starGrad;
+      ctx.shadowColor = b.palette[2];
+      ctx.shadowBlur = 16;
+      ctx.fill();
+
+      // 星心高光点
+      ctx.shadowBlur = 0;
+      ctx.beginPath();
+      ctx.arc(0, 0, sr * 0.16, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
+      ctx.fill();
+
+      // 顶部液态玻璃弧形反光
+      ctx.beginPath();
+      ctx.ellipse(0, -r * 0.56, r * 0.52, r * 0.2, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function stepPhysics(dt) {
+      const gravity = gravityEnabled ? 1280 : 0;
+      const restitution = 0.84;
+      const airDamp = gravityEnabled ? 0.996 : 0.9985;
+      const topWall = 68;
+      const bottomWall = height - 10;
+
+      for (const b of bodies) {
+        // 弹性形变平滑回弹到 1
+        b.scaleX += (1 - b.scaleX) * Math.min(1, dt * 14);
+        b.scaleY += (1 - b.scaleY) * Math.min(1, dt * 14);
+
+        if (b.dragging) {
+          b.trail.push({ x: b.x, y: b.y });
+          if (b.trail.length > 10) b.trail.shift();
+          continue;
+        }
+
+        b.vy += gravity * dt;
+        b.vx *= Math.pow(airDamp, dt * 60);
+        b.vy *= Math.pow(airDamp, dt * 60);
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.angle += b.omega * dt;
+        b.omega *= Math.pow(0.992, dt * 60);
+
+        // 左右墙面碰撞
+        if (b.x - b.r < 0) {
+          b.x = b.r;
+          const impact = Math.abs(b.vx);
+          b.vx = Math.abs(b.vx) * restitution;
+          b.omega += (b.vy / Math.max(20, b.r)) * 0.18;
+          if (impact > 90) {
+            b.scaleX = 0.82; b.scaleY = 1.18;
+            emitSparks(4, b.y, impact, b.palette);
+            if (impact > 240) haptic();
+          }
+        } else if (b.x + b.r > width) {
+          b.x = width - b.r;
+          const impact = Math.abs(b.vx);
+          b.vx = -Math.abs(b.vx) * restitution;
+          b.omega -= (b.vy / Math.max(20, b.r)) * 0.18;
+          if (impact > 90) {
+            b.scaleX = 0.82; b.scaleY = 1.18;
+            emitSparks(width - 4, b.y, impact, b.palette);
+            if (impact > 240) haptic();
+          }
+        }
+
+        // 上下墙面碰撞
+        if (b.y - b.r < topWall) {
+          b.y = topWall + b.r;
+          const impact = Math.abs(b.vy);
+          b.vy = Math.abs(b.vy) * restitution;
+          if (impact > 90) {
+            b.scaleX = 1.18; b.scaleY = 0.82;
+            emitSparks(b.x, topWall + 4, impact, b.palette);
+            if (impact > 240) haptic();
+          }
+        } else if (b.y + b.r > bottomWall) {
+          b.y = bottomWall - b.r;
+          const impact = Math.abs(b.vy);
+          if (impact < 55 && gravityEnabled) {
+            b.vy = 0;
+            b.vx *= 0.96;
+            b.omega = b.vx / Math.max(20, b.r);
+          } else {
+            b.vy = -Math.abs(b.vy) * restitution;
+            b.vx *= 0.97;
+            b.omega += (b.vx / Math.max(20, b.r)) * 0.15;
+            if (impact > 90) {
+              b.scaleX = 1.18; b.scaleY = 0.82;
+              emitSparks(b.x, bottomWall - 4, impact, b.palette);
+              if (impact > 240) haptic();
+            }
+          }
+        }
+
+        const speedSq = b.vx * b.vx + b.vy * b.vy;
+        if (speedSq > 2500) {
+          b.trail.push({ x: b.x, y: b.y });
+          if (b.trail.length > 12) b.trail.shift();
+        } else if (b.trail.length > 0) {
+          b.trail.shift();
+        }
+      }
+
+      // 球体之间 2D 弹性碰撞（动量守恒）
+      for (let i = 0; i < bodies.length; i++) {
+        for (let j = i + 1; j < bodies.length; j++) {
+          const a = bodies[i], b = bodies[j];
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const minDist = a.r + b.r;
+          const distSq = dx * dx + dy * dy;
+          if (distSq < minDist * minDist && distSq > 0.0001) {
+            const dist = Math.sqrt(distSq);
+            const nx = dx / dist;
+            const ny = dy / dist;
+            const overlap = minDist - dist;
+
+            // 分离重叠
+            if (!a.dragging && !b.dragging) {
+              const totalM = a.mass + b.mass;
+              a.x -= nx * overlap * (b.mass / totalM);
+              a.y -= ny * overlap * (b.mass / totalM);
+              b.x += nx * overlap * (a.mass / totalM);
+              b.y += ny * overlap * (a.mass / totalM);
+            } else if (a.dragging && !b.dragging) {
+              b.x += nx * overlap; b.y += ny * overlap;
+            } else if (!a.dragging && b.dragging) {
+              a.x -= nx * overlap; a.y -= ny * overlap;
+            }
+
+            const rvx = b.vx - a.vx;
+            const rvy = b.vy - a.vy;
+            const velAlongNormal = rvx * nx + rvy * ny;
+            if (velAlongNormal < 0) {
+              const e = 0.88;
+              const invMa = a.dragging ? 0 : 1 / a.mass;
+              const invMb = b.dragging ? 0 : 1 / b.mass;
+              const denom = invMa + invMb;
+              if (denom > 0) {
+                const jImp = -(1 + e) * velAlongNormal / denom;
+                const ix = jImp * nx;
+                const iy = jImp * ny;
+                if (!a.dragging) { a.vx -= ix * invMa; a.vy -= iy * invMa; }
+                if (!b.dragging) { b.vx += ix * invMb; b.vy += iy * invMb; }
+                const hitSpeed = Math.abs(velAlongNormal);
+                if (hitSpeed > 110) {
+                  a.scaleX = 0.88; a.scaleY = 1.12;
+                  b.scaleX = 0.88; b.scaleY = 1.12;
+                  emitSparks(a.x + nx * a.r, a.y + ny * a.r, hitSpeed, b.palette);
+                  if (hitSpeed > 260) haptic();
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // 更新粒子与波纹
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        s.vx *= 0.96; s.vy *= 0.96;
+        s.life -= s.decay * dt;
+        if (s.life <= 0) sparks.splice(i, 1);
+      }
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i];
+        rp.r += (rp.maxR - rp.r) * Math.min(1, dt * 8);
+        rp.alpha -= dt * 1.9;
+        if (rp.alpha <= 0) ripples.splice(i, 1);
+      }
+    }
+
+    function render(ts) {
+      if (!running) return;
+      const now = ts || performance.now();
+      const dt = Math.min(0.033, Math.max(0.004, (now - lastTs) / 1000));
+      lastTs = now;
+
+      stepPhysics(dt);
+
+      ctx.clearRect(0, 0, width, height);
+
+      // 细微星盘网格背景
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+      ctx.lineWidth = 1;
+      const grid = 44;
+      ctx.beginPath();
+      for (let gx = (width % grid) / 2; gx < width; gx += grid) {
+        ctx.moveTo(gx, 0); ctx.lineTo(gx, height);
+      }
+      for (let gy = (height % grid) / 2; gy < height; gy += grid) {
+        ctx.moveTo(0, gy); ctx.lineTo(width, gy);
+      }
+      ctx.stroke();
+
+      // 撞击波纹
+      for (const rp of ripples) {
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+        ctx.strokeStyle = rp.color;
+        ctx.globalAlpha = Math.max(0, rp.alpha);
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      // Gemini 图标刚体
+      const timeSec = now * 0.001;
+      for (const b of bodies) drawGeminiIcon(b, timeSec);
+
+      // 撞击火花
+      for (const s of sparks) {
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size * s.life, 0, Math.PI * 2);
+        ctx.fillStyle = s.color;
+        ctx.globalAlpha = Math.max(0, s.life);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      rafId = requestAnimationFrame(render);
+    }
+
+    // 指针拖拽 & 甩出投掷（支持同时拖动多个图标）
+    canvas.addEventListener('pointerdown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      for (let i = bodies.length - 1; i >= 0; i--) {
+        const b = bodies[i];
+        const dx = px - b.x, dy = py - b.y;
+        if (dx * dx + dy * dy <= (b.r + 14) * (b.r + 14)) {
+          b.dragging = true;
+          b.pointerId = e.pointerId;
+          b.grabOx = b.x - px;
+          b.grabOy = b.y - py;
+          b.vx = 0; b.vy = 0; b.omega = 0;
+          b.scaleX = 1.1; b.scaleY = 1.1;
+          b.samples = [{ x: b.x, y: b.y, t: performance.now() }];
+          try { canvas.setPointerCapture(e.pointerId); } catch {}
+          haptic();
+          return;
+        }
+      }
+      // 点空白处给附近图标一个柔和推力波纹
+      ripples.push({ x: px, y: py, r: 6, maxR: 84, alpha: 0.55, color: '#38bdf8' });
+      for (const b of bodies) {
+        if (b.dragging) continue;
+        const dx = b.x - px, dy = b.y - py;
+        const d = Math.hypot(dx, dy);
+        if (d > 1 && d < 240) {
+          const force = (1 - d / 240) * 620;
+          b.vx += (dx / d) * force;
+          b.vy += (dy / d) * force - 160;
+        }
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      const now = performance.now();
+      for (const b of bodies) {
+        if (!b.dragging || b.pointerId !== e.pointerId) continue;
+        b.x = Math.max(b.r, Math.min(width - b.r, px + b.grabOx));
+        b.y = Math.max(68 + b.r, Math.min(height - b.r - 10, py + b.grabOy));
+        b.samples.push({ x: b.x, y: b.y, t: now });
+        if (b.samples.length > 6) b.samples.shift();
+      }
+    });
+
+    function releasePointer(e) {
+      const now = performance.now();
+      for (const b of bodies) {
+        if (!b.dragging || b.pointerId !== e.pointerId) continue;
+        b.dragging = false;
+        b.pointerId = null;
+        try { canvas.releasePointerCapture(e.pointerId); } catch {}
+        if (b.samples.length >= 2) {
+          const first = b.samples[0];
+          const last = b.samples[b.samples.length - 1];
+          const dt = Math.max(0.016, (now - first.t) / 1000);
+          b.vx = Math.max(-1800, Math.min(1800, (last.x - first.x) / dt));
+          b.vy = Math.max(-1800, Math.min(1800, (last.y - first.y) / dt));
+          b.omega = Math.max(-14, Math.min(14, b.vx * 0.01));
+        }
+        b.samples = [];
+      }
+    }
+    canvas.addEventListener('pointerup', releasePointer);
+    canvas.addEventListener('pointercancel', releasePointer);
+
+    btnSpawn.addEventListener('click', () => {
+      haptic();
+      if (bodies.length >= MAX_BODIES) {
+        showToast(L().eggMaxToast || 'Max 12', '');
+        return;
+      }
+      spawnBody();
+    });
+    btnGravity.addEventListener('click', () => {
+      haptic();
+      gravityEnabled = !gravityEnabled;
+      btnGravity.classList.toggle('active', gravityEnabled);
+      btnGravity.textContent = gravityEnabled ? (L().eggGravityOn || 'Gravity') : (L().eggGravityOff || 'Zero-G');
+      if (!gravityEnabled) {
+        for (const b of bodies) {
+          if (Math.hypot(b.vx, b.vy) < 80) {
+            b.vx += (Math.random() - 0.5) * 260;
+            b.vy -= 140 + Math.random() * 140;
+          }
+        }
+      }
+    });
+    btnReset.addEventListener('click', () => { haptic(); resetScene(); });
+    btnClose.addEventListener('click', () => closeGeminiEasterEgg());
+    window.addEventListener('resize', () => { if (running) resizeCanvas(); });
+
+    function openEasterEgg() {
+      resizeCanvas();
+      gravityEnabled = true;
+      btnGravity.classList.add('active');
+      btnGravity.textContent = L().eggGravityOn || 'Gravity';
+      resetScene();
+      overlay.classList.add('open');
+      overlay.setAttribute('aria-hidden', 'false');
+      running = true;
+      lastTs = performance.now();
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(render);
+    }
+
+    closeGeminiEasterEgg = function() {
+      if (!running && !overlay.classList.contains('open')) return;
+      haptic();
+      running = false;
+      cancelAnimationFrame(rafId);
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
+    };
+  })();
+
   /* ==================== 初始化 ==================== */
+  renderAllLanguagePickers();
   loadSavedCustomBackground();
   applyFontSize(state.fontSize, false);
   applyTheme(state.theme, false);
   applyLanguage(state.lang, false);
   applyWallpaper(false);
+  syncLiquidSegments();
 
   if (state.skipDisclaimer) {
     state.disclaimerAccepted = true;
