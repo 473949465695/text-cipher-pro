@@ -7,10 +7,13 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Base64;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.Window;
@@ -20,8 +23,11 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import org.json.JSONObject;
@@ -31,7 +37,9 @@ public class MainActivity extends Activity {
     private static final String KEY_HISTORY = "history_json";
     private static final String KEY_READ_ANNOUNCEMENTS = "read_announcements_json";
     private static final String KEY_SETTINGS = "settings_json";
+    private static final String BG_FILE_NAME = "custom_bg.jpg";
     private static final int REQ_EXPORT_DOCUMENT = 4001;
+    private static final int REQ_PICK_BACKGROUND = 4002;
 
     private WebView webView;
     private SharedPreferences prefs;
@@ -90,7 +98,72 @@ public class MainActivity extends Activity {
             } else {
                 notifyExportCallback("cancelled");
             }
+        } else if (requestCode == REQ_PICK_BACKGROUND) {
+            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+                final Uri uri = data.getData();
+                new Thread(() -> {
+                    boolean saved = saveScaledBackgroundFromUri(uri);
+                    notifyBgCallback(saved ? "ok" : "error");
+                }).start();
+            } else {
+                notifyBgCallback("cancelled");
+            }
         }
+    }
+
+    private boolean saveScaledBackgroundFromUri(Uri uri) {
+        try {
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            try (InputStream is = getContentResolver().openInputStream(uri)) {
+                if (is == null) return false;
+                BitmapFactory.decodeStream(is, null, bounds);
+            }
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return false;
+
+            int maxDim = 1440;
+            int sample = 1;
+            int w = bounds.outWidth, h = bounds.outHeight;
+            while (w / sample > maxDim * 2 || h / sample > maxDim * 2) {
+                sample *= 2;
+            }
+
+            BitmapFactory.Options opts = new BitmapFactory.Options();
+            opts.inSampleSize = sample;
+            Bitmap decoded;
+            try (InputStream is = getContentResolver().openInputStream(uri)) {
+                if (is == null) return false;
+                decoded = BitmapFactory.decodeStream(is, null, opts);
+            }
+            if (decoded == null) return false;
+
+            int dw = decoded.getWidth(), dh = decoded.getHeight();
+            Bitmap finalBmp = decoded;
+            if (dw > maxDim || dh > maxDim) {
+                float scale = Math.min((float) maxDim / dw, (float) maxDim / dh);
+                finalBmp = Bitmap.createScaledBitmap(decoded, Math.max(1, Math.round(dw * scale)), Math.max(1, Math.round(dh * scale)), true);
+                if (finalBmp != decoded) decoded.recycle();
+            }
+
+            File bgFile = new File(getFilesDir(), BG_FILE_NAME);
+            try (FileOutputStream fos = new FileOutputStream(bgFile)) {
+                finalBmp.compress(Bitmap.CompressFormat.JPEG, 84, fos);
+                fos.flush();
+            } finally {
+                finalBmp.recycle();
+            }
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private void notifyBgCallback(final String status) {
+        runOnUiThread(() -> {
+            if (webView != null) {
+                webView.evaluateJavascript("window.__onNativeBgResult && window.__onNativeBgResult('" + status + "')", null);
+            }
+        });
     }
 
     private void notifyExportCallback(final String status) {
@@ -359,11 +432,53 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public boolean pickBackgroundImage() {
+            runOnUiThread(() -> {
+                try {
+                    Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    intent.setType("image/*");
+                    startActivityForResult(intent, REQ_PICK_BACKGROUND);
+                } catch (Exception e) {
+                    notifyBgCallback("error");
+                }
+            });
+            return true;
+        }
+
+        @JavascriptInterface
+        public String loadCustomBackground() {
+            try {
+                File bgFile = new File(getFilesDir(), BG_FILE_NAME);
+                if (!bgFile.exists() || !bgFile.isFile()) return "";
+                ByteArrayOutputStream bos = new ByteArrayOutputStream((int) bgFile.length());
+                try (FileInputStream fis = new FileInputStream(bgFile)) {
+                    byte[] buf = new byte[8192];
+                    int n;
+                    while ((n = fis.read(buf)) != -1) bos.write(buf, 0, n);
+                }
+                return "data:image/jpeg;base64," + Base64.encodeToString(bos.toByteArray(), Base64.NO_WRAP);
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public boolean clearCustomBackground() {
+            try {
+                File bgFile = new File(getFilesDir(), BG_FILE_NAME);
+                return !bgFile.exists() || bgFile.delete();
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
         public String getAppInfo() {
             JSONObject obj = new JSONObject();
             try {
-                obj.put("version", "1.6.1");
-                obj.put("engine", "Android Native Multi-Cipher & Export/Share");
+                obj.put("version", "1.8.0");
+                obj.put("engine", "Android Native Multi-Cipher & Custom Wallpaper");
                 obj.put("androidSdk", Build.VERSION.SDK_INT);
                 obj.put("androidRelease", Build.VERSION.RELEASE);
             } catch (Exception ignored) {}

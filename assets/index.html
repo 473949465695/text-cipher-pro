@@ -28,8 +28,10 @@
     --border: rgba(148, 173, 226, 0.15);
     --border-strong: rgba(124, 154, 255, 0.4);
     --text: #eef3fc;
-    --text-2: #b9c6df;
-    --muted: #8293b5;
+    --text-2: #c5d1e6;
+    --muted: #94a3b8;
+    --card-rgb: 22, 30, 48;
+    --scrim-rgb: 10, 14, 24;
     --accent: #6382ff;
     --accent-soft: rgba(99, 130, 255, 0.15);
     --accent-text: #c4d3ff;
@@ -78,8 +80,10 @@
     --border: rgba(30, 52, 98, 0.11);
     --border-strong: rgba(79, 110, 242, 0.45);
     --text: #162033;
-    --text-2: #3d4d6b;
-    --muted: #6c7c9c;
+    --text-2: #334155;
+    --muted: #52607a;
+    --card-rgb: 255, 255, 255;
+    --scrim-rgb: 243, 246, 252;
     --accent: #4c6ef5;
     --accent-soft: rgba(76, 110, 245, 0.11);
     --accent-text: #3652cc;
@@ -129,6 +133,69 @@
   html.theme-switching *::after {
     transition: none !important;
   }
+
+  /* 无障碍焦点可见性与减弱动画偏好 (ui-ux-pro-max) */
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+
+  /* ==================== 自定义背景图双层引擎 ==================== */
+  .bg-wallpaper-layer,
+  .bg-scrim-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transform: translateZ(0);
+  }
+  .bg-wallpaper-layer {
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    transform: scale(1.06) translateZ(0);
+    filter: blur(var(--bg-blur, 4px));
+  }
+  .bg-scrim-layer {
+    background: rgba(var(--scrim-rgb), var(--bg-dim, 0.42));
+  }
+  html.has-wallpaper .bg-wallpaper-layer,
+  html.has-wallpaper .bg-scrim-layer {
+    opacity: 1;
+  }
+  html.has-wallpaper #appShell {
+    background: transparent;
+  }
+  html.has-wallpaper .topbar {
+    background: rgba(var(--scrim-rgb), 0.76);
+  }
+  html.has-wallpaper .card,
+  html.has-wallpaper .settings-menu-card,
+  html.has-wallpaper .hist-item,
+  html.has-wallpaper .stat-card {
+    background: rgba(var(--card-rgb), var(--card-alpha, 0.86));
+  }
+  html.has-wallpaper .settings-subpage {
+    background: rgba(var(--scrim-rgb), 0.72);
+  }
+  #appShell > header,
+  #appShell > main,
+  #appShell > nav {
+    position: relative;
+    z-index: 2;
+  }
+  #appShell > .bottom-nav { position: fixed; z-index: 20; }
+  #appShell > .bottom-nav-fade { z-index: 18; }
+  #appShell > .settings-subpage { position: fixed; z-index: 60; }
 
   body {
     height: 100%;
@@ -211,14 +278,14 @@
     flex-shrink: 0;
   }
   .icon-pill-btn {
-    height: 32px;
-    min-width: 32px;
-    padding: 0 8px;
+    height: 38px;
+    min-width: 38px;
+    padding: 0 10px;
     border-radius: 999px;
     border: 1px solid var(--border);
     background: var(--subtle-bg);
     color: var(--text-2);
-    font-size: 0.78rem;
+    font-size: 0.82rem;
     font-weight: 700;
     display: inline-flex;
     align-items: center;
@@ -227,7 +294,8 @@
     cursor: pointer;
     transition: background 0.16s, border-color 0.16s, transform 0.12s;
   }
-  .icon-pill-btn:active { transform: scale(0.94); background: var(--subtle-hover); }
+  .icon-pill-btn:active { transform: scale(0.95); background: var(--subtle-hover); }
+  .icon-pill-btn svg { width: 17px; height: 17px; }
 
   /* 内容横向滑动区 */
   .pages {
@@ -252,8 +320,14 @@
     overflow-y: auto;
     overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
-    padding: 13px 14px calc(var(--nav-h) + 34px);
+    padding: 14px 14px calc(var(--nav-h) + 38px);
     contain: layout style;
+  }
+  .page > *,
+  .subpage-scroll > * {
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
   }
   .page.active {
     opacity: 1;
@@ -449,7 +523,7 @@
   /* 小按钮行 */
   .mini-bar {
     display: flex;
-    gap: 6px;
+    gap: 8px;
     flex-wrap: wrap;
   }
   .mini-btn {
@@ -458,8 +532,9 @@
     color: var(--text-2);
     font-size: 0.8rem;
     font-weight: 600;
-    padding: 4px 9px;
-    border-radius: 8px;
+    min-height: 34px;
+    padding: 5px 11px;
+    border-radius: 9px;
     cursor: pointer;
   }
   .mini-btn:active { background: var(--subtle-hover); }
@@ -663,8 +738,8 @@
   .algo-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
-    margin-bottom: 10px;
+    gap: 8px;
+    margin-bottom: 12px;
   }
   .algo-grid.enc-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -674,13 +749,14 @@
     border: 1px solid var(--border);
     background: var(--input-bg);
     color: var(--text-2);
-    border-radius: 10px;
+    border-radius: 11px;
+    min-height: 44px;
     padding: 8px 4px;
     font-size: 0.82rem;
     font-weight: 700;
     cursor: pointer;
     text-align: center;
-    transition: all 0.16s ease;
+    transition: transform 0.14s ease, opacity 0.14s ease;
     line-height: 1.25;
   }
   .algo-btn:active { transform: scale(0.96); }
@@ -840,7 +916,7 @@
   }
   .hist-actions {
     display: flex;
-    gap: 6px;
+    gap: 8px;
   }
   .hist-actions button {
     flex: 1;
@@ -849,8 +925,9 @@
     color: var(--text-2);
     font-size: 0.8rem;
     font-weight: 600;
+    min-height: 38px;
     padding: 6px 4px;
-    border-radius: 8px;
+    border-radius: 9px;
     cursor: pointer;
   }
   .hist-actions button.del { color: var(--err); }
@@ -995,6 +1072,275 @@
   .about-kv:last-child { border-bottom: none; }
   .about-kv span:first-child { color: var(--muted); }
   .about-kv span:last-child { color: var(--text-2); font-weight: 600; text-align: right; }
+
+  /* ==================== 极简设置分组菜单 & 二级子页面 ==================== */
+  .settings-group-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+    padding: 4px 6px 7px;
+    letter-spacing: 0.3px;
+  }
+  .settings-menu-card {
+    background: var(--card-solid);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .settings-menu-item {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 14px;
+    text-align: left;
+    cursor: pointer;
+    position: relative;
+  }
+  .settings-menu-item + .settings-menu-item::before {
+    content: "";
+    position: absolute;
+    left: 56px;
+    right: 14px;
+    top: 0;
+    height: 1px;
+    background: var(--border);
+  }
+  .settings-menu-item:active {
+    background: var(--subtle-bg);
+  }
+  .sm-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .sm-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 1rem;
+  }
+  .sm-icon.c-indigo { background: var(--accent-soft); color: var(--accent); }
+  .sm-icon.c-sky    { background: rgba(14, 165, 233, 0.14); color: #38bdf8; }
+  .sm-icon.c-green  { background: var(--ok-soft); color: var(--ok); }
+  .sm-icon.c-amber  { background: var(--warn-soft); color: var(--warn); }
+  .sm-icon.c-purple { background: rgba(139, 92, 246, 0.16); color: #a78bfa; }
+  .sm-icon.c-rose   { background: rgba(244, 63, 94, 0.14); color: #fb7185; }
+
+  /* 背景图实时预览与预设色板 */
+  .wp-preview {
+    position: relative;
+    height: 148px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin-bottom: 12px;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .wp-preview-img {
+    position: absolute;
+    inset: -10px;
+    background-size: cover;
+    background-position: center;
+    filter: blur(var(--bg-blur, 4px));
+  }
+  .wp-preview-scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(var(--scrim-rgb), var(--bg-dim, 0.42));
+  }
+  .wp-preview-card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 240px;
+    border-radius: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    background: rgba(var(--card-rgb), var(--card-alpha, 0.86));
+    box-shadow: var(--shadow);
+  }
+  .wp-preview-card .wp-c-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .wp-preview-card .wp-c-sub {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .wp-presets {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  .wp-preset-btn {
+    border: 1.5px solid var(--border);
+    border-radius: 11px;
+    padding: 4px;
+    background: var(--input-bg);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    color: var(--text-2);
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+  .wp-preset-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+  }
+  .wp-swatch {
+    width: 100%;
+    height: 36px;
+    border-radius: 7px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .choice-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+  }
+  .sm-title {
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sm-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    max-width: 46%;
+  }
+  .sm-val {
+    font-size: 0.82rem;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sm-chevron {
+    color: var(--muted);
+    font-size: 1.15rem;
+    line-height: 1;
+    opacity: 0.75;
+  }
+
+  /* 推入式二级设置页面 */
+  .settings-subpage {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    transform: translate3d(100%, 0, 0);
+    visibility: hidden;
+    pointer-events: none;
+    will-change: transform;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s;
+  }
+  .settings-subpage.open {
+    transform: translate3d(0, 0, 0);
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .subpage-bar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 14px 10px;
+    background: var(--topbar-bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .subpage-back {
+    border: 1px solid var(--border);
+    background: var(--subtle-bg);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 5px 12px 5px 8px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+  }
+  .subpage-back:active { background: var(--subtle-hover); }
+  .subpage-title {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .subpage-scroll {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 14px 14px 28px;
+  }
+  .sub-panel { display: none; }
+  .sub-panel.active { display: block; }
+  .lang-list-btn {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 14px;
+    font-size: 0.96rem;
+    font-weight: 600;
+    cursor: pointer;
+    position: relative;
+  }
+  .lang-list-btn + .lang-list-btn::before {
+    content: "";
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    top: 0;
+    height: 1px;
+    background: var(--border);
+  }
+  .lang-list-btn:active { background: var(--subtle-bg); }
+  .lang-list-btn .lang-check {
+    color: var(--accent);
+    font-size: 1rem;
+    font-weight: 800;
+    opacity: 0;
+  }
+  .lang-list-btn.active { color: var(--accent); }
+  .lang-list-btn.active .lang-check { opacity: 1; }
 
   /* ==================== 液态玻璃（Liquid Glass）悬浮底栏 ==================== */
   .bottom-nav-fade {
@@ -1382,6 +1728,11 @@
 <body>
 
 <div id="appShell" class="locked">
+  <!-- 自定义背景图与自适应可读遮罩层 -->
+  <div id="bgWallpaperLayer" class="bg-wallpaper-layer" aria-hidden="true"></div>
+  <div id="bgScrimLayer" class="bg-scrim-layer" aria-hidden="true"></div>
+  <input type="file" id="bgFileInput" accept="image/*" style="display:none;" />
+
   <!-- 顶部栏 -->
   <header class="topbar">
     <div class="brand">
@@ -1398,9 +1749,9 @@
       </div>
     </div>
     <div class="top-actions">
-      <button type="button" class="icon-pill-btn" id="btnTopFont" aria-label="字体与显示">Aa</button>
-      <button type="button" class="icon-pill-btn" id="btnTopLang" aria-label="语言">简</button>
-      <button type="button" class="icon-pill-btn" id="btnTopTheme" aria-label="白天或夜间模式">🌙</button>
+      <button type="button" class="icon-pill-btn" id="btnTopFont" aria-label="Font & Display">Aa</button>
+      <button type="button" class="icon-pill-btn" id="btnTopLang" aria-label="Language">简</button>
+      <button type="button" class="icon-pill-btn" id="btnTopTheme" aria-label="Toggle Day/Night Theme"></button>
     </div>
   </header>
 
@@ -1606,111 +1957,302 @@
       <div id="historyList"></div>
     </section>
 
-    <!-- ==================== Tab 3: 设置 ==================== -->
+    <!-- ==================== Tab 3: 设置（极简入口列表，点击进入详情子页） ==================== -->
     <section id="page-settings" class="page">
-      <!-- 卡片 1: 显示、字体与语言 -->
-      <div class="card" id="appearanceCard">
-        <div class="card-head">
-          <span class="card-title" data-i18n="prefTitle">显示、字体与语言设置</span>
-        </div>
+      <div class="settings-group-title" data-i18n="sgAppearance">外观与语言</div>
+      <div class="settings-menu-card">
+        <button type="button" class="settings-menu-item" data-open-sub="display">
+          <div class="sm-left">
+            <span class="sm-icon c-indigo" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+            </span>
+            <span class="sm-title" data-i18n="menuDisplay">外观与字号</span>
+          </div>
+          <div class="sm-right">
+            <span class="sm-val" id="sumDisplay">夜间 · 14px</span>
+            <span class="sm-chevron">›</span>
+          </div>
+        </button>
 
-        <div class="pref-row">
-          <div class="pref-head">
-            <span data-i18n="themeModeLabel">外观主题</span>
-            <span class="val" id="themeValText">夜间模式</span>
+        <button type="button" class="settings-menu-item" data-open-sub="wallpaper">
+          <div class="sm-left">
+            <span class="sm-icon c-rose" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            </span>
+            <span class="sm-title" data-i18n="menuWallpaper">背景图片</span>
           </div>
-          <div class="choice-grid two" id="themeChoices">
-            <button type="button" class="choice-btn active" data-theme-val="dark" data-i18n="themeDark">🌙 夜间模式</button>
-            <button type="button" class="choice-btn" data-theme-val="light" data-i18n="themeLight">☀️ 白天模式</button>
+          <div class="sm-right">
+            <span class="sm-val" id="sumWallpaper">默认纯色</span>
+            <span class="sm-chevron" aria-hidden="true">›</span>
           </div>
-        </div>
+        </button>
 
-        <div class="pref-row">
-          <div class="pref-head">
-            <span data-i18n="fontSizeLabel">字体大小调节</span>
-            <span class="val" id="fontSizeValText">14px</span>
+        <button type="button" class="settings-menu-item" data-open-sub="language">
+          <div class="sm-left">
+            <span class="sm-icon c-sky" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </span>
+            <span class="sm-title" data-i18n="menuLanguage">语言设置</span>
           </div>
-          <div class="font-slider-row">
-            <span style="font-size:12px; color:var(--muted);">A</span>
-            <input type="range" id="fontSlider" min="12" max="19" step="0.5" value="14" />
-            <span style="font-size:19px; color:var(--muted); font-weight:700;">A</span>
+          <div class="sm-right">
+            <span class="sm-val" id="sumLanguage">简体中文</span>
+            <span class="sm-chevron">›</span>
           </div>
-          <div class="choice-grid" id="fontPresetBtns">
-            <button type="button" class="choice-btn" data-fs="12.5" data-i18n="fsSmall">小</button>
-            <button type="button" class="choice-btn active" data-fs="14" data-i18n="fsNormal">标准</button>
-            <button type="button" class="choice-btn" data-fs="16" data-i18n="fsLarge">大</button>
-            <button type="button" class="choice-btn" data-fs="18" data-i18n="fsXLarge">超大</button>
-          </div>
-        </div>
-
-        <div class="pref-row">
-          <div class="pref-head">
-            <span data-i18n="langLabel">界面与免责声明语言</span>
-            <span class="val" id="langValText">简体中文</span>
-          </div>
-          <div class="choice-grid langs" id="langChoices">
-            <button type="button" class="choice-btn active" data-lang="zh-CN">简体中文</button>
-            <button type="button" class="choice-btn" data-lang="zh-TW">繁體中文</button>
-            <button type="button" class="choice-btn" data-lang="en">English</button>
-            <button type="button" class="choice-btn" data-lang="ja">日本語</button>
-            <button type="button" class="choice-btn" data-lang="ko">한국어</button>
-          </div>
-        </div>
+        </button>
       </div>
 
-      <!-- 卡片 2: 行为、记录与数据管理 -->
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title" data-i18n="settingsBehaviorTitle">偏好与数据管理</span>
-        </div>
-
-        <div class="switch-row" style="border-top:none; padding-top:0; margin-top:0;">
-          <span data-i18n="autoSaveLabel">加解密成功后自动写入历史记录</span>
-          <label class="switch">
-            <input type="checkbox" id="settingsAutoSave" checked />
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <div class="switch-row">
-          <span data-i18n="remindNextStartupLabel">每次启动时弹出免责声明</span>
-          <label class="switch">
-            <input type="checkbox" id="toggleStartupDisclaimer" checked />
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <div class="out-actions" style="margin-top:12px;">
-          <button type="button" class="sec-btn accent-outline" id="btnSettingsExport" data-i18n="exportShareBtn">导出 / 转发</button>
-          <button type="button" class="sec-btn" id="btnResetPrefs" data-i18n="resetDisplayPrefs">恢复默认显示</button>
-        </div>
+      <div class="settings-group-title" data-i18n="sgPrivacy">偏好与数据</div>
+      <div class="settings-menu-card">
+        <button type="button" class="settings-menu-item" data-open-sub="privacy">
+          <div class="sm-left">
+            <span class="sm-icon c-green" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+            </span>
+            <span class="sm-title" data-i18n="menuPrivacy">隐私与数据管理</span>
+          </div>
+          <div class="sm-right">
+            <span class="sm-val" id="sumPrivacy">自动记录开</span>
+            <span class="sm-chevron">›</span>
+          </div>
+        </button>
       </div>
 
-      <!-- 卡片 3: 安全机制与使用指南（原公告干货内容整合） -->
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title" data-i18n="settingsDocsTitle">加密机制与使用说明</span>
-          <span class="card-sub" data-i18n="settingsDocsSub">点击条目查看详情</span>
-        </div>
-        <div id="settingsDocsList"></div>
-      </div>
+      <div class="settings-group-title" data-i18n="sgHelp">说明与关于</div>
+      <div class="settings-menu-card">
+        <button type="button" class="settings-menu-item" data-open-sub="docs">
+          <div class="sm-left">
+            <span class="sm-icon c-amber" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            </span>
+            <span class="sm-title" data-i18n="settingsDocsTitle">加密机制与使用说明</span>
+          </div>
+          <div class="sm-right">
+            <span class="sm-val" id="sumDocs">4 项</span>
+            <span class="sm-chevron">›</span>
+          </div>
+        </button>
 
-      <!-- 卡片 4: 应用内核与合规声明 -->
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title" data-i18n="aboutTitle">应用内核与合规声明</span>
-        </div>
-        <div class="about-kv"><span data-i18n="aboutVer">应用版本</span><span id="infoVersion">v1.6.1</span></div>
-        <div class="about-kv"><span data-i18n="aboutAlgo">支持算法</span><span>AES-256 · ChaCha20 · Twofish · SM4</span></div>
-        <div class="about-kv"><span data-i18n="aboutEncoders">进制与编码</span><span>Bin · Oct · Dec · Hex · Base64 · URL</span></div>
-        <div class="about-kv"><span data-i18n="aboutKdf">密钥派生</span><span>PBKDF2-HMAC-SHA256 (60,000)</span></div>
-        <div class="about-kv"><span data-i18n="aboutKernel">运行内核</span><span id="infoEngine">...</span></div>
-        <div class="about-kv"><span data-i18n="aboutPerm">网络权限</span><span style="color:var(--ok-text);" data-i18n="aboutOffline">零联网 · 纯本地离线</span></div>
-        <button type="button" class="sec-btn" id="btnReopenDisclaimer" style="width:100%; margin-top:12px;" data-i18n="reopenDisclaimer">重新查看免责声明</button>
+        <button type="button" class="settings-menu-item" data-open-sub="about">
+          <div class="sm-left">
+            <span class="sm-icon c-purple" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 2L4 5v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V5l-8-3z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </span>
+            <span class="sm-title" data-i18n="menuAbout">关于与免责声明</span>
+          </div>
+          <div class="sm-right">
+            <span class="sm-val" id="sumAbout">v1.7.0</span>
+            <span class="sm-chevron">›</span>
+          </div>
+        </button>
       </div>
     </section>
     </div>
   </main>
+
+  <!-- 二级设置子页面（点击设置条目后推入查看） -->
+  <div class="settings-subpage" id="settingsSubPage" aria-hidden="true">
+    <div class="subpage-bar">
+      <button type="button" class="subpage-back" id="btnSubBack">
+        <span style="font-size:1.15rem; line-height:1;">‹</span>
+        <span data-i18n="navSettings">设置</span>
+      </button>
+      <div class="subpage-title" id="subpageTitle">外观与字号</div>
+    </div>
+
+    <div class="subpage-scroll">
+      <!-- 子页 1: 外观与字号 -->
+      <div class="sub-panel" data-sub="display">
+        <div class="card" id="appearanceCard">
+          <div class="pref-row">
+            <div class="pref-head">
+              <span data-i18n="themeModeLabel">外观主题</span>
+              <span class="val" id="themeValText">夜间模式</span>
+            </div>
+            <div class="choice-grid two" id="themeChoices">
+              <button type="button" class="choice-btn active" data-theme-val="dark">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                <span data-i18n="themeDarkPlain">夜间模式</span>
+              </button>
+              <button type="button" class="choice-btn" data-theme-val="light">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+                <span data-i18n="themeLightPlain">白天模式</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="pref-row">
+            <div class="pref-head">
+              <span data-i18n="fontSizeLabel">字体大小调节</span>
+              <span class="val" id="fontSizeValText">14px</span>
+            </div>
+            <div class="font-slider-row">
+              <span style="font-size:12px; color:var(--muted);">A</span>
+              <input type="range" id="fontSlider" min="12" max="19" step="0.5" value="14" />
+              <span style="font-size:19px; color:var(--muted); font-weight:700;">A</span>
+            </div>
+            <div class="choice-grid" id="fontPresetBtns">
+              <button type="button" class="choice-btn" data-fs="12.5" data-i18n="fsSmall">小</button>
+              <button type="button" class="choice-btn active" data-fs="14" data-i18n="fsNormal">标准</button>
+              <button type="button" class="choice-btn" data-fs="16" data-i18n="fsLarge">大</button>
+              <button type="button" class="choice-btn" data-fs="18" data-i18n="fsXLarge">超大</button>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="sec-btn" id="btnResetPrefs" style="width:100%;" data-i18n="resetDisplayPrefs">恢复默认显示</button>
+      </div>
+
+      <!-- 子页 1b: 背景图片自定义与精调 -->
+      <div class="sub-panel" data-sub="wallpaper">
+        <div class="card">
+          <div class="wp-preview" id="wpPreviewBox">
+            <div class="wp-preview-img" id="wpPreviewImg"></div>
+            <div class="wp-preview-scrim" id="wpPreviewScrim"></div>
+            <div class="wp-preview-card">
+              <div class="wp-c-title" data-i18n="appName">密文伪装 Pro</div>
+              <div class="wp-c-sub" data-i18n="wpPreviewHint">背景与可读性实时预览</div>
+            </div>
+          </div>
+
+          <div class="out-actions" style="margin-top:0;">
+            <button type="button" class="sec-btn accent-outline" id="btnPickWallpaper" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <span data-i18n="wpPickBtn">相册选图</span>
+            </button>
+            <button type="button" class="sec-btn" id="btnClearWallpaper" data-i18n="wpClearBtn">恢复纯色</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="pref-row">
+            <div class="pref-head">
+              <span data-i18n="wpPresetTitle">精选氛围背景</span>
+              <span class="val" id="wpPresetVal">默认纯色</span>
+            </div>
+            <div class="wp-presets" id="wpPresetsGrid">
+              <button type="button" class="wp-preset-btn active" data-wp="none">
+                <span class="wp-swatch" style="background:linear-gradient(135deg,#172033,#0b0f19);"></span>
+                <span data-i18n="wpNone">默认</span>
+              </button>
+              <button type="button" class="wp-preset-btn" data-wp="aurora">
+                <span class="wp-swatch" style="background:linear-gradient(135deg,#0f2027,#203a43,#2c5364,#1d976c);"></span>
+                <span data-i18n="wpAurora">极光</span>
+              </button>
+              <button type="button" class="wp-preset-btn" data-wp="nebula">
+                <span class="wp-swatch" style="background:linear-gradient(135deg,#1a103c,#4c1d95,#9d174d,#1e1b4b);"></span>
+                <span data-i18n="wpNebula">星云</span>
+              </button>
+              <button type="button" class="wp-preset-btn" data-wp="dawn">
+                <span class="wp-swatch" style="background:linear-gradient(135deg,#f59e0b,#ec4899,#6366f1);"></span>
+                <span data-i18n="wpDawn">晨曦</span>
+              </button>
+              <button type="button" class="wp-preset-btn" data-wp="mist">
+                <span class="wp-swatch" style="background:linear-gradient(135deg,#0ea5e9,#14b8a6,#e0f2fe);"></span>
+                <span data-i18n="wpMist">青岚</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="pref-row">
+            <div class="pref-head">
+              <span data-i18n="wpDimLabel">背景遮罩浓度</span>
+              <span class="val" id="wpDimVal">42%</span>
+            </div>
+            <div class="font-slider-row" style="margin-bottom:0;">
+              <input type="range" id="wpDimSlider" min="0" max="85" step="1" value="42" />
+            </div>
+          </div>
+
+          <div class="pref-row">
+            <div class="pref-head">
+              <span data-i18n="wpBlurLabel">背景柔和虚化</span>
+              <span class="val" id="wpBlurVal">4px</span>
+            </div>
+            <div class="font-slider-row" style="margin-bottom:0;">
+              <input type="range" id="wpBlurSlider" min="0" max="18" step="1" value="4" />
+            </div>
+          </div>
+
+          <div class="pref-row">
+            <div class="pref-head">
+              <span data-i18n="wpCardAlphaLabel">卡片不透明度</span>
+              <span class="val" id="wpCardAlphaVal">86%</span>
+            </div>
+            <div class="font-slider-row" style="margin-bottom:0;">
+              <input type="range" id="wpCardAlphaSlider" min="68" max="98" step="1" value="86" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 子页 2: 语言设置 -->
+      <div class="sub-panel" data-sub="language">
+        <div class="settings-menu-card" id="langChoices">
+          <button type="button" class="lang-list-btn active" data-lang="zh-CN"><span>简体中文</span><span class="lang-check">✓</span></button>
+          <button type="button" class="lang-list-btn" data-lang="zh-TW"><span>繁體中文</span><span class="lang-check">✓</span></button>
+          <button type="button" class="lang-list-btn" data-lang="en"><span>English</span><span class="lang-check">✓</span></button>
+          <button type="button" class="lang-list-btn" data-lang="ja"><span>日本語</span><span class="lang-check">✓</span></button>
+          <button type="button" class="lang-list-btn" data-lang="ko"><span>한국어</span><span class="lang-check">✓</span></button>
+        </div>
+        <span id="langValText" style="display:none;">简体中文</span>
+      </div>
+
+      <!-- 子页 3: 隐私与数据管理 -->
+      <div class="sub-panel" data-sub="privacy">
+        <div class="card">
+          <div class="switch-row" style="border-top:none; padding-top:0; margin-top:0;">
+            <span data-i18n="autoSaveLabel">加解密成功后自动写入历史记录</span>
+            <label class="switch">
+              <input type="checkbox" id="settingsAutoSave" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="switch-row">
+            <span data-i18n="remindNextStartupLabel">每次启动时弹出免责声明</span>
+            <label class="switch">
+              <input type="checkbox" id="toggleStartupDisclaimer" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title" data-i18n="dataActionsTitle">历史数据操作</span>
+          </div>
+          <div class="out-actions" style="margin-top:0;">
+            <button type="button" class="sec-btn accent-outline" id="btnSettingsExport" data-i18n="exportShareBtn">导出 / 转发</button>
+            <button type="button" class="sec-btn" id="btnSettingsClearHist" style="color:var(--err);" data-i18n="clearAll">清空全部</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 子页 4: 加密机制与使用说明 -->
+      <div class="sub-panel" data-sub="docs">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title" data-i18n="settingsDocsTitle">加密机制与使用说明</span>
+            <span class="card-sub" data-i18n="settingsDocsSub">点击条目查看详情</span>
+          </div>
+          <div id="settingsDocsList"></div>
+        </div>
+      </div>
+
+      <!-- 子页 5: 关于与免责声明 -->
+      <div class="sub-panel" data-sub="about">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title" data-i18n="aboutTitle">应用内核与合规声明</span>
+          </div>
+          <div class="about-kv"><span data-i18n="aboutVer">应用版本</span><span id="infoVersion">v1.8.0</span></div>
+          <div class="about-kv"><span data-i18n="aboutAlgo">支持算法</span><span>AES-256 · ChaCha20 · Twofish · SM4</span></div>
+          <div class="about-kv"><span data-i18n="aboutEncoders">进制与编码</span><span>Bin · Oct · Dec · Hex · Base64 · URL</span></div>
+          <div class="about-kv"><span data-i18n="aboutKdf">密钥派生</span><span>PBKDF2-HMAC-SHA256 (60,000)</span></div>
+          <div class="about-kv"><span data-i18n="aboutKernel">运行内核</span><span id="infoEngine">...</span></div>
+          <div class="about-kv"><span data-i18n="aboutPerm">网络权限</span><span style="color:var(--ok-text);" data-i18n="aboutOffline">零联网 · 纯本地离线</span></div>
+          <button type="button" class="sec-btn" id="btnReopenDisclaimer" style="width:100%; margin-top:12px;" data-i18n="reopenDisclaimer">重新查看免责声明</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- 悬浮底栏下方柔和渐隐护底 -->
   <div class="bottom-nav-fade" aria-hidden="true"></div>
@@ -1755,7 +2297,7 @@
         <button type="button" class="lang-chip" data-lang="ja">日本語</button>
         <button type="button" class="lang-chip" data-lang="ko">한국어</button>
       </div>
-      <button type="button" class="icon-pill-btn" id="btnModalTheme" style="height:28px;min-width:28px;">🌙</button>
+      <button type="button" class="icon-pill-btn" id="btnModalTheme" style="height:34px;min-width:34px;" aria-label="Toggle Day/Night Theme"></button>
     </div>
 
     <div class="modal-header">
@@ -1807,8 +2349,14 @@
           <span class="val" id="qThemeVal"></span>
         </div>
         <div class="choice-grid two" id="qThemeChoices">
-          <button type="button" class="choice-btn" data-theme-val="dark" data-i18n="themeDark">🌙 夜间模式</button>
-          <button type="button" class="choice-btn" data-theme-val="light" data-i18n="themeLight">☀️ 白天模式</button>
+          <button type="button" class="choice-btn" data-theme-val="dark">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <span data-i18n="themeDarkPlain">夜间模式</span>
+          </button>
+          <button type="button" class="choice-btn" data-theme-val="light">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+            <span data-i18n="themeLightPlain">白天模式</span>
+          </button>
         </div>
       </div>
 
@@ -1892,9 +2440,18 @@
       </div>
 
       <div class="export-btn-stack">
-        <button type="button" class="export-action-btn primary" id="btnDoSaveFile" data-i18n="btnSaveLocal">💾 保存到本地文件</button>
-        <button type="button" class="export-action-btn share-accent" id="btnDoShareFile" data-i18n="btnShareAsFile">📎 以文件转发给朋友</button>
-        <button type="button" class="export-action-btn" id="btnDoShareText" data-i18n="btnShareAsText">📤 以纯文本转发给朋友</button>
+        <button type="button" class="export-action-btn primary" id="btnDoSaveFile">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span data-i18n="btnSaveLocalClean">保存到本地文件</span>
+        </button>
+        <button type="button" class="export-action-btn share-accent" id="btnDoShareFile">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+          <span data-i18n="btnShareAsFileClean">以文件转发给朋友</span>
+        </button>
+        <button type="button" class="export-action-btn" id="btnDoShareText">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span data-i18n="btnShareAsTextClean">以纯文本转发给朋友</span>
+        </button>
       </div>
     </div>
     <div class="modal-actions" style="grid-template-columns:1fr;">
@@ -3389,6 +3946,100 @@
     delete I18N[langKey].announcements;
   }
 
+  /* ==================== v1.7.0 极简分级设置页多语言扩展 ==================== */
+  const I18N_V17 = {
+    'zh-CN': {
+      sgAppearance: '外观与语言', sgPrivacy: '偏好与数据', sgHelp: '说明与关于',
+      menuDisplay: '外观与字号', menuLanguage: '语言设置', menuPrivacy: '隐私与数据管理', menuAbout: '关于与免责声明',
+      dataActionsTitle: '历史数据操作',
+      sumAutoOn: '自动记录开', sumAutoOff: '自动记录关', sumDocsFmt: (n) => `${n} 项`
+    },
+    'zh-TW': {
+      sgAppearance: '外觀與語言', sgPrivacy: '偏好與資料', sgHelp: '說明與關於',
+      menuDisplay: '外觀與字號', menuLanguage: '語言設定', menuPrivacy: '隱私與資料管理', menuAbout: '關於與免責聲明',
+      dataActionsTitle: '歷史資料操作',
+      sumAutoOn: '自動記錄開', sumAutoOff: '自動記錄關', sumDocsFmt: (n) => `${n} 項`
+    },
+    'en': {
+      sgAppearance: 'Appearance & Language', sgPrivacy: 'Preferences & Data', sgHelp: 'Guide & About',
+      menuDisplay: 'Theme & Font Size', menuLanguage: 'Language', menuPrivacy: 'Privacy & Data', menuAbout: 'About & Disclaimer',
+      dataActionsTitle: 'History Data Actions',
+      sumAutoOn: 'Auto-save On', sumAutoOff: 'Auto-save Off', sumDocsFmt: (n) => `${n} items`
+    },
+    'ja': {
+      sgAppearance: '外観と言語', sgPrivacy: '設定とデータ', sgHelp: 'ガイドと情報',
+      menuDisplay: 'テーマと文字サイズ', menuLanguage: '言語設定', menuPrivacy: 'プライバシーとデータ', menuAbout: 'アプリ情報・免責事項',
+      dataActionsTitle: '履歴データの管理',
+      sumAutoOn: '自動保存 ON', sumAutoOff: '自動保存 OFF', sumDocsFmt: (n) => `${n} 件`
+    },
+    'ko': {
+      sgAppearance: '화면 및 언어', sgPrivacy: '환경설정 및 데이터', sgHelp: '가이드 및 정보',
+      menuDisplay: '테마 및 글꼴 크기', menuLanguage: '언어 설정', menuPrivacy: '개인정보 및 데이터', menuAbout: '정보 및 면책 조항',
+      dataActionsTitle: '기록 데이터 관리',
+      sumAutoOn: '자동 저장 켜짐', sumAutoOff: '자동 저장 꺼짐', sumDocsFmt: (n) => `${n}개`
+    }
+  };
+  for (const langKey of Object.keys(I18N_V17)) {
+    Object.assign(I18N[langKey], I18N_V17[langKey]);
+  }
+
+  /* ==================== v1.8.0 自定义背景图与 ui-ux-pro-max 文案扩展 ==================== */
+  const I18N_V18 = {
+    'zh-CN': {
+      menuWallpaper: '背景图片',
+      wpPreviewHint: '背景与卡片可读性实时预览',
+      wpPickBtn: '相册选图', wpClearBtn: '恢复纯色',
+      wpPresetTitle: '精选氛围背景',
+      wpNone: '默认', wpAurora: '极光', wpNebula: '星云', wpDawn: '晨曦', wpMist: '青岚', wpCustom: '自定义图片',
+      wpDimLabel: '背景遮罩浓度', wpBlurLabel: '背景柔和虚化', wpCardAlphaLabel: '卡片不透明度',
+      btnSaveLocalClean: '保存到本地文件', btnShareAsFileClean: '以文件转发给朋友', btnShareAsTextClean: '以纯文本转发给朋友',
+      toastWpApplied: '自定义背景图已应用并保存', toastWpCleared: '已恢复默认纯色背景', toastWpFail: '读取图片失败，请换一张图片重试'
+    },
+    'zh-TW': {
+      menuWallpaper: '背景圖片',
+      wpPreviewHint: '背景與卡片可讀性即時預覽',
+      wpPickBtn: '相簿選圖', wpClearBtn: '恢復純色',
+      wpPresetTitle: '精選氛圍背景',
+      wpNone: '預設', wpAurora: '極光', wpNebula: '星雲', wpDawn: '晨曦', wpMist: '青嵐', wpCustom: '自訂圖片',
+      wpDimLabel: '背景遮罩濃度', wpBlurLabel: '背景柔和虛化', wpCardAlphaLabel: '卡片不透明度',
+      btnSaveLocalClean: '儲存到本機檔案', btnShareAsFileClean: '以檔案轉發給朋友', btnShareAsTextClean: '以純文字轉發給朋友',
+      toastWpApplied: '自訂背景圖已套用並儲存', toastWpCleared: '已恢復預設純色背景', toastWpFail: '讀取圖片失敗，請換一張重試'
+    },
+    'en': {
+      menuWallpaper: 'Background Wallpaper',
+      wpPreviewHint: 'Live wallpaper & card readability preview',
+      wpPickBtn: 'Pick Photo', wpClearBtn: 'Reset Solid',
+      wpPresetTitle: 'Curated Ambient Wallpapers',
+      wpNone: 'Default', wpAurora: 'Aurora', wpNebula: 'Nebula', wpDawn: 'Dawn', wpMist: 'Mist', wpCustom: 'Custom Photo',
+      wpDimLabel: 'Scrim Dimming', wpBlurLabel: 'Background Blur', wpCardAlphaLabel: 'Card Opacity',
+      btnSaveLocalClean: 'Save to Local File', btnShareAsFileClean: 'Share as File Attachment', btnShareAsTextClean: 'Share as Plain Text',
+      toastWpApplied: 'Custom wallpaper applied & saved', toastWpCleared: 'Restored default solid background', toastWpFail: 'Failed to load image, please try another'
+    },
+    'ja': {
+      menuWallpaper: '背景画像',
+      wpPreviewHint: '背景とカード視認性のライブプレビュー',
+      wpPickBtn: '写真を選択', wpClearBtn: '単色に戻す',
+      wpPresetTitle: '厳選アンビエント背景',
+      wpNone: '標準', wpAurora: 'オーロラ', wpNebula: '星雲', wpDawn: '夜明け', wpMist: '青嵐', wpCustom: 'カスタム画像',
+      wpDimLabel: 'オーバーレイ濃さ', wpBlurLabel: '背景ぼかし', wpCardAlphaLabel: 'カード不透明度',
+      btnSaveLocalClean: '端末にファイル保存', btnShareAsFileClean: 'ファイルとして共有', btnShareAsTextClean: 'テキストとして共有',
+      toastWpApplied: 'カスタム背景を適用・保存しました', toastWpCleared: '標準の単色背景に戻しました', toastWpFail: '画像の読み込みに失敗しました'
+    },
+    'ko': {
+      menuWallpaper: '배경 이미지',
+      wpPreviewHint: '배경 및 카드 가독성 실시간 미리보기',
+      wpPickBtn: '사진 선택', wpClearBtn: '단색 복원',
+      wpPresetTitle: '추천 분위기 배경',
+      wpNone: '기본', wpAurora: '오로라', wpNebula: '성운', wpDawn: '새벽', wpMist: '청람', wpCustom: '사용자 사진',
+      wpDimLabel: '배경 어둡기(스크림)', wpBlurLabel: '배경 흐림 효과', wpCardAlphaLabel: '카드 불투명도',
+      btnSaveLocalClean: '기기에 파일로 저장', btnShareAsFileClean: '파일 첨부로 공유', btnShareAsTextClean: '텍스트로 공유',
+      toastWpApplied: '사용자 배경 이미지가 적용되었습니다', toastWpCleared: '기본 단색 배경으로 복원했습니다', toastWpFail: '이미지를 불러오지 못했습니다'
+    }
+  };
+  for (const langKey of Object.keys(I18N_V18)) {
+    Object.assign(I18N[langKey], I18N_V18[langKey]);
+  }
+
   /* ==================== 本地持久化 ==================== */
   const storage = {
     loadHistory() {
@@ -3447,6 +4098,11 @@
     autoSave: savedSettings.autoSave !== false,
     algo: VALID_ALGOS.includes(savedSettings.algo) ? savedSettings.algo : 'aes',
     wrapCarrier: !!savedSettings.wrapCarrier,
+    wpType: savedSettings.wpType || 'none',
+    wpDim: typeof savedSettings.wpDim === 'number' ? savedSettings.wpDim : 42,
+    wpBlur: typeof savedSettings.wpBlur === 'number' ? savedSettings.wpBlur : 4,
+    wpCardAlpha: typeof savedSettings.wpCardAlpha === 'number' ? savedSettings.wpCardAlpha : 86,
+    customBgUrl: '',
     dontRemindDraft: false,
     disclaimerAccepted: false,
     activeTab: 'cipher',
@@ -3469,7 +4125,11 @@
       skipDisclaimer: state.skipDisclaimer,
       autoSave: state.autoSave,
       algo: state.algo,
-      wrapCarrier: state.wrapCarrier
+      wrapCarrier: state.wrapCarrier,
+      wpType: state.wpType,
+      wpDim: state.wpDim,
+      wpBlur: state.wpBlur,
+      wpCardAlpha: state.wpCardAlpha
     });
   }
 
@@ -3842,6 +4502,9 @@
   wrapCarrierToggle.checked = state.wrapCarrier;
   toggleStartupDisclaimer.checked = !state.skipDisclaimer;
 
+  const SVG_MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  const SVG_SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>';
+
   /* ==================== 主题、字体与多语言同步 ==================== */
   let themeSwitchRaf = 0;
   function applyTheme(theme, save = true) {
@@ -3857,15 +4520,19 @@
     }
     root.setAttribute('data-theme', state.theme);
 
-    const icon = isLight ? '☀️' : '🌙';
-    document.getElementById('btnTopTheme').textContent = icon;
-    document.getElementById('btnModalTheme').textContent = icon;
+    const iconSvg = isLight ? SVG_SUN : SVG_MOON;
+    document.getElementById('btnTopTheme').innerHTML = iconSvg;
+    document.getElementById('btnModalTheme').innerHTML = iconSvg;
+    document.getElementById('btnTopTheme').setAttribute('aria-pressed', String(isLight));
     document.querySelectorAll('[data-theme-val]').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.themeVal === state.theme);
+      const act = btn.dataset.themeVal === state.theme;
+      btn.classList.toggle('active', act);
+      btn.setAttribute('aria-pressed', String(act));
     });
     const tLabel = isLight ? L().themeLightPlain : L().themeDarkPlain;
     document.getElementById('themeValText').textContent = tLabel;
     document.getElementById('qThemeVal').textContent = tLabel;
+    updateSettingsSummaries();
 
     if (changed) {
       // 强制浏览器在冻结状态下一次性提交本帧样式，再异步解锁过渡与同步原生状态栏
@@ -3898,6 +4565,7 @@
     document.querySelectorAll('[data-fs]').forEach(btn => {
       btn.classList.toggle('active', Math.abs(Number(btn.dataset.fs) - val) < 0.3);
     });
+    updateSettingsSummaries();
     if (save) persistSettings();
   }
 
@@ -4229,6 +4897,7 @@
 
     function isAnyModalOpen() {
       return !state.disclaimerAccepted
+        || settingsSubPage.classList.contains('open')
         || disclaimerModal.classList.contains('open')
         || quickStyleModal.classList.contains('open')
         || exportModal.classList.contains('open')
@@ -4429,6 +5098,7 @@
     autoSaveHistory.checked = state.autoSave;
     settingsAutoSave.checked = state.autoSave;
     persistSettings();
+    updateSettingsSummaries();
   }
   autoSaveHistory.addEventListener('change', () => syncAutoSaveToggle(autoSaveHistory.checked));
   settingsAutoSave.addEventListener('change', () => syncAutoSaveToggle(settingsAutoSave.checked));
@@ -4612,7 +5282,9 @@
     if (!list.length) {
       box.innerHTML = `
         <div class="empty-state">
-          <div class="es-icon">🗂️</div>
+          <div class="es-icon" aria-hidden="true" style="display:flex;justify-content:center;color:var(--muted);">
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          </div>
           <div style="font-weight:700; color:var(--text-2);">${escapeHtml(total ? t.emptySearchTitle : t.emptyHistTitle)}</div>
           <p>${escapeHtml(total ? t.emptySearchSub : t.emptyHistSub)}</p>
         </div>`;
@@ -4897,8 +5569,238 @@
     });
   });
 
-  /* ==================== Tab 3: 设置页（技术说明与快捷操作） ==================== */
+  /* ==================== Tab 3: 极简分级设置页 & 二级子页推入逻辑 ==================== */
+  const settingsSubPage = document.getElementById('settingsSubPage');
+  const subpageTitleEl = document.getElementById('subpageTitle');
+  let activeSettingsSub = null;
+
+  const WP_PRESETS = {
+    aurora: 'radial-gradient(circle at 18% 18%, rgba(45, 212, 191, 0.55), transparent 46%), radial-gradient(circle at 82% 76%, rgba(56, 189, 248, 0.45), transparent 50%), linear-gradient(150deg, #09131c 0%, #102a3c 48%, #0d3b46 100%)',
+    nebula: 'radial-gradient(circle at 24% 20%, rgba(168, 85, 247, 0.55), transparent 46%), radial-gradient(circle at 80% 78%, rgba(236, 72, 153, 0.45), transparent 52%), linear-gradient(155deg, #120c2b 0%, #2d1654 52%, #1d1238 100%)',
+    dawn:   'radial-gradient(circle at 20% 22%, rgba(251, 191, 36, 0.58), transparent 48%), radial-gradient(circle at 82% 78%, rgba(99, 102, 241, 0.52), transparent 52%), linear-gradient(155deg, #3b1c32 0%, #9d3b68 48%, #f59e0b 100%)',
+    mist:   'radial-gradient(circle at 22% 24%, rgba(56, 189, 248, 0.52), transparent 48%), radial-gradient(circle at 80% 74%, rgba(20, 184, 166, 0.48), transparent 52%), linear-gradient(155deg, #0c2738 0%, #165e6d 50%, #7dd3fc 100%)'
+  };
+
+  function getWallpaperLabel() {
+    const t = L();
+    if (state.wpType === 'custom' && state.customBgUrl) return t.wpCustom;
+    if (state.wpType === 'aurora') return t.wpAurora;
+    if (state.wpType === 'nebula') return t.wpNebula;
+    if (state.wpType === 'dawn') return t.wpDawn;
+    if (state.wpType === 'mist') return t.wpMist;
+    return t.wpNone;
+  }
+
+  function applyWallpaper(save = true) {
+    const root = document.documentElement;
+    const bgEl = document.getElementById('bgWallpaperLayer');
+    const pvImg = document.getElementById('wpPreviewImg');
+    const activeCustom = state.wpType === 'custom' && !!state.customBgUrl;
+    const presetCss = WP_PRESETS[state.wpType] || '';
+    const hasWp = activeCustom || !!presetCss;
+
+    root.style.setProperty('--bg-dim', (state.wpDim / 100).toFixed(2));
+    root.style.setProperty('--bg-blur', `${state.wpBlur}px`);
+    root.style.setProperty('--card-alpha', (state.wpCardAlpha / 100).toFixed(2));
+    root.classList.toggle('has-wallpaper', hasWp);
+
+    const bgImageVal = activeCustom ? `url("${state.customBgUrl}")` : (presetCss || 'none');
+    bgEl.style.backgroundImage = bgImageVal;
+    if (pvImg) pvImg.style.backgroundImage = bgImageVal;
+
+    document.getElementById('wpDimSlider').value = state.wpDim;
+    document.getElementById('wpDimVal').textContent = `${state.wpDim}%`;
+    document.getElementById('wpBlurSlider').value = state.wpBlur;
+    document.getElementById('wpBlurVal').textContent = `${state.wpBlur}px`;
+    document.getElementById('wpCardAlphaSlider').value = state.wpCardAlpha;
+    document.getElementById('wpCardAlphaVal').textContent = `${state.wpCardAlpha}%`;
+
+    document.querySelectorAll('#wpPresetsGrid .wp-preset-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.wp === state.wpType);
+    });
+    const wpLabel = getWallpaperLabel();
+    const wpPresetValEl = document.getElementById('wpPresetVal');
+    if (wpPresetValEl) wpPresetValEl.textContent = wpLabel;
+    updateSettingsSummaries();
+    if (save) persistSettings();
+  }
+
+  function loadSavedCustomBackground() {
+    let url = '';
+    if (hasAndroid && window.AndroidBridge.loadCustomBackground) {
+      url = window.AndroidBridge.loadCustomBackground() || '';
+    } else {
+      try { url = localStorage.getItem('tcp_custom_bg') || ''; } catch {}
+    }
+    state.customBgUrl = url;
+    if (state.wpType === 'custom' && !url) state.wpType = 'none';
+  }
+
+  window.__onNativeBgResult = (status) => {
+    if (status === 'ok') {
+      loadSavedCustomBackground();
+      if (state.customBgUrl) {
+        state.wpType = 'custom';
+        applyWallpaper(true);
+        showToast(L().toastWpApplied, 'ok');
+      } else {
+        showToast(L().toastWpFail, 'err');
+      }
+    } else if (status === 'error') {
+      showToast(L().toastWpFail, 'err');
+    }
+  };
+
+  document.getElementById('btnPickWallpaper').addEventListener('click', () => {
+    haptic();
+    if (hasAndroid && window.AndroidBridge.pickBackgroundImage) {
+      window.AndroidBridge.pickBackgroundImage();
+      return;
+    }
+    document.getElementById('bgFileInput').click();
+  });
+
+  document.getElementById('bgFileInput').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 1280;
+        let w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          const s = Math.min(maxDim / w, maxDim / h);
+          w = Math.max(1, Math.round(w * s));
+          h = Math.max(1, Math.round(h * s));
+        }
+        const cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        cv.getContext('2d').drawImage(img, 0, 0, w, h);
+        const dataUrl = cv.toDataURL('image/jpeg', 0.82);
+        try { localStorage.setItem('tcp_custom_bg', dataUrl); } catch {}
+        state.customBgUrl = dataUrl;
+        state.wpType = 'custom';
+        applyWallpaper(true);
+        showToast(L().toastWpApplied, 'ok');
+      };
+      img.onerror = () => showToast(L().toastWpFail, 'err');
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById('btnClearWallpaper').addEventListener('click', () => {
+    haptic();
+    state.wpType = 'none';
+    state.customBgUrl = '';
+    if (hasAndroid && window.AndroidBridge.clearCustomBackground) {
+      window.AndroidBridge.clearCustomBackground();
+    } else {
+      try { localStorage.removeItem('tcp_custom_bg'); } catch {}
+    }
+    applyWallpaper(true);
+    showToast(L().toastWpCleared, 'ok');
+  });
+
+  document.querySelectorAll('#wpPresetsGrid .wp-preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      haptic();
+      state.wpType = btn.dataset.wp;
+      applyWallpaper(true);
+    });
+  });
+  document.getElementById('wpDimSlider').addEventListener('input', e => { state.wpDim = Number(e.target.value); applyWallpaper(true); });
+  document.getElementById('wpBlurSlider').addEventListener('input', e => { state.wpBlur = Number(e.target.value); applyWallpaper(true); });
+  document.getElementById('wpCardAlphaSlider').addEventListener('input', e => { state.wpCardAlpha = Number(e.target.value); applyWallpaper(true); });
+
+  function getSubPageTitle(sub) {
+    const t = L();
+    if (sub === 'display') return t.menuDisplay;
+    if (sub === 'wallpaper') return t.menuWallpaper;
+    if (sub === 'language') return t.menuLanguage;
+    if (sub === 'privacy') return t.menuPrivacy;
+    if (sub === 'docs') return t.settingsDocsTitle;
+    if (sub === 'about') return t.menuAbout;
+    return t.navSettings;
+  }
+
+  function updateSettingsSummaries() {
+    const t = L();
+    const themeTxt = state.theme === 'light' ? t.themeLightPlain : t.themeDarkPlain;
+    const elDisp = document.getElementById('sumDisplay');
+    const elWp = document.getElementById('sumWallpaper');
+    const elLang = document.getElementById('sumLanguage');
+    const elPriv = document.getElementById('sumPrivacy');
+    const elDocs = document.getElementById('sumDocs');
+    const elAbout = document.getElementById('sumAbout');
+    if (elDisp) elDisp.textContent = `${themeTxt} · ${state.fontSize}px`;
+    if (elWp) elWp.textContent = getWallpaperLabel();
+    const elWpVal = document.getElementById('wpPresetVal');
+    if (elWpVal) elWpVal.textContent = getWallpaperLabel();
+    if (elLang) elLang.textContent = t.langFull;
+    if (elPriv) elPriv.textContent = state.autoSave ? t.sumAutoOn : t.sumAutoOff;
+    if (elDocs) elDocs.textContent = t.sumDocsFmt((t.docItems || []).length);
+    if (elAbout) elAbout.textContent = document.getElementById('infoVersion').textContent;
+    if (activeSettingsSub) subpageTitleEl.textContent = getSubPageTitle(activeSettingsSub);
+  }
+
+  function openSettingsSub(sub) {
+    haptic();
+    activeSettingsSub = sub;
+    subpageTitleEl.textContent = getSubPageTitle(sub);
+    document.querySelectorAll('#settingsSubPage .sub-panel').forEach(p => {
+      p.classList.toggle('active', p.dataset.sub === sub);
+    });
+    if (sub === 'docs') renderSettingsDocs();
+    settingsSubPage.classList.add('open');
+    settingsSubPage.setAttribute('aria-hidden', 'false');
+    const scroller = settingsSubPage.querySelector('.subpage-scroll');
+    if (scroller) scroller.scrollTop = 0;
+  }
+
+  function closeSettingsSub() {
+    if (!settingsSubPage.classList.contains('open')) return;
+    haptic();
+    activeSettingsSub = null;
+    settingsSubPage.classList.remove('open');
+    settingsSubPage.setAttribute('aria-hidden', 'true');
+    updateSettingsSummaries();
+  }
+
+  document.querySelectorAll('[data-open-sub]').forEach(btn => {
+    btn.addEventListener('click', () => openSettingsSub(btn.dataset.openSub));
+  });
+  document.getElementById('btnSubBack').addEventListener('click', closeSettingsSub);
+
+  // 支持二级设置页左边缘向右滑返回一级设置列表
+  (() => {
+    let edgeStartX = 0, edgeStartY = 0, edgeActive = false;
+    settingsSubPage.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      const t = e.touches[0];
+      if (t.clientX <= 36) {
+        edgeActive = true;
+        edgeStartX = t.clientX;
+        edgeStartY = t.clientY;
+      } else {
+        edgeActive = false;
+      }
+    }, { passive: true });
+    settingsSubPage.addEventListener('touchend', (e) => {
+      if (!edgeActive) return;
+      edgeActive = false;
+      const t = e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      const dx = t.clientX - edgeStartX;
+      const dy = Math.abs(t.clientY - edgeStartY);
+      if (dx > 64 && dx > dy * 1.4) closeSettingsSub();
+    }, { passive: true });
+  })();
+
   function renderSettingsDocs() {
+    updateSettingsSummaries();
     const docs = L().docItems || [];
     const box = document.getElementById('settingsDocsList');
     if (!box) return;
@@ -4936,6 +5838,10 @@
     exportModal.classList.add('open');
   });
 
+  document.getElementById('btnSettingsClearHist').addEventListener('click', () => {
+    document.getElementById('btnClearHistory').click();
+  });
+
   document.getElementById('btnResetPrefs').addEventListener('click', () => {
     haptic();
     applyTheme('dark', false);
@@ -4943,6 +5849,7 @@
     state.skipDisclaimer = false;
     toggleStartupDisclaimer.checked = true;
     persistSettings();
+    updateSettingsSummaries();
     showToast(L().toastPrefsReset, 'ok');
   });
 
@@ -4977,6 +5884,7 @@
     if (quickStyleModal.classList.contains('open')) { quickStyleModal.classList.remove('open'); return 'handled'; }
     if (disclaimerModal.classList.contains('open')) { disclaimerModal.classList.remove('open'); return 'handled'; }
     if (detailModal.classList.contains('open')) { closeDetailModal(); return 'handled'; }
+    if (settingsSubPage.classList.contains('open')) { closeSettingsSub(); return 'handled'; }
     if (state.activeTab !== 'cipher') { switchTab('cipher'); return 'handled'; }
     const now = Date.now();
     if (now - lastBackTs < 1800) return 'exit';
@@ -4986,9 +5894,11 @@
   };
 
   /* ==================== 初始化 ==================== */
+  loadSavedCustomBackground();
   applyFontSize(state.fontSize, false);
   applyTheme(state.theme, false);
   applyLanguage(state.lang, false);
+  applyWallpaper(false);
 
   if (state.skipDisclaimer) {
     state.disclaimerAccepted = true;
