@@ -1222,6 +1222,142 @@
     gap: 6px;
     min-height: 40px;
   }
+
+  /* ==================== 文件加解密 & 图片伪装（图种）样式 ==================== */
+  .ws-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .ws-tab {
+    border: 1px solid var(--border);
+    background: var(--card-solid);
+    color: var(--text-2);
+    border-radius: 12px;
+    min-height: 44px;
+    padding: 8px 10px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+  }
+  .ws-tab.active {
+    background: var(--accent-soft);
+    border-color: var(--border-strong);
+    color: var(--accent);
+  }
+  .file-drop-zone {
+    width: 100%;
+    border: 1.5px dashed var(--border-strong);
+    background: var(--input-bg);
+    border-radius: 14px;
+    padding: 20px 14px;
+    text-align: center;
+    cursor: pointer;
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+  }
+  .file-drop-zone:active { background: var(--subtle-hover); }
+  .file-drop-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .file-drop-title { font-size: 0.95rem; font-weight: 700; color: var(--text); }
+  .file-drop-sub { font-size: 0.78rem; color: var(--muted); }
+  .file-picked-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: 12px;
+    background: var(--input-bg);
+    border: 1px solid var(--border-strong);
+  }
+  .file-picked-info { min-width: 0; flex: 1; }
+  .file-picked-name {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .file-picked-meta { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+  .pwd-strength-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    margin-top: 7px;
+  }
+  .pwd-seg {
+    height: 4px;
+    border-radius: 99px;
+    background: var(--border);
+  }
+  .pwd-seg.weak { background: var(--err); }
+  .pwd-seg.med  { background: var(--warn); }
+  .pwd-seg.strong { background: var(--ok); }
+  .cover-box {
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 12px;
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+  }
+  .cover-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .cover-thumb {
+    width: 68px;
+    height: 46px;
+    border-radius: 8px;
+    flex-shrink: 0;
+    background: linear-gradient(150deg, #1e325c 0%, #6b4e71 38%, #d9826c 72%, #f7c98b 100%);
+    background-size: cover;
+    background-position: center;
+    border: 1px solid var(--border);
+  }
+  .cover-tip {
+    margin-top: 8px;
+    padding: 7px 9px;
+    border-radius: 8px;
+    background: var(--warn-soft);
+    color: var(--warn-text);
+    font-size: 0.76rem;
+    line-height: 1.45;
+  }
+  .prog-track {
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    margin: 10px 0 8px;
+  }
+  .prog-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: var(--accent-grad);
+    transition: width 0.12s linear;
+  }
   .sm-title {
     font-size: 0.96rem;
     font-weight: 600;
@@ -1758,8 +1894,20 @@
   <!-- 三栏页面主体（支持左右跟手滑动切换） -->
   <main class="pages" id="pagesViewport">
     <div class="pages-track" id="pagesTrack">
-    <!-- ==================== Tab 1: 加解密 ==================== -->
+    <!-- ==================== Tab 1: 加解密（文本 / 文件双工作台） ==================== -->
     <section id="page-cipher" class="page active">
+      <div class="ws-switch" role="tablist">
+        <button type="button" class="ws-tab active" id="wsTextBtn" data-ws="text" aria-selected="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span data-i18n="wsText">文本加解密</span>
+        </button>
+        <button type="button" class="ws-tab" id="wsFileBtn" data-ws="file" aria-selected="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><path d="M12 11v6"/><path d="M9 14h6"/></svg>
+          <span data-i18n="wsFile">文件加解密</span>
+        </button>
+      </div>
+
+      <div id="textWorkspace">
       <div class="segment" role="tablist">
         <button type="button" class="seg-btn active" id="segEncrypt">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
@@ -1920,6 +2068,153 @@
           <button type="button" class="sec-btn" id="btnSendReverse" style="width:100%;">送去解密测试</button>
         </div>
       </div>
+      </div><!-- /#textWorkspace -->
+
+      <!-- ==================== 文件加解密 & 图片伪装工作台 ==================== -->
+      <div id="fileWorkspace" style="display:none;">
+        <div class="segment" role="tablist">
+          <button type="button" class="seg-btn active" id="fSegEncrypt">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span data-i18n="fSegEncrypt">加密文件</span>
+          </button>
+          <button type="button" class="seg-btn" id="fSegDecrypt">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+            <span data-i18n="fSegDecrypt">解密文件</span>
+          </button>
+        </div>
+
+        <!-- 选择文件卡 -->
+        <div class="card">
+          <div class="card-head" style="margin-bottom:8px;">
+            <span class="card-title" data-i18n="fPickCardTitle">目标文件</span>
+            <span class="card-sub" data-i18n="fPickCardSub">64KB 流式分块 · 零存储权限</span>
+          </div>
+
+          <button type="button" class="file-drop-zone" id="btnPickFileZone">
+            <div class="file-drop-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </div>
+            <div class="file-drop-title" data-i18n="fDropTitle">点击选择任意文件</div>
+            <div class="file-drop-sub" data-i18n="fDropSub">支持图片、视频、PDF、压缩包或加密文件 / 图种</div>
+          </button>
+
+          <div class="file-picked-bar" id="filePickedBar" style="display:none;">
+            <div class="file-picked-info">
+              <div class="file-picked-name" id="filePickedName"></div>
+              <div class="file-picked-meta" id="filePickedMeta"></div>
+            </div>
+            <button type="button" class="mini-btn" id="btnRepickFile" data-i18n="fRepick">更换</button>
+          </div>
+        </div>
+
+        <!-- 算法、密码与图片伪装配置 -->
+        <div class="card">
+          <div class="field" id="fileAlgoField">
+            <div class="field-label">
+              <span data-i18n="fAlgoLabel">文件加密算法</span>
+              <span class="algo-spec-pill" id="fileAlgoSpecPill">AES-256-GCM</span>
+            </div>
+            <div class="algo-grid" id="fileAlgoGrid" style="margin-bottom:0;">
+              <button type="button" class="algo-btn active" data-falgo="aes">AES-256</button>
+              <button type="button" class="algo-btn" data-falgo="chacha20">ChaCha20</button>
+              <button type="button" class="algo-btn" data-falgo="twofish">Twofish</button>
+              <button type="button" class="algo-btn" data-falgo="sm4" data-i18n="algoSm4">国密 SM4</button>
+            </div>
+          </div>
+
+          <div class="algo-auto-note" id="fileDecryptAutoNote" style="display:none; margin-top:0; margin-bottom:12px;" data-i18n="fAutoDecryptNote">
+            自动识别 AES-256 / ChaCha20 / Twofish / 国密 SM4，同时自动兼容 .tcenc 文件与图片伪装（图种），并还原原始文件名。
+          </div>
+
+          <div class="field">
+            <div class="field-label">
+              <span data-i18n="fPassLabel">文件密码（必填）</span>
+              <span class="hint" id="fPassStrengthHint"></span>
+            </div>
+            <div class="input-wrap">
+              <input type="password" id="filePassInput" style="padding-right: 42px;" />
+              <button type="button" class="eye-btn" id="btnToggleFilePass" aria-label="Show or hide file password">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <div class="pwd-strength-bar" id="filePwdBar" aria-hidden="true">
+              <div class="pwd-seg" id="fPwdSeg1"></div>
+              <div class="pwd-seg" id="fPwdSeg2"></div>
+              <div class="pwd-seg" id="fPwdSeg3"></div>
+            </div>
+          </div>
+
+          <!-- 图片伪装（图种）选项，仅加密时展示 -->
+          <div id="fileDisguiseBlock">
+            <div class="switch-row">
+              <div>
+                <div style="font-weight:600; color:var(--text);" data-i18n="fDisguiseTitle">伪装成普通图片（图种）</div>
+                <div style="font-size:0.76rem; color:var(--muted);" data-i18n="fDisguiseSub">输出正常可浏览的 .jpg 照片，本软件可自动解出原文件</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="fileDisguiseToggle" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="cover-box" id="fileCoverBox" style="display:none;">
+              <div class="cover-row">
+                <div class="cover-thumb" id="fileCoverThumb"></div>
+                <div style="flex:1; min-width:0;">
+                  <div style="font-size:0.84rem; font-weight:700; color:var(--text);" id="fileCoverName" data-i18n="fCoverDefault">内置默认风景封面</div>
+                  <div class="mini-bar" style="margin-top:6px;">
+                    <button type="button" class="mini-btn" id="btnPickCover" data-i18n="fPickCover">自选封面图</button>
+                    <button type="button" class="mini-btn" id="btnResetCover" data-i18n="fUseDefaultCover">用默认图</button>
+                  </div>
+                </div>
+              </div>
+              <div class="cover-tip" data-i18n="fCoverTip">提示：通过微信 / QQ 发送图种给朋友时，请务必勾选「原图」，以免平台压缩导致隐藏文件丢失。</div>
+            </div>
+
+            <div class="field" style="margin-top:12px;">
+              <div class="field-label">
+                <span data-i18n="fOutNameLabel">自定义输出文件名（可选）</span>
+                <span class="hint" data-i18n="fOutNameHint">留空自动命名，原始文件名已加密隐藏</span>
+              </div>
+              <input type="text" id="fileOutNameInput" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 执行按钮 -->
+        <button type="button" class="primary-btn" id="btnFileExecute">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="M12 2L4 5v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V5l-8-3z"/></svg>
+          <span id="btnFileExecuteText">开始流式加密文件</span>
+        </button>
+
+        <!-- 实时进度卡 -->
+        <div class="card" id="fileProgressCard" style="display:none;">
+          <div class="card-head" style="margin-bottom:4px;">
+            <span class="card-title" id="fileProgLabel">正在流式处理...</span>
+            <span class="val" id="fileProgPct" style="font-weight:800; color:var(--accent);">0%</span>
+          </div>
+          <div class="prog-track"><div class="prog-fill" id="fileProgFill"></div></div>
+          <button type="button" class="sec-btn" id="btnFileCancel" style="width:100%; color:var(--err);" data-i18n="cancel">取消</button>
+        </div>
+
+        <!-- 完成结果卡 -->
+        <div class="card" id="fileResultCard" style="display:none;">
+          <div class="card-head">
+            <span class="card-title" style="color:var(--ok-text);" id="fileResTitle">处理完成</span>
+            <span class="algo-spec-pill" id="fileResAlgoBadge">AES-256-GCM</span>
+          </div>
+          <div class="file-picked-bar" style="border-color:rgba(45,212,160,0.38);">
+            <div class="file-picked-info">
+              <div class="file-picked-name" id="fileResName"></div>
+              <div class="file-picked-meta" id="fileResMeta"></div>
+            </div>
+          </div>
+          <div class="out-actions">
+            <button type="button" class="sec-btn accent-outline" id="btnFileSaveLocal" data-i18n="fSavePhone">保存到手机</button>
+            <button type="button" class="sec-btn ok-outline" id="btnFileShareFriend" data-i18n="shareFriend">转发给朋友</button>
+          </div>
+        </div>
+      </div><!-- /#fileWorkspace -->
     </section>
 
     <!-- ==================== Tab 2: 历史记录 ==================== -->
@@ -2242,7 +2537,7 @@
           <div class="card-head">
             <span class="card-title" data-i18n="aboutTitle">应用内核与合规声明</span>
           </div>
-          <div class="about-kv"><span data-i18n="aboutVer">应用版本</span><span id="infoVersion">v1.8.0</span></div>
+          <div class="about-kv"><span data-i18n="aboutVer">应用版本</span><span id="infoVersion">v1.9.0</span></div>
           <div class="about-kv"><span data-i18n="aboutAlgo">支持算法</span><span>AES-256 · ChaCha20 · Twofish · SM4</span></div>
           <div class="about-kv"><span data-i18n="aboutEncoders">进制与编码</span><span>Bin · Oct · Dec · Hex · Base64 · URL</span></div>
           <div class="about-kv"><span data-i18n="aboutKdf">密钥派生</span><span>PBKDF2-HMAC-SHA256 (60,000)</span></div>
@@ -4040,6 +4335,190 @@
     Object.assign(I18N[langKey], I18N_V18[langKey]);
   }
 
+  /* ==================== v1.9.0 文件加解密与图片伪装（图种）五国语言扩展 ==================== */
+  const I18N_V19 = {
+    'zh-CN': {
+      wsText: '文本加解密', wsFile: '文件加解密',
+      fSegEncrypt: '加密文件', fSegDecrypt: '解密文件',
+      fPickCardTitle: '目标文件', fPickCardSub: '64KB 流式分块 · 零存储权限',
+      fDropTitle: '点击选择任意文件', fDropSub: '支持图片、视频、PDF、压缩包、.tcenc 或图种照片',
+      fRepick: '更换',
+      fAlgoLabel: '文件加密算法',
+      fAutoDecryptNote: '自动识别 AES-256 / ChaCha20 / Twofish / 国密 SM4，同时自动兼容 .tcenc 文件与图片伪装（图种），并还原原始文件名。',
+      fPassLabel: '文件密码（必填）', fPassPh: '请输入用于加密或解密文件的密码',
+      pwdWeak: '弱', pwdMed: '中', pwdStrong: '强',
+      fDisguiseTitle: '伪装成普通图片（图种）',
+      fDisguiseSub: '输出正常可浏览的 .jpg 照片，本软件可自动解出原文件',
+      fCoverDefault: '内置默认风景封面', fPickCover: '自选封面图', fUseDefaultCover: '用默认图',
+      fCoverTip: '提示：通过微信 / QQ 发送图种给朋友时，请务必勾选「原图」，以免平台压缩导致隐藏文件丢失。',
+      fOutNameLabel: '自定义输出文件名（可选）', fOutNameHint: '留空自动命名，原始文件名已加密隐藏',
+      fOutNamePh: '例：backup 或 vacation（自动补全后缀）',
+      fBtnEnc: (name) => `${name} 开始加密文件`, fBtnDec: '智能识别并解密文件',
+      fProgEnc: '正在流式加密文件...', fProgDec: '正在流式验证并解密...',
+      fResEncDone: '文件加密完成', fResDecDone: '文件解密还原完成',
+      fResDisguisedTag: '图片伪装 (.jpg)', fResNormalTag: '加密文件 (.tcenc)', fResRestoredTag: '已还原原文件',
+      fSavePhone: '保存到手机',
+      toastFilePicked: '已选择文件', toastFileNeedApk: '流式大文件与图种引擎需在 Android APK 中运行',
+      toastFileNoPick: '请先点击选择需要处理的文件', toastFileNoPass: '请填写文件加密/解密密码',
+      toastFileEncOk: '文件加密成功，可保存到手机或直接转发好友',
+      toastFileDecOk: '文件解密成功，原始文件名已自动还原',
+      toastFileCancelled: '已取消文件处理',
+      toastCoverOk: '已应用自定义图种封面', toastCoverReset: '已切回默认风景封面',
+      errFileMap: {
+        ERR_FILE_NONE: '请先选择需要处理的文件',
+        ERR_FILE_NOPASS: '请输入文件密码',
+        ERR_FILE_AUTH: '文件认证失败：密码错误或文件已被篡改',
+        ERR_FILE_NOT_TCF: '未检测到加密标记（若为图种，请确认传输时发送的是原图）',
+        ERR_FILE_TRUNCATED: '加密文件不完整或传输被截断',
+        ERR_FILE_CANCELLED: '已取消处理',
+        ERR_FILE_FAIL: '文件处理失败，请重试'
+      }
+    },
+    'zh-TW': {
+      wsText: '文字加解密', wsFile: '檔案加解密',
+      fSegEncrypt: '加密檔案', fSegDecrypt: '解密檔案',
+      fPickCardTitle: '目標檔案', fPickCardSub: '64KB 串流分塊 · 零儲存權限',
+      fDropTitle: '點擊選擇任意檔案', fDropSub: '支援圖片、影片、PDF、壓縮檔、.tcenc 或圖種照片',
+      fRepick: '更換',
+      fAlgoLabel: '檔案加密演算法',
+      fAutoDecryptNote: '自動辨識 AES-256 / ChaCha20 / Twofish / 國密 SM4，同時自動相容 .tcenc 與圖片偽裝（圖種）並還原原始檔名。',
+      fPassLabel: '檔案密碼（必填）', fPassPh: '請輸入加密或解密檔案用的密碼',
+      pwdWeak: '弱', pwdMed: '中', pwdStrong: '強',
+      fDisguiseTitle: '偽裝成普通圖片（圖種）',
+      fDisguiseSub: '輸出可正常瀏覽的 .jpg 照片，本軟體可自動解出原檔',
+      fCoverDefault: '內建預設風景封面', fPickCover: '自選封面圖', fUseDefaultCover: '用預設圖',
+      fCoverTip: '提示：透過 LINE / 微信傳送圖種給朋友時，請務必勾選「原圖」，避免平台壓縮裁掉隱藏資料。',
+      fOutNameLabel: '自訂輸出檔名（選填）', fOutNameHint: '留空自動命名，原檔名已加密隱藏',
+      fOutNamePh: '例：backup 或 photo（自動補齊副檔名）',
+      fBtnEnc: (name) => `${name} 開始加密檔案`, fBtnDec: '自動辨識並解密檔案',
+      fProgEnc: '正在串流加密檔案...', fProgDec: '正在串流驗證並解密...',
+      fResEncDone: '檔案加密完成', fResDecDone: '檔案解密還原完成',
+      fResDisguisedTag: '圖片偽裝 (.jpg)', fResNormalTag: '加密檔案 (.tcenc)', fResRestoredTag: '已還原原檔',
+      fSavePhone: '儲存到手機',
+      toastFilePicked: '已選擇檔案', toastFileNeedApk: '串流大檔與圖種引擎需於 Android APK 中運行',
+      toastFileNoPick: '請先點擊選擇要處理的檔案', toastFileNoPass: '請填寫檔案密碼',
+      toastFileEncOk: '檔案加密成功，可儲存到手機或轉發好友',
+      toastFileDecOk: '檔案解密成功，原始檔名已自動還原',
+      toastFileCancelled: '已取消檔案處理',
+      toastCoverOk: '已套用自訂圖種封面', toastCoverReset: '已切回預設風景封面',
+      errFileMap: {
+        ERR_FILE_NONE: '請先選擇檔案', ERR_FILE_NOPASS: '請輸入檔案密碼',
+        ERR_FILE_AUTH: '檔案認證失敗：密碼錯誤或檔案已被竄改',
+        ERR_FILE_NOT_TCF: '未偵測到加密標記（若為圖種，請確認傳送的是原圖）',
+        ERR_FILE_TRUNCATED: '加密檔案不完整或傳輸遭截斷',
+        ERR_FILE_CANCELLED: '已取消處理', ERR_FILE_FAIL: '檔案處理失敗，請重試'
+      }
+    },
+    'en': {
+      wsText: 'Text Cipher', wsFile: 'File Cipher',
+      fSegEncrypt: 'Encrypt File', fSegDecrypt: 'Decrypt File',
+      fPickCardTitle: 'Target File', fPickCardSub: '64KB Streaming · Zero Storage Perm',
+      fDropTitle: 'Tap to Choose Any File', fDropSub: 'Photos, videos, PDFs, ZIPs, .tcenc, or disguised images',
+      fRepick: 'Change',
+      fAlgoLabel: 'File Encryption Cipher',
+      fAutoDecryptNote: 'Auto-detects AES-256, ChaCha20, Twofish, or SM4, supports both .tcenc and image-disguised polyglots, and restores the original filename.',
+      fPassLabel: 'File Password (Required)', fPassPh: 'Enter password for file encryption/decryption',
+      pwdWeak: 'Weak', pwdMed: 'Medium', pwdStrong: 'Strong',
+      fDisguiseTitle: 'Disguise as Normal Photo (Polyglot)',
+      fDisguiseSub: 'Outputs a valid viewable .jpg photo containing your encrypted file',
+      fCoverDefault: 'Built-in Scenic Cover', fPickCover: 'Pick Cover', fUseDefaultCover: 'Default',
+      fCoverTip: 'Tip: Send as "Original / Uncompressed" in chat apps so the hidden payload is not stripped.',
+      fOutNameLabel: 'Custom Output Name (Optional)', fOutNameHint: 'Original filename is encrypted inside header',
+      fOutNamePh: 'e.g. backup or trip (extension auto-appended)',
+      fBtnEnc: (name) => `Encrypt File (${name})`, fBtnDec: 'Auto-Detect & Decrypt File',
+      fProgEnc: 'Streaming encryption...', fProgDec: 'Verifying & streaming decryption...',
+      fResEncDone: 'File Encrypted', fResDecDone: 'File Decrypted & Restored',
+      fResDisguisedTag: 'Image Disguise (.jpg)', fResNormalTag: 'Encrypted (.tcenc)', fResRestoredTag: 'Restored',
+      fSavePhone: 'Save to Device',
+      toastFilePicked: 'File selected', toastFileNeedApk: 'Streaming file & polyglot engine runs in the Android APK',
+      toastFileNoPick: 'Please select a file first', toastFileNoPass: 'Please enter a file password',
+      toastFileEncOk: 'File encrypted! Save locally or share with friends',
+      toastFileDecOk: 'File decrypted with original filename restored',
+      toastFileCancelled: 'File operation cancelled',
+      toastCoverOk: 'Custom cover image applied', toastCoverReset: 'Restored default cover image',
+      errFileMap: {
+        ERR_FILE_NONE: 'Please pick a file first', ERR_FILE_NOPASS: 'Please enter a password',
+        ERR_FILE_AUTH: 'Authentication failed: wrong password or corrupted file',
+        ERR_FILE_NOT_TCF: 'No encrypted file signature found (ensure original photo was sent)',
+        ERR_FILE_TRUNCATED: 'Encrypted file is incomplete or truncated',
+        ERR_FILE_CANCELLED: 'Operation cancelled', ERR_FILE_FAIL: 'File operation failed'
+      }
+    },
+    'ja': {
+      wsText: 'テキスト暗号', wsFile: 'ファイル暗号',
+      fSegEncrypt: 'ファイル暗号化', fSegDecrypt: 'ファイル復号',
+      fPickCardTitle: '対象ファイル', fPickCardSub: '64KB ストリーム処理・権限不要',
+      fDropTitle: 'タップしてファイルを選択', fDropSub: '画像・動画・PDF・ZIP・.tcenc・偽装画像に対応',
+      fRepick: '変更',
+      fAlgoLabel: 'ファイル暗号方式',
+      fAutoDecryptNote: 'AES-256 / ChaCha20 / Twofish / SM4 と .tcenc / 画像偽装を自動判別し、元のファイル名まで復元します。',
+      fPassLabel: 'ファイルパスワード（必須）', fPassPh: '暗号化・復号に使うパスワードを入力',
+      pwdWeak: '弱', pwdMed: '中', pwdStrong: '強',
+      fDisguiseTitle: '普通の写真に偽装（ポリグロット）',
+      fDisguiseSub: '普通に閲覧できる .jpg 写真の末尾に暗号ファイルを隠します',
+      fCoverDefault: '内蔵デフォルト風景カバー', fPickCover: 'カバー選択', fUseDefaultCover: '標準に戻す',
+      fCoverTip: '注意：チャットで送る際は圧縮されないよう必ず「オリジナル（原画）」で送信してください。',
+      fOutNameLabel: '出力ファイル名（任意）', fOutNameHint: '空欄なら自動命名（元ファイル名は暗号化保護）',
+      fOutNamePh: '例：backup（拡張子は自動付与）',
+      fBtnEnc: (name) => `${name} でファイルを暗号化`, fBtnDec: '自動判別してファイルを復号',
+      fProgEnc: 'ストリーム暗号化中...', fProgDec: '検証・ストリーム復号中...',
+      fResEncDone: 'ファイル暗号化完了', fResDecDone: 'ファイル復号完了',
+      fResDisguisedTag: '画像偽装 (.jpg)', fResNormalTag: '暗号ファイル (.tcenc)', fResRestoredTag: '復元済',
+      fSavePhone: '端末に保存',
+      toastFilePicked: 'ファイルを選択しました', toastFileNeedApk: 'ファイル暗号化は Android APK 内で動作します',
+      toastFileNoPick: '先にファイルを選択してください', toastFileNoPass: 'パスワードを入力してください',
+      toastFileEncOk: 'ファイル暗号化完了。保存または共有できます',
+      toastFileDecOk: '元のファイル名で復号しました',
+      toastFileCancelled: '処理をキャンセルしました',
+      toastCoverOk: 'カスタムカバー画像を適用しました', toastCoverReset: '標準カバー画像に戻しました',
+      errFileMap: {
+        ERR_FILE_NONE: 'ファイルを選択してください', ERR_FILE_NOPASS: 'パスワードを入力してください',
+        ERR_FILE_AUTH: '認証失敗：パスワードが違うかファイルが破損しています',
+        ERR_FILE_NOT_TCF: '暗号データが見つかりません（原画で送信されたか確認してください）',
+        ERR_FILE_TRUNCATED: '暗号ファイルが不完全です',
+        ERR_FILE_CANCELLED: 'キャンセルされました', ERR_FILE_FAIL: 'ファイル処理に失敗しました'
+      }
+    },
+    'ko': {
+      wsText: '텍스트 암호', wsFile: '파일 암호',
+      fSegEncrypt: '파일 암호화', fSegDecrypt: '파일 복호화',
+      fPickCardTitle: '대상 파일', fPickCardSub: '64KB 스트리밍 · 권한 없음',
+      fDropTitle: '탭하여 파일 선택', fDropSub: '사진, 동영상, PDF, ZIP, .tcenc 또는 위장 사진 지원',
+      fRepick: '변경',
+      fAlgoLabel: '파일 암호화 알고리즘',
+      fAutoDecryptNote: 'AES-256 / ChaCha20 / Twofish / SM4 및 .tcenc / 사진 위장을 자동 인식하고 원본 파일명까지 복원합니다.',
+      fPassLabel: '파일 비밀번호 (필수)', fPassPh: '암호화 또는 복호화할 비밀번호 입력',
+      pwdWeak: '약함', pwdMed: '보통', pwdStrong: '강함',
+      fDisguiseTitle: '일반 사진으로 위장 (폴리글롯)',
+      fDisguiseSub: '정상적으로 열리는 .jpg 사진 안에 암호화된 파일을 숨깁니다',
+      fCoverDefault: '내장 기본 풍경 커버', fPickCover: '커버 선택', fUseDefaultCover: '기본 이미지',
+      fCoverTip: '팁: 메신저로 보낼 때는 압축으로 데이터가 손실되지 않도록 반드시「원본」으로 전송하세요.',
+      fOutNameLabel: '출력 파일명 지정 (선택)', fOutNameHint: '비워두면 자동 명명 (원본 파일명 암호화 보호)',
+      fOutNamePh: '예: backup (확장자 자동 추가)',
+      fBtnEnc: (name) => `${name} 파일 암호화 시작`, fBtnDec: '자동 인식 및 파일 복호화',
+      fProgEnc: '스트리밍 암호화 중...', fProgDec: '검증 및 스트리밍 복호화 중...',
+      fResEncDone: '파일 암호화 완료', fResDecDone: '파일 복호화 완료',
+      fResDisguisedTag: '사진 위장 (.jpg)', fResNormalTag: '암호 파일 (.tcenc)', fResRestoredTag: '복원 완료',
+      fSavePhone: '기기에 저장',
+      toastFilePicked: '파일이 선택되었습니다', toastFileNeedApk: '파일 스트리밍 암호화는 Android APK에서 동작합니다',
+      toastFileNoPick: '먼저 파일을 선택해 주세요', toastFileNoPass: '파일 비밀번호를 입력해 주세요',
+      toastFileEncOk: '파일 암호화 완료! 저장하거나 친구에게 공유하세요',
+      toastFileDecOk: '원본 파일명으로 복호화되었습니다',
+      toastFileCancelled: '파일 처리가 취소되었습니다',
+      toastCoverOk: '사용자 커버 이미지가 적용되었습니다', toastCoverReset: '기본 풍경 커버로 복원했습니다',
+      errFileMap: {
+        ERR_FILE_NONE: '먼저 파일을 선택해 주세요', ERR_FILE_NOPASS: '비밀번호를 입력해 주세요',
+        ERR_FILE_AUTH: '인증 실패: 비밀번호가 다르거나 파일이 손상되었습니다',
+        ERR_FILE_NOT_TCF: '암호화 시그니처를 찾을 수 없습니다 (원본 사진인지 확인해 주세요)',
+        ERR_FILE_TRUNCATED: '암호화 파일이 불완전합니다',
+        ERR_FILE_CANCELLED: '처리가 취소되었습니다', ERR_FILE_FAIL: '파일 처리에 실패했습니다'
+      }
+    }
+  };
+  for (const langKey of Object.keys(I18N_V19)) {
+    Object.assign(I18N[langKey], I18N_V19[langKey]);
+  }
+
   /* ==================== 本地持久化 ==================== */
   const storage = {
     loadHistory() {
@@ -4628,6 +5107,7 @@
     document.getElementById('btnReviewAgain').textContent = t.reviewAgain;
 
     setActionMode(state.actionMode);
+    if (typeof syncFileWorkspaceUI === 'function') syncFileWorkspaceUI();
     updateInputStats();
     setOutput(state.lastOutput, state.lastResultMeta);
     renderHistory();
@@ -5892,6 +6372,268 @@
     showToast(L().toastBackAgain, '');
     return 'handled';
   };
+
+  /* ==================== 文件加解密 & 图片伪装（图种）控制器 ==================== */
+  const fileState = {
+    workspace: 'text', // 'text' | 'file'
+    action: 'encrypt', // 'encrypt' | 'decrypt'
+    algo: 'aes',
+    picked: null,      // {name, size, mime}
+    disguise: false,
+    coverName: '',
+    coverPreview: '',
+    running: false,
+    lastResult: null
+  };
+
+  function formatFileSize(bytes) {
+    if (typeof bytes !== 'number' || bytes < 0) return '-';
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+  }
+
+  function updateFilePwdStrength() {
+    const v = document.getElementById('filePassInput').value;
+    const t = L();
+    const s1 = document.getElementById('fPwdSeg1');
+    const s2 = document.getElementById('fPwdSeg2');
+    const s3 = document.getElementById('fPwdSeg3');
+    const hint = document.getElementById('fPassStrengthHint');
+    s1.className = 'pwd-seg'; s2.className = 'pwd-seg'; s3.className = 'pwd-seg';
+    if (!v) { hint.textContent = ''; return; }
+    let score = 0;
+    if (v.length >= 6) score++;
+    if (v.length >= 10) score++;
+    if (/[A-Z]/.test(v) && /[a-z]/.test(v) && /\d/.test(v)) score++;
+    if (/[^A-Za-z0-9]/.test(v)) score++;
+    if (score <= 1) {
+      s1.classList.add('weak'); hint.textContent = t.pwdWeak;
+    } else if (score <= 2) {
+      s1.classList.add('med'); s2.classList.add('med'); hint.textContent = t.pwdMed;
+    } else {
+      s1.classList.add('strong'); s2.classList.add('strong'); s3.classList.add('strong'); hint.textContent = t.pwdStrong;
+    }
+  }
+
+  function syncFileWorkspaceUI() {
+    const t = L();
+    const isFile = fileState.workspace === 'file';
+    document.getElementById('wsTextBtn').classList.toggle('active', !isFile);
+    document.getElementById('wsTextBtn').setAttribute('aria-selected', String(!isFile));
+    document.getElementById('wsFileBtn').classList.toggle('active', isFile);
+    document.getElementById('wsFileBtn').setAttribute('aria-selected', String(isFile));
+    document.getElementById('textWorkspace').style.display = isFile ? 'none' : '';
+    document.getElementById('fileWorkspace').style.display = isFile ? '' : 'none';
+
+    const isEnc = fileState.action === 'encrypt';
+    document.getElementById('fSegEncrypt').classList.toggle('active', isEnc);
+    document.getElementById('fSegDecrypt').classList.toggle('active', !isEnc);
+    document.getElementById('fileAlgoField').style.display = isEnc ? '' : 'none';
+    document.getElementById('fileDecryptAutoNote').style.display = isEnc ? 'none' : '';
+    document.getElementById('fileDisguiseBlock').style.display = isEnc ? '' : 'none';
+
+    document.querySelectorAll('[data-falgo]').forEach(b => b.classList.toggle('active', b.dataset.falgo === fileState.algo));
+    document.getElementById('fileAlgoSpecPill').textContent = (ALGO_SPECS[fileState.algo] || ALGO_SPECS.aes).spec;
+
+    document.getElementById('filePassInput').placeholder = t.fPassPh;
+    document.getElementById('fileOutNameInput').placeholder = t.fOutNamePh;
+    document.getElementById('fileCoverBox').style.display = fileState.disguise ? '' : 'none';
+    if (!fileState.coverName) {
+      document.getElementById('fileCoverName').textContent = t.fCoverDefault;
+      document.getElementById('fileCoverThumb').style.backgroundImage = '';
+    } else {
+      document.getElementById('fileCoverName').textContent = fileState.coverName;
+      if (fileState.coverPreview) {
+        document.getElementById('fileCoverThumb').style.backgroundImage = `url("${fileState.coverPreview}")`;
+      }
+    }
+
+    const fBtn = document.getElementById('btnFileExecute');
+    fBtn.classList.toggle('decrypt-theme', !isEnc);
+    fBtn.disabled = fileState.running;
+    document.getElementById('btnFileExecuteText').textContent = isEnc
+      ? t.fBtnEnc(getAlgoDisplayName(fileState.algo))
+      : t.fBtnDec;
+    updateFilePwdStrength();
+  }
+
+  document.querySelectorAll('[data-ws]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      haptic();
+      fileState.workspace = btn.dataset.ws;
+      syncFileWorkspaceUI();
+    });
+  });
+
+  document.getElementById('fSegEncrypt').addEventListener('click', () => { haptic(); fileState.action = 'encrypt'; syncFileWorkspaceUI(); });
+  document.getElementById('fSegDecrypt').addEventListener('click', () => { haptic(); fileState.action = 'decrypt'; syncFileWorkspaceUI(); });
+
+  document.querySelectorAll('[data-falgo]').forEach(btn => {
+    btn.addEventListener('click', () => { haptic(); fileState.algo = btn.dataset.falgo; syncFileWorkspaceUI(); });
+  });
+
+  document.getElementById('filePassInput').addEventListener('input', updateFilePwdStrength);
+  document.getElementById('btnToggleFilePass').addEventListener('click', () => {
+    const inp = document.getElementById('filePassInput');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+  });
+
+  document.getElementById('fileDisguiseToggle').addEventListener('change', (e) => {
+    haptic();
+    fileState.disguise = e.target.checked;
+    syncFileWorkspaceUI();
+  });
+
+  function triggerPickFile() {
+    haptic();
+    if (hasAndroid && window.AndroidBridge.pickTargetFile) {
+      window.AndroidBridge.pickTargetFile();
+      return;
+    }
+    showToast(L().toastFileNeedApk, '');
+  }
+  document.getElementById('btnPickFileZone').addEventListener('click', triggerPickFile);
+  document.getElementById('btnRepickFile').addEventListener('click', triggerPickFile);
+
+  window.__onNativeFilePicked = (jsonStr) => {
+    try {
+      const info = JSON.parse(jsonStr);
+      if (!info || !info.ok) return;
+      fileState.picked = info;
+      document.getElementById('btnPickFileZone').style.display = 'none';
+      document.getElementById('filePickedBar').style.display = 'flex';
+      document.getElementById('filePickedName').textContent = info.name;
+      document.getElementById('filePickedMeta').textContent = `${formatFileSize(info.size)} · ${info.mime || 'file'}`;
+      document.getElementById('fileResultCard').style.display = 'none';
+      showToast(L().toastFilePicked, 'ok');
+    } catch {}
+  };
+
+  document.getElementById('btnPickCover').addEventListener('click', () => {
+    haptic();
+    if (hasAndroid && window.AndroidBridge.pickCoverImage) {
+      window.AndroidBridge.pickCoverImage();
+    } else {
+      showToast(L().toastFileNeedApk, '');
+    }
+  });
+  document.getElementById('btnResetCover').addEventListener('click', () => {
+    haptic();
+    fileState.coverName = '';
+    fileState.coverPreview = '';
+    if (hasAndroid && window.AndroidBridge.clearCoverImage) window.AndroidBridge.clearCoverImage();
+    syncFileWorkspaceUI();
+    showToast(L().toastCoverReset, 'ok');
+  });
+
+  window.__onNativeCoverPicked = (jsonStr) => {
+    try {
+      const info = JSON.parse(jsonStr);
+      if (!info || !info.ok) { showToast(L().toastWpFail, 'err'); return; }
+      fileState.coverName = info.name || 'cover.jpg';
+      fileState.coverPreview = info.preview || '';
+      syncFileWorkspaceUI();
+      showToast(L().toastCoverOk, 'ok');
+    } catch {}
+  };
+
+  window.__onNativeFileProgress = (pct) => {
+    const v = Math.max(0, Math.min(100, Number(pct) || 0));
+    document.getElementById('fileProgPct').textContent = `${v}%`;
+    document.getElementById('fileProgFill').style.width = `${v}%`;
+  };
+
+  window.__onNativeFileDone = (jsonStr) => {
+    fileState.running = false;
+    document.getElementById('fileProgressCard').style.display = 'none';
+    syncFileWorkspaceUI();
+    const t = L();
+    try {
+      const res = JSON.parse(jsonStr);
+      if (!res || !res.ok) {
+        const msg = (res && res.errorCode && t.errFileMap[res.errorCode]) || (res && res.error) || t.errFileMap.ERR_FILE_FAIL;
+        showToast(msg, res && res.errorCode === 'ERR_FILE_CANCELLED' ? '' : 'err');
+        return;
+      }
+      fileState.lastResult = res;
+      const isEnc = fileState.action === 'encrypt';
+      const spec = (ALGO_SPECS[res.algo] || ALGO_SPECS.aes).spec;
+      const tagTxt = isEnc ? (res.disguised ? t.fResDisguisedTag : t.fResNormalTag) : t.fResRestoredTag;
+      document.getElementById('fileResTitle').textContent = isEnc ? t.fResEncDone : t.fResDecDone;
+      document.getElementById('fileResAlgoBadge').textContent = spec;
+      document.getElementById('fileResName').textContent = res.outName;
+      document.getElementById('fileResMeta').textContent = `${formatFileSize(res.outSize)} · ${tagTxt}`;
+      document.getElementById('fileResultCard').style.display = '';
+      showToast(isEnc ? t.toastFileEncOk : t.toastFileDecOk, 'ok');
+
+      if (state.autoSave) {
+        state.history.unshift({
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          type: fileState.action,
+          algo: res.algo || fileState.algo,
+          timestamp: Date.now(),
+          carrier: res.disguised ? 'JPG-Polyglot' : 'FILE',
+          hasPassword: true,
+          encodeMode: 'direct',
+          input: fileState.picked ? `${fileState.picked.name} (${formatFileSize(fileState.picked.size)})` : res.origName,
+          output: `${res.outName} (${formatFileSize(res.outSize)})`,
+          byteLength: res.outSize || 0,
+          ivHex: ''
+        });
+        if (state.history.length > 100) state.history.length = 100;
+        storage.saveHistory(state.history);
+      }
+    } catch {
+      showToast(t.errFileMap.ERR_FILE_FAIL, 'err');
+    }
+  };
+
+  document.getElementById('btnFileExecute').addEventListener('click', () => {
+    haptic();
+    const t = L();
+    if (!hasAndroid || !window.AndroidBridge.startFileCrypto) {
+      showToast(t.toastFileNeedApk, '');
+      return;
+    }
+    if (!fileState.picked) { showToast(t.toastFileNoPick, 'err'); return; }
+    const pwd = document.getElementById('filePassInput').value;
+    if (!pwd) { showToast(t.toastFileNoPass, 'err'); return; }
+
+    fileState.running = true;
+    document.getElementById('fileResultCard').style.display = 'none';
+    document.getElementById('fileProgressCard').style.display = '';
+    document.getElementById('fileProgLabel').textContent = fileState.action === 'encrypt' ? t.fProgEnc : t.fProgDec;
+    document.getElementById('fileProgPct').textContent = '0%';
+    document.getElementById('fileProgFill').style.width = '0%';
+    syncFileWorkspaceUI();
+
+    const customName = document.getElementById('fileOutNameInput').value.trim();
+    window.AndroidBridge.startFileCrypto(fileState.action, fileState.algo, pwd, !!fileState.disguise, customName);
+  });
+
+  document.getElementById('btnFileCancel').addEventListener('click', () => {
+    haptic();
+    if (hasAndroid && window.AndroidBridge.cancelFileCrypto) {
+      window.AndroidBridge.cancelFileCrypto();
+    }
+  });
+
+  document.getElementById('btnFileSaveLocal').addEventListener('click', () => {
+    haptic();
+    if (hasAndroid && window.AndroidBridge.saveLastCryptoFile) {
+      window.AndroidBridge.saveLastCryptoFile();
+    }
+  });
+
+  document.getElementById('btnFileShareFriend').addEventListener('click', () => {
+    haptic();
+    if (hasAndroid && window.AndroidBridge.shareLastCryptoFile) {
+      window.AndroidBridge.shareLastCryptoFile(L().shareChooserResult);
+      showToast(L().toastShareOpened, 'ok');
+    }
+  });
 
   /* ==================== 初始化 ==================== */
   loadSavedCustomBackground();
